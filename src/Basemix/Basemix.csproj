@@ -20,8 +20,8 @@
         <ApplicationIdGuid>E8E7BCB4-7427-4092-8E27-4A11A89521F2</ApplicationIdGuid>
 
         <!-- Versions -->
-        <ApplicationDisplayVersion>1.0.32.0</ApplicationDisplayVersion>
-        <ApplicationVersion>32</ApplicationVersion>
+        <ApplicationDisplayVersion>1.0.33.0</ApplicationDisplayVersion>
+        <ApplicationVersion>33</ApplicationVersion>
 
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
