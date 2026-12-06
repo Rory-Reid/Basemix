@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Text;
 using Basemix.Lib.Rats;
+using SkiaSharp;
 
 namespace Basemix.Lib.Pedigrees;
 
@@ -36,6 +38,12 @@ public class PedigreeSvgGenerator
                 <meta charset="utf-8" />
                   <title>{{root.Name}} Pedigree</title>
                   <style>
+                      @font-face {
+                          font-family: '{{PedigreeFont.FamilyName}}';
+                          src: url(data:font/ttf;base64,{{PedigreeFont.Base64}}) format('truetype');
+                          font-style: normal;
+                          font-weight: 400;
+                      }
                       @page { size: A4 landscape; margin: 0; }
                       html { margin: 0; padding: 0; }
                       body { margin: 0; padding: 0; width: 297mm; height: 210mm; overflow: hidden; page-break-after: avoid; }
@@ -101,9 +109,7 @@ public class PedigreeSvgGenerator
 
         // Column 0: Subject
         DrawPedigreeCell(sb, 0, 0, 16, colWidth, rowHeight, treeTop, Margin,
-            root.Name ?? "Unnamed", true, "black");
-        DrawPedigreeCell(sb, 0, 0, 16, colWidth, rowHeight, treeTop, Margin,
-            VarietyText(root, showSex, ratSex), false, "black", true);
+            root.Name ?? "Unnamed", VarietyText(root, showSex, ratSex), "black");
 
         // Column 1: Sire (rows 0-7), Dam (rows 8-15)
         var s = root.Sire ?? nullNode;
@@ -180,59 +186,186 @@ public class PedigreeSvgGenerator
     private static void DrawAncestorPair(StringBuilder sb, int col, int startRow, int rowSpan, Node node, bool isSire,
         bool showSex, double colWidth, double rowHeight, double treeTop, double margin)
     {
-        DrawPedigreeCell(sb, col, startRow, rowSpan, colWidth, rowHeight, treeTop, margin, node.Name ?? "-", true,
-            isSire ? BuckColour : DoeColour);
-        DrawPedigreeCell(sb, col, startRow, rowSpan, colWidth, rowHeight, treeTop, margin,
-            VarietyText(node, showSex, isSire ? Sex.Buck : Sex.Doe), false, "black");
+        DrawPedigreeCell(sb, col, startRow, rowSpan, colWidth, rowHeight, treeTop, margin, node.Name ?? "-",
+            VarietyText(node, showSex, isSire ? Sex.Buck : Sex.Doe), isSire ? BuckColour : DoeColour);
     }
+
+    private const double CellHorizontalPadding = 2;
+    private const double LineHeight = 1.2;
 
     private static void DrawSingleRowCell(StringBuilder sb, int col, int row, Node node, bool isSire, bool showSex,
         double colWidth, double rowHeight, double treeTop, double margin)
     {
         var x = margin + col * colWidth;
         var y = treeTop + row * rowHeight;
-        var nameColour = isSire ? BuckColour : DoeColour;
+        var fontSize = Math.Min(2.2, rowHeight * 0.35);
 
         DrawRect(sb, x, y, colWidth, rowHeight, "white", CellBorderColour);
-
-        // Name in top portion
-        var fontSize = Math.Min(2.2, rowHeight * 0.35);
-        DrawText(sb, x + colWidth / 2, y + rowHeight * 0.35, Escape(node.Name ?? "-"),
-            fontSize, true, nameColour, "middle");
-
-        // Variety in bottom portion
-        var variety = isSire ? VarietyText(node, showSex, Sex.Buck) : VarietyText(node, showSex, Sex.Doe);
-        DrawText(sb, x + colWidth / 2, y + rowHeight * 0.72, Escape(variety),
-            fontSize * 0.85, false, "black", "middle");
+        DrawCellText(sb, x + colWidth / 2, y, colWidth, rowHeight, node.Name ?? "-",
+            VarietyText(node, showSex, isSire ? Sex.Buck : Sex.Doe), fontSize, fontSize * 0.85,
+            isSire ? BuckColour : DoeColour, 0.35, 0.72, rowHeight * 0.38, rowHeight * 0.38);
     }
 
     private static void DrawPedigreeCell(StringBuilder sb, int col, int startRow, int rowSpan, double colWidth,
-        double rowHeight, double treeTop, double margin, string text, bool isName, string colour,
-        bool isLowerHalf = false)
+        double rowHeight, double treeTop, double margin, string name, string variety, string nameColour)
     {
         var x = margin + col * colWidth;
         var y = treeTop + startRow * rowHeight;
         var h = rowSpan * rowHeight;
-
-        if (isName && !isLowerHalf)
+        var nameFontSize = Math.Min(3.2, h * 0.15);
+        var varietyFontSize = Math.Min(2.8, h * 0.12);
+        if (col == 0)
         {
-            // Draw the full cell rect only once (for the name/top portion)
-            DrawRect(sb, x, y, colWidth, h, "white", CellBorderColour);
+            nameFontSize = Math.Min(4, h * 0.08);
+            varietyFontSize = Math.Min(3.2, h * 0.06);
+        }
 
-            // Name goes in upper portion of cell
-            var fontSize = Math.Min(3.2, h * 0.15);
-            if (col == 0) fontSize = Math.Min(4, h * 0.08); // Subject gets bigger text
-            DrawText(sb, x + colWidth / 2, y + h * 0.42, Escape(text),
-                fontSize, true, colour, "middle");
-        }
-        else
+        DrawRect(sb, x, y, colWidth, h, "white", CellBorderColour);
+        DrawCellText(sb, x + colWidth / 2, y, colWidth, h, name, variety, nameFontSize, varietyFontSize,
+            nameColour, 0.42, 0.58, h * 0.30, h * 0.30);
+    }
+
+    private static void DrawCellText(StringBuilder sb, double x, double y, double width, double height, string name,
+        string variety, double nameFontSize, double varietyFontSize, string nameColour, double namePosition,
+        double varietyPosition, double maxNameHeight, double maxVarietyHeight)
+    {
+        var maxWidth = width - 2 * CellHorizontalPadding;
+        var nameLayout = CreateTextLayout(name, nameFontSize, true, maxWidth, maxNameHeight);
+        var varietyLayout = CreateTextLayout(variety, varietyFontSize, false, maxWidth, maxVarietyHeight);
+        var nameY = y + height * namePosition;
+        var varietyY = y + height * varietyPosition;
+
+        if (nameLayout.Lines.Count > 0 && varietyLayout.Lines.Count > 0)
         {
-            // Variety goes in lower portion of cell
-            var fontSize = Math.Min(2.8, h * 0.12);
-            if (col == 0) fontSize = Math.Min(3.2, h * 0.06);
-            DrawText(sb, x + colWidth / 2, y + h * 0.58, Escape(text),
-                fontSize, false, colour, "middle");
+            var gap = Math.Min(1.5, height * 0.075);
+            var requiredSeparation = nameLayout.Height / 2 + gap + varietyLayout.Height / 2;
+            if (requiredSeparation > varietyY - nameY)
+            {
+                var midpoint = (nameY + varietyY) / 2;
+                nameY = midpoint - requiredSeparation / 2;
+                varietyY = midpoint + requiredSeparation / 2;
+            }
         }
+
+        DrawTextLayout(sb, x, nameY, nameLayout, true, nameColour);
+        DrawTextLayout(sb, x, varietyY, varietyLayout, false, "black");
+    }
+
+    private static TextLayout CreateTextLayout(string text, double fontSize, bool bold, double maxWidth,
+        double maxHeight)
+    {
+        var lines = WrapText(text, maxWidth, fontSize, bold);
+        var fittedFontSize = lines.Count == 0
+            ? fontSize
+            : Math.Min(fontSize, maxHeight / (lines.Count * LineHeight));
+        return new TextLayout(lines, fittedFontSize, lines.Count * fittedFontSize * LineHeight);
+    }
+
+    private static void DrawTextLayout(StringBuilder sb, double x, double y, TextLayout layout, bool bold,
+        string colour)
+    {
+        if (layout.Lines.Count == 0)
+        {
+            return;
+        }
+
+        var lineHeight = layout.FontSize * LineHeight;
+        var firstLineY = y - (layout.Lines.Count - 1) * lineHeight / 2;
+        var weight = bold ? "font-weight=\"bold\"" : "";
+
+        sb.AppendLine(FormattableString.Invariant(
+            $"""
+             <text x="{x:F2}" y="{y:F2}" font-size="{layout.FontSize:F2}"
+                   font-family="{PedigreeFont.FamilyName}, sans-serif" fill="{colour}"
+                   text-anchor="middle" dominant-baseline="central" {weight}>
+             """));
+
+        for (var i = 0; i < layout.Lines.Count; i++)
+        {
+            var lineY = firstLineY + i * lineHeight;
+            var lineWidth = MeasureText(layout.Lines[i], layout.FontSize, bold);
+            sb.AppendLine(FormattableString.Invariant(
+                $"""
+                     <tspan x="{x:F2}" y="{lineY:F2}" textLength="{lineWidth:F2}"
+                            lengthAdjust="spacingAndGlyphs">{Escape(layout.Lines[i])}</tspan>
+                 """));
+        }
+
+        sb.AppendLine("</text>");
+    }
+
+    private record TextLayout(List<string> Lines, double FontSize, double Height);
+
+    private static List<string> WrapText(string text, double maxWidth, double fontSize, bool bold)
+    {
+        var lines = new List<string>();
+        var currentLine = string.Empty;
+
+        foreach (var word in text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var candidate = string.IsNullOrEmpty(currentLine) ? word : $"{currentLine} {word}";
+            if (MeasureText(candidate, fontSize, bold) <= maxWidth)
+            {
+                currentLine = candidate;
+                continue;
+            }
+
+            if (!string.IsNullOrEmpty(currentLine))
+            {
+                lines.Add(currentLine);
+                currentLine = string.Empty;
+            }
+
+            if (MeasureText(word, fontSize, bold) <= maxWidth)
+            {
+                currentLine = word;
+                continue;
+            }
+
+            var wordParts = SplitLongWord(word, maxWidth, fontSize, bold);
+            lines.AddRange(wordParts.Take(wordParts.Count - 1));
+            currentLine = wordParts[^1];
+        }
+
+        if (!string.IsNullOrEmpty(currentLine))
+        {
+            lines.Add(currentLine);
+        }
+
+        return lines;
+    }
+
+    private static List<string> SplitLongWord(string word, double maxWidth, double fontSize, bool bold)
+    {
+        var parts = new List<string>();
+        var currentPart = new StringBuilder();
+        var textElements = StringInfo.GetTextElementEnumerator(word);
+
+        while (textElements.MoveNext())
+        {
+            var textElement = textElements.GetTextElement();
+            var candidate = currentPart + textElement;
+            if (currentPart.Length > 0 && MeasureText(candidate, fontSize, bold) > maxWidth)
+            {
+                parts.Add(currentPart.ToString());
+                currentPart.Clear();
+            }
+
+            currentPart.Append(textElement);
+        }
+
+        if (currentPart.Length > 0)
+        {
+            parts.Add(currentPart.ToString());
+        }
+
+        return parts;
+    }
+
+    private static double MeasureText(string text, double fontSize, bool bold)
+    {
+        using var font = PedigreeFont.CreateFont((float)fontSize, bold);
+        return font.MeasureText(text);
     }
 
     private static void DrawRect(StringBuilder sb, double x, double y, double w, double h, string fill, string stroke)
@@ -251,7 +384,7 @@ public class PedigreeSvgGenerator
         sb.AppendLine(FormattableString.Invariant(
             $"""
              <text x="{x:F2}" y="{y:F2}" font-size="{fontSize:F1}"
-                   font-family="Arial, Helvetica, sans-serif" fill="{colour}"
+                   font-family="{PedigreeFont.FamilyName}, sans-serif" fill="{colour}"
                    text-anchor="{anchor}" dominant-baseline="central" {weight}>
                  {text}
              </text>
