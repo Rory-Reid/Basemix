@@ -18,6 +18,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Other Files", "Other Files", "{544FFAA5-5891-4783-A3D0-0F0C97159C2D}"
 	ProjectSection(SolutionItems) = preProject
 		build.sh = build.sh
+		bump-version.sh = bump-version.sh
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{1B7E6D4C-4E99-41C0-B0C1-193CEC6121D1}"

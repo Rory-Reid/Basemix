@@ -25,14 +25,11 @@ else
     BUILD_NUMBER=$(echo "$DISPLAY_VERSION" | grep -oE '[0-9]+$')
 fi
 
-# ApplicationDisplayVersion uses 4-part format: X.Y.Z.0
-DISPLAY_VERSION_FULL="${DISPLAY_VERSION}.0"
-
 echo "Setting version to:"
-echo "  ApplicationDisplayVersion: $DISPLAY_VERSION_FULL"
+echo "  ApplicationDisplayVersion: $DISPLAY_VERSION (Windows appends .0 automatically)"
 echo "  ApplicationVersion:        $BUILD_NUMBER"
 
-sed -i '' "s|<ApplicationDisplayVersion>.*</ApplicationDisplayVersion>|<ApplicationDisplayVersion>${DISPLAY_VERSION_FULL}</ApplicationDisplayVersion>|" "$CSPROJ"
+sed -i '' "s|<ApplicationDisplayVersion>[0-9.]*</ApplicationDisplayVersion>|<ApplicationDisplayVersion>${DISPLAY_VERSION}</ApplicationDisplayVersion>|" "$CSPROJ"
 sed -i '' "s|<ApplicationVersion>.*</ApplicationVersion>|<ApplicationVersion>${BUILD_NUMBER}</ApplicationVersion>|" "$CSPROJ"
 
 echo ""

@@ -20,7 +20,9 @@
         <ApplicationIdGuid>E8E7BCB4-7427-4092-8E27-4A11A89521F2</ApplicationIdGuid>
 
         <!-- Versions -->
-        <ApplicationDisplayVersion>1.0.34.0</ApplicationDisplayVersion>
+        <!-- Apple rejects CFBundleShortVersionString with more than 3 parts; Windows requires 4 parts -->
+        <ApplicationDisplayVersion>1.0.34</ApplicationDisplayVersion>
+        <ApplicationDisplayVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">$(ApplicationDisplayVersion).0</ApplicationDisplayVersion>
         <ApplicationVersion>34</ApplicationVersion>
 
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
