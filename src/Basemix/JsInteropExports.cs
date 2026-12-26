@@ -11,8 +11,8 @@ public class JsInteropExports
         this.runtime = runtime;
     }
 
-    public async Task<object> HistoryBack() =>
-        await this.runtime.InvokeAsync<object>("history.back");
+    public Task HistoryBack() =>
+        this.runtime.GoBackAsync();
 }
 
 public delegate Task HistoryBack();

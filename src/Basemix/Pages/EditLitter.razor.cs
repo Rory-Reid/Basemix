@@ -169,7 +169,7 @@ public partial class EditLitter
     public async Task Save()
     {
         await this.Litter.Save(this.Repository);
-        await this.JsRuntime.InvokeAsync<object>("history.back");
+        await this.JsRuntime.GoBackAsync();
     }
 
     public async Task Delete()

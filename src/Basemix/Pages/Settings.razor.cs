@@ -28,7 +28,7 @@ public partial class Settings
         if (this.ValidateSettings())
         {
             await this.Repository.UpdateProfileSettings(this.Profile);
-            await this.JsRuntime.InvokeAsync<object>("history.back");
+            await this.JsRuntime.GoBackAsync();
         }
     }
 

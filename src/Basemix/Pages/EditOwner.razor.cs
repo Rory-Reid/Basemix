@@ -31,7 +31,7 @@ public partial class EditOwner
     public async Task SaveAndGoBack()
     {
         await this.Owner.Save(this.Repository);
-        await this.JsRuntime.InvokeAsync<object>("history.back");
+        await this.JsRuntime.GoBackAsync();
     }
 
     public async Task Delete()

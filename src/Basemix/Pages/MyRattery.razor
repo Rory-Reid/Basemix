@@ -48,6 +48,6 @@
 
     private async Task GoBack()
     {
-        await this.JsRuntime.InvokeAsync<object>("history.back");
+        await this.JsRuntime.GoBackAsync();
     }
 }

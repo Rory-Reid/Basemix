@@ -107,7 +107,7 @@ public partial class EditRat
     public async Task SaveAndGoBack()
     {
         await this.SaveRat();
-        await this.JsRuntime.InvokeAsync<object>("history.back");
+        await this.JsRuntime.GoBackAsync();
     }
 
     public async Task DeleteRat()
