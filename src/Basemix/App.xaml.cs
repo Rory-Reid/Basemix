@@ -18,7 +18,10 @@ namespace Basemix
         {
             this.migrator.Start();
             this.mediaMigrator.Start();
-            return new Window(new MainPage());
+            return new Window(new MainPage())
+            {
+                StatusBarTheme = StatusBarTheme.Dark
+            };
         }
     }
 }
