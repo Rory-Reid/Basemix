@@ -26,6 +26,7 @@ public class PersistedProfile
         this.LitterEstimationMinRehome = profile.LitterEstimation.MinRehomeDaysAfterBirth;
         this.PhotoMaxResolution = profile.Photo.MaxResolution;
         this.PhotoCompressionEnabled = profile.Photo.CompressionEnabled;
+        this.AgeDisplayWeeksBeforeMonths = profile.AgeDisplay.WeeksBeforeMonths;
     }
     
     public long Id { get; init; }
@@ -50,6 +51,8 @@ public class PersistedProfile
 
     public int PhotoMaxResolution { get; init; }
     public bool PhotoCompressionEnabled { get; init; }
+
+    public int AgeDisplayWeeksBeforeMonths { get; init; }
 
     public Profile ToModelledProfile() =>
         new()
@@ -83,6 +86,10 @@ public class PersistedProfile
             {
                 MaxResolution = this.PhotoMaxResolution,
                 CompressionEnabled = this.PhotoCompressionEnabled
+            },
+            AgeDisplay = new Profile.AgeDisplaySettings
+            {
+                WeeksBeforeMonths = this.AgeDisplayWeeksBeforeMonths
             }
         };
 }

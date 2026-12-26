@@ -8,6 +8,7 @@ public class Profile
     public PedigreeSettings Pedigree { get; set; } = null!;
     public LitterEstimationParameters LitterEstimation { get; set; } = null!;
     public PhotoSettings Photo { get; set; } = null!;
+    public AgeDisplaySettings AgeDisplay { get; set; } = null!;
 
     public class PedigreeSettings
     {
@@ -30,6 +31,15 @@ public class Profile
     {
         public int MaxResolution { get; set; } = 1080;
         public bool CompressionEnabled { get; set; } = true;
+    }
+
+    public class AgeDisplaySettings
+    {
+        /// <summary>
+        /// Ages up to this many weeks are displayed in weeks and days instead of months and years.
+        /// A value of 0 disables week-based age display.
+        /// </summary>
+        public int WeeksBeforeMonths { get; set; }
     }
 
     public class LitterEstimationParameters

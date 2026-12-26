@@ -58,6 +58,10 @@ public class MemoryProfileRepository : IProfileRepository
             MaxResolution = 1080,
             CompressionEnabled = true
         };
+        profile.AgeDisplay = new()
+        {
+            WeeksBeforeMonths = 0
+        };
     }
 
     private static Profile CopyOf(Profile profile) =>
@@ -92,6 +96,10 @@ public class MemoryProfileRepository : IProfileRepository
             {
                 MaxResolution = profile.Photo.MaxResolution,
                 CompressionEnabled = profile.Photo.CompressionEnabled
+            },
+            AgeDisplay = new()
+            {
+                WeeksBeforeMonths = profile.AgeDisplay.WeeksBeforeMonths
             }
         };
 }

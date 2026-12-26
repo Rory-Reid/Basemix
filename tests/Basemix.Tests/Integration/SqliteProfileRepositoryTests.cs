@@ -40,7 +40,8 @@ public class SqliteProfileRepositoryTests : SqliteIntegration
             () => profile.LitterEstimation.MinSeparationDaysAfterBirth.ShouldBe(31),
             () => profile.LitterEstimation.MinRehomeDaysAfterBirth.ShouldBe(42),
             () => profile.Photo.MaxResolution.ShouldBe(1080),
-            () => profile.Photo.CompressionEnabled.ShouldBeTrue());
+            () => profile.Photo.CompressionEnabled.ShouldBeTrue(),
+            () => profile.AgeDisplay.WeeksBeforeMonths.ShouldBe(0));
     }
 
     [Fact]
@@ -64,6 +65,7 @@ public class SqliteProfileRepositoryTests : SqliteIntegration
         profile.LitterEstimation.MinRehomeDaysAfterBirth = this.faker.Random.Int(0, 100);
         profile.Photo.MaxResolution = this.faker.Random.Int(100, 4320);
         profile.Photo.CompressionEnabled = this.faker.Random.Bool();
+        profile.AgeDisplay.WeeksBeforeMonths = this.faker.Random.Int(0, 999);
         
         await this.repository.UpdateProfileSettings(profile);
         var updatedProfile = await this.repository.GetDefaultProfile();

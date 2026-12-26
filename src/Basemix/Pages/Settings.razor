@@ -37,6 +37,17 @@ else
         </dd>
     </dl>
     
+    <h2>Age display settings</h2>
+    <dl class="row">
+        <dt class="col-sm-4">Show age in weeks up to (weeks)</dt>
+        <dd class="col-sm-9">
+            <input type="number" class="form-control" @bind="Profile.AgeDisplay.WeeksBeforeMonths"/>
+            <small class="form-text text-muted">
+                Rat ages up to this age are displayed in weeks and days. Set to 0 to always use months and years.
+            </small>
+        </dd>
+    </dl>
+
     <h2>Pedigree settings</h2>
     <dl class="row">
         <dt class="col-sm-4">Footer Text</dt>

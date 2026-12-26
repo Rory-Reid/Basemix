@@ -53,4 +53,36 @@ public class DelegatesTests
         
         Delegates.HumaniseDateSpan(from, to).ShouldBe(Delegates.HumaniseDateSpan(to, from));
     }
+
+    [Theory]
+    [InlineData(0, "0 weeks, 0 days")]
+    [InlineData(1, "0 weeks, 1 day")]
+    [InlineData(7, "1 week, 0 days")]
+    [InlineData(10, "1 week, 3 days")]
+    [InlineData(14 * 7, "14 weeks, 0 days")]
+    [InlineData(14 * 7 + 1, "3 months, 9 days")]
+    public void Humanise_datespan_prefers_weeks_up_to_configured_age(int ageInDays, string expected)
+    {
+        var from = new DateOnly(2001, 1, 1);
+        var to = from.AddDays(ageInDays);
+
+        Delegates.HumaniseDateSpan(from, to, 14).ShouldBe(expected);
+    }
+
+    [Fact]
+    public void Humanise_datespan_prefers_weeks_for_entire_life_when_threshold_is_large()
+    {
+        var from = new DateOnly(2001, 1, 1);
+
+        Delegates.HumaniseDateSpan(from, from.AddYears(5), 999).ShouldBe("260 weeks, 6 days");
+    }
+
+    [Fact]
+    public void Humanise_datespan_with_zero_threshold_does_not_use_weeks()
+    {
+        var from = new DateOnly(2001, 1, 1);
+        var to = from.AddDays(14 * 7);
+
+        Delegates.HumaniseDateSpan(from, to, 0).ShouldBe(Delegates.HumaniseDateSpan(from, to));
+    }
 }

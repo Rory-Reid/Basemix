@@ -21,6 +21,7 @@ public partial class RatProfile
     [Inject] public NavigationManager Nav { get; set; } = null!;
     [Inject] public PedigreeSvgGenerator SvgGenerator { get; set; } = null!;
     [Inject] public DateSpanToString DateSpanToString { get; set; } = null!;
+    [Inject] public RatAgeToString RatAgeToString { get; set; } = null!;
     [Inject] public NowDateOnly NowDateOnly { get; set; } = null!;
     [Inject] public ErrorContext ErrorContext { get; set; } = null!;
     [Inject] public IHtmlPrinter HtmlPrinter { get; set; } = null!;
@@ -37,6 +38,7 @@ public partial class RatProfile
     public bool PhotoMissing { get; private set; }
     public Node Pedigree { get; private set; } = null!;
     public PedigreeContext PedigreeContext { get; set; } = null!;
+    public int WeeksBeforeMonths { get; set; }
 
     public string? RatAge
     {
@@ -48,7 +50,9 @@ public partial class RatProfile
             }
             
             var ageTo = this.Rat.DateOfDeath ?? this.NowDateOnly();
-            return this.DateSpanToString(this.Rat.DateOfBirth.Value, ageTo);
+            return this.WeeksBeforeMonths > 0
+                ? this.RatAgeToString(this.Rat.DateOfBirth.Value, ageTo, this.WeeksBeforeMonths)
+                : this.DateSpanToString(this.Rat.DateOfBirth.Value, ageTo);
         }
     }
 
@@ -110,6 +114,9 @@ public partial class RatProfile
         this.RatLoaded = true;
         this.Rat = rat;
 
+        var profile = await this.ProfileRepository.GetDefaultProfile();
+        this.WeeksBeforeMonths = profile.AgeDisplay.WeeksBeforeMonths;
+
         if (rat.PhotoId != null)
         {
             this.Photo = await this.MediaRepository.GetPhoto(rat.PhotoId);
@@ -142,7 +149,6 @@ public partial class RatProfile
             this.LitterName = $"{this.Pedigree.Sire.Name} & Unknown Dam's litter";
         }
 
-        var profile = await this.ProfileRepository.GetDefaultProfile();
         this.PedigreeContext = new PedigreeContext
         {
             RatteryName = profile.RatteryName,

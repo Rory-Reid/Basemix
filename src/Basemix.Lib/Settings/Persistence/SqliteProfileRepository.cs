@@ -24,7 +24,8 @@ public class SqliteProfileRepository : IProfileRepository
                 pedigree_pdf_subheader_font_size, pedigree_pdf_font_size, pedigree_pdf_footer_font_size,
                 litter_estimation_min_days_after_pairing, litter_estimation_max_days_after_pairing,
                 litter_estimation_min_weaning, litter_estimation_min_separation, litter_estimation_min_rehome,
-                photo_max_resolution, photo_compression_enabled
+                photo_max_resolution, photo_compression_enabled,
+                age_display_weeks_before_months
             FROM settings_profile
             WHERE id = 1
             """);
@@ -56,7 +57,8 @@ public class SqliteProfileRepository : IProfileRepository
                 litter_estimation_min_separation = 31,
                 litter_estimation_min_rehome = 42,
                 photo_max_resolution = 1080,
-                photo_compression_enabled = 1
+                photo_compression_enabled = 1,
+                age_display_weeks_before_months = 0
             WHERE id = @Id
             """, new {Id = profileId});
     }
@@ -85,7 +87,8 @@ public class SqliteProfileRepository : IProfileRepository
                 litter_estimation_min_separation = @LitterEstimationMinSeparation,
                 litter_estimation_min_rehome = @LitterEstimationMinRehome,
                 photo_max_resolution = @PhotoMaxResolution,
-                photo_compression_enabled = @PhotoCompressionEnabled
+                photo_compression_enabled = @PhotoCompressionEnabled,
+                age_display_weeks_before_months = @AgeDisplayWeeksBeforeMonths
             WHERE id = @Id
             """,
             new PersistedProfile(profile));

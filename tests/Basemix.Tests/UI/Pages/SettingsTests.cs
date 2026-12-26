@@ -56,6 +56,7 @@ public class SettingsTests : RazorPageTests<Settings>
         this.Page.Profile.LitterEstimation.MinSeparationDaysAfterBirth =
             this.faker.Random.Int(Math.Max(7 * 4, minWeaningDaysAfterBirth), (7 * 5) + 1);
         this.Page.Profile.LitterEstimation.MinRehomeDaysAfterBirth = this.faker.Random.Int(7 * 6, 100);
+        this.Page.Profile.AgeDisplay.WeeksBeforeMonths = this.faker.Random.Int(0, 999);
         
         (await this.profileRepository.GetDefaultProfile())
             .Name
@@ -66,6 +67,23 @@ public class SettingsTests : RazorPageTests<Settings>
 
         (await this.profileRepository.GetDefaultProfile())
             .ShouldBeEquivalentTo(this.Page.Profile);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(14)]
+    [InlineData(999)]
+    [InlineData(-1)]
+    public async Task Age_display_weeks_threshold_is_saved_without_validation(int weeksBeforeMonths)
+    {
+        this.Page.Profile.AgeDisplay.WeeksBeforeMonths = weeksBeforeMonths;
+
+        await this.Page.SaveAndGoBack();
+
+        this.Page.ShowError.ShouldBeFalse();
+        (await this.profileRepository.GetDefaultProfile())
+            .AgeDisplay.WeeksBeforeMonths
+            .ShouldBe(weeksBeforeMonths);
     }
 
     [Fact]

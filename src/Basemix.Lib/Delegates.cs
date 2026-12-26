@@ -16,18 +16,29 @@ public delegate DateTimeOffset NowDateTimeOffset();
 
 public delegate string DateSpanToString(DateOnly date1, DateOnly date2);
 
+public delegate string RatAgeToString(DateOnly date1, DateOnly date2, int weeksBeforeMonths);
+
 public static class Delegates
 {
-    public static string HumaniseDateSpan(DateOnly from, DateOnly to)
-    {
-        if (from == to)
-        {
-            return "0 days";
-        }
+    public static string HumaniseDateSpan(DateOnly from, DateOnly to) =>
+        HumaniseDateSpan(from, to, 0);
 
+    public static string HumaniseDateSpan(DateOnly from, DateOnly to, int weeksBeforeMonths)
+    {
         if (from > to)
         {
             (from, to) = (to, from);
+        }
+
+        var totalDays = to.DayNumber - from.DayNumber;
+        if (weeksBeforeMonths > 0 && totalDays <= weeksBeforeMonths * 7)
+        {
+            return WeeksAndDays(totalDays);
+        }
+
+        if (totalDays == 0)
+        {
+            return "0 days";
         }
         
         var yearDiff = to.Year - from.Year;
@@ -69,6 +80,13 @@ public static class Delegates
         }
         
         return $"{dayDiff} {Pluralise(dayDiff, "day", "days")}";
+    }
+    
+    public static string WeeksAndDays(int days)
+    {
+        var weeks = days / 7;
+        var remainingDays = days % 7;
+        return $"{weeks} {Pluralise(weeks, "week", "weeks")}, {remainingDays} {Pluralise(remainingDays, "day", "days")}";
     }
     
     private static string Pluralise(int count, string singular, string plural) =>

@@ -40,6 +40,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
             MediaRepository = this.mediaRepository,
             Nav = this.nav,
             DateSpanToString = Delegates.HumaniseDateSpan,
+            RatAgeToString = Delegates.HumaniseDateSpan,
             NowDateOnly = () => this.Now,
             ErrorContext = new ErrorContext(),
         };
@@ -110,6 +111,41 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         await RazorEngine.InvokeOnParametersSetAsync(this.Page);
 
         this.Page.RatAge.ShouldBe(Delegates.HumaniseDateSpan(dob, this.Now));
+    }
+
+    [Fact]
+    public async Task Rat_age_uses_weeks_up_to_configured_age_and_months_after()
+    {
+        var profile = await this.profileRepository.GetDefaultProfile();
+        profile.AgeDisplay.WeeksBeforeMonths = 14;
+        await this.profileRepository.UpdateProfileSettings(profile);
+        var dob = new DateOnly(2001, 1, 1);
+        var rat = this.faker.Rat(id: this.Page.Id, dateOfBirth: dob);
+        this.repository.Rats[this.Page.Id] = rat;
+        this.pedigreesRepository.Pedigrees[this.Page.Id] = new Node();
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Now = dob.AddDays(14 * 7);
+        this.Page.RatAge.ShouldBe("14 weeks, 0 days");
+
+        this.Now = dob.AddDays((14 * 7) + 1);
+        this.Page.RatAge.ShouldBe("3 months, 9 days");
+    }
+
+    [Fact]
+    public async Task Rat_age_uses_weeks_for_entire_life_when_configured_high()
+    {
+        var profile = await this.profileRepository.GetDefaultProfile();
+        profile.AgeDisplay.WeeksBeforeMonths = 999;
+        await this.profileRepository.UpdateProfileSettings(profile);
+        var dob = new DateOnly(2001, 1, 1);
+        var rat = this.faker.Rat(id: this.Page.Id, dateOfBirth: dob);
+        this.repository.Rats[this.Page.Id] = rat;
+        this.pedigreesRepository.Pedigrees[this.Page.Id] = new Node();
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Now = dob.AddYears(5);
+        this.Page.RatAge.ShouldBe("260 weeks, 6 days");
     }
 
     [Fact]
