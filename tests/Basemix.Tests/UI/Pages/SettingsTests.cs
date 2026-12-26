@@ -47,11 +47,15 @@ public class SettingsTests : RazorPageTests<Settings>
         this.Page.Profile.Pedigree.Pdf.FooterFontSize = this.faker.Random.Int(0, 100);
         this.Page.Profile.Pedigree.Pdf.HeaderFontSize = this.faker.Random.Int(0, 100);
         this.Page.Profile.Pedigree.Pdf.SubheaderFontSize = this.faker.Random.Int(0, 100);
-        this.Page.Profile.LitterEstimation.MinBirthDaysAfterPairing = this.faker.Random.Int(19, 23);
-        this.Page.Profile.LitterEstimation.MaxBirthDaysAfterPairing = this.faker.Random.Int(21, 25);
-        this.Page.Profile.LitterEstimation.MinWeaningDaysAfterBirth = this.faker.Random.Int(7*3, (7*4)+4);
-        this.Page.Profile.LitterEstimation.MinSeparationDaysAfterBirth = this.faker.Random.Int((7*4), (7*5));
-        this.Page.Profile.LitterEstimation.MinRehomeDaysAfterBirth = this.faker.Random.Int(7*6, 100);
+        var minBirthDaysAfterPairing = this.faker.Random.Int(19, 23);
+        this.Page.Profile.LitterEstimation.MinBirthDaysAfterPairing = minBirthDaysAfterPairing;
+        this.Page.Profile.LitterEstimation.MaxBirthDaysAfterPairing =
+            this.faker.Random.Int(Math.Max(21, minBirthDaysAfterPairing), 25);
+        var minWeaningDaysAfterBirth = this.faker.Random.Int(7 * 3, (7 * 4) + 4);
+        this.Page.Profile.LitterEstimation.MinWeaningDaysAfterBirth = minWeaningDaysAfterBirth;
+        this.Page.Profile.LitterEstimation.MinSeparationDaysAfterBirth =
+            this.faker.Random.Int(Math.Max(7 * 4, minWeaningDaysAfterBirth), (7 * 5) + 1);
+        this.Page.Profile.LitterEstimation.MinRehomeDaysAfterBirth = this.faker.Random.Int(7 * 6, 100);
         
         (await this.profileRepository.GetDefaultProfile())
             .Name
