@@ -69,7 +69,7 @@
     </ItemGroup>
 
     <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-        <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.5" />
+        <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
     </ItemGroup>
 
     <!-- Exclude MAUI-specific files from plain net10.0 build -->
