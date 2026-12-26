@@ -165,7 +165,8 @@ public class BredLittersOverviewTests : StatsSqliteIntegration
             stats => stats.TotalBredRats.ShouldBe(deadCount + aliveCount + extremelyOldCount),
             stats => stats.TotalNotRecordedDead.ShouldBe(aliveCount + extremelyOldCount),
             stats => stats.LongestLife.ShouldBe(TimeSpan.FromSeconds(longestLife)),
-            stats => stats.AverageAge.ShouldBe(TimeSpan.FromSeconds(averageAge)));
+            // The repository stores average durations truncated to whole seconds.
+            stats => stats.AverageAge.ShouldBe(TimeSpan.FromSeconds(Math.Truncate(averageAge))));
     }
 
     [Fact]
@@ -333,6 +334,7 @@ public class BredLittersOverviewTests : StatsSqliteIntegration
         
         var statistics = await this.repository.GetStatisticsOverview();
         var averageGestation = litters.Average(l => l.DateOfBirth!.Value.ToPersistedDateTime() - l.DateOfPairing!.Value.ToPersistedDateTime());
-        statistics.BredLitters.AverageGestationDays.ShouldBe(TimeSpan.FromSeconds(averageGestation));
+        // The repository stores average durations truncated to whole seconds.
+        statistics.BredLitters.AverageGestationDays.ShouldBe(TimeSpan.FromSeconds(Math.Truncate(averageGestation)));
     }
 }

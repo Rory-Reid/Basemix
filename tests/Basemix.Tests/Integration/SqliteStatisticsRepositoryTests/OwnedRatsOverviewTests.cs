@@ -104,7 +104,8 @@ public class OwnedRatsOverviewTests : StatsSqliteIntegration
             stats => stats.Total.ShouldBe(ownedRats.Count),
             stats => stats.TotalNotRecordedDead.ShouldBe(aliveCount + extremelyOldCount),
             stats => stats.LongestLife.ShouldBe(TimeSpan.FromSeconds(longestLife)),
-            stats => stats.AverageAge.ShouldBe(TimeSpan.FromSeconds(averageAge)));
+            // The repository stores average durations truncated to whole seconds.
+            stats => stats.AverageAge.ShouldBe(TimeSpan.FromSeconds(Math.Truncate(averageAge))));
     }
 
     [Fact]

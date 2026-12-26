@@ -21,8 +21,9 @@ public class SqliteStatisticsRepository : IStatisticsRepository
               SUM(litter_stats.doe_count)                                    AS total_does,
               SUM(litter_stats.litter_size - litter_stats.dead_count)        AS total_not_recorded_dead,
               MAX(litter_stats.longest_life)                                 AS longest_life,
-              (SUM(litter_stats.sum_age) / SUM(litter_stats.dead_count))     AS avg_age,
-              AVG(litter_stats.gestation_period)                             AS avg_gestation,
+              -- Average durations are truncated to whole seconds.
+              CAST(CAST(SUM(litter_stats.sum_age) AS REAL) / SUM(litter_stats.dead_count) AS INTEGER) AS avg_age,
+              CAST(AVG(litter_stats.gestation_period) AS INTEGER)            AS avg_gestation,
               SUM(litter_stats.rehomed_count)                                AS total_rehomed,
               MIN(litter_stats.litter_size)                                  AS min_litter_size,
               MAX(litter_stats.litter_size)                                  AS max_litter_size,
@@ -83,7 +84,8 @@ public class SqliteStatisticsRepository : IStatisticsRepository
                 COUNT(CASE WHEN sex = 'Buck' THEN 1 END)              AS buck_count,
                 COUNT(CASE WHEN sex = 'Doe' THEN 1 END)               AS doe_count,
                 COUNT(CASE WHEN date_of_death IS NOT NULL THEN 1 END) AS dead_count,
-                AVG(date_of_death - date_of_birth)                    AS sum_age,
+                -- Averages are truncated to whole seconds.
+                CAST(AVG(date_of_death - date_of_birth) AS INTEGER)    AS sum_age,
                 MAX(date_of_death - date_of_birth)                    AS longest_life,
                 most_common_variety.name                              AS most_common_variety,
                 most_common_variety.count                             AS most_common_variety_count
@@ -120,6 +122,7 @@ public class SqliteStatisticsRepository : IStatisticsRepository
         public int TotalDoes { get; init; }
         public int TotalNotRecordedDead { get; init; }
         public int LongestLife { get; init; }
+        // Whole seconds; fractional average durations are intentionally truncated.
         public int AvgAge { get; init; }
         public int AvgGestation { get; init; }
         public int TotalRehomed { get; init; }
