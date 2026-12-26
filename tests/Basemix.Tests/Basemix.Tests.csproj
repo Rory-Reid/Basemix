@@ -12,7 +12,9 @@
         <PackageReference Include="Bogus" Version="34.0.2" />
         <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.5" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+        <PackageReference Include="Microsoft.Playwright" Version="1.65.1" />
         <PackageReference Include="Shouldly" Version="4.3.0" />
+        <PackageReference Include="UglyToad.PdfPig" Version="1.7.0-custom-5" />
         <PackageReference Include="xunit" Version="2.4.1" />
         <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -29,5 +31,9 @@
       <ProjectReference Include="..\..\src\Basemix\Basemix.csproj" />
       <ProjectReference Include="..\..\src\Basemix.Lib\Basemix.Lib.csproj" />
     </ItemGroup>
+
+    <Target Name="CleanPedigreePdfOutputs" AfterTargets="Clean">
+        <RemoveDir Directories="$(OutDir)pedigree-pdfs" />
+    </Target>
 
 </Project>
