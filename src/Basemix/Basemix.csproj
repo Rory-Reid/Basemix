@@ -24,6 +24,7 @@
         <ApplicationDisplayVersion>1.0.34</ApplicationDisplayVersion>
         <ApplicationDisplayVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">$(ApplicationDisplayVersion).0</ApplicationDisplayVersion>
         <ApplicationVersion>34</ApplicationVersion>
+        <Version>$(ApplicationDisplayVersion)</Version>
 
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
