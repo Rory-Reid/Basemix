@@ -345,6 +345,24 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         
     }
 
+    [Theory]
+    [InlineData(PedigreeOrientation.LeftToRight)]
+    [InlineData(PedigreeOrientation.RightToLeft)]
+    [InlineData(PedigreeOrientation.TopToBottom)]
+    [InlineData(PedigreeOrientation.BottomToTop)]
+    public async Task Pedigree_context_uses_configured_pdf_orientation(PedigreeOrientation orientation)
+    {
+        var profile = await this.profileRepository.GetDefaultProfile();
+        profile.Pedigree.Pdf.Orientation = orientation;
+        await this.profileRepository.UpdateProfileSettings(profile);
+        var rat = this.faker.Rat(id: this.Page.Id);
+        this.repository.Rats[this.Page.Id] = rat;
+        this.pedigreesRepository.Pedigrees[this.Page.Id] = new Node();
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.PedigreeContext.Orientation.ShouldBe(orientation);
+    }
+
     [Fact]
     public async Task Rat_without_photo_id_does_not_set_photo_or_photo_missing()
     {

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Basemix.Lib.Pedigrees;
 using Basemix.Pages;
 using Basemix.Tests.sdk;
 using Bogus;
@@ -47,6 +48,7 @@ public class SettingsTests : RazorPageTests<Settings>
         this.Page.Profile.Pedigree.Pdf.FooterFontSize = this.faker.Random.Int(0, 100);
         this.Page.Profile.Pedigree.Pdf.HeaderFontSize = this.faker.Random.Int(0, 100);
         this.Page.Profile.Pedigree.Pdf.SubheaderFontSize = this.faker.Random.Int(0, 100);
+        this.Page.Profile.Pedigree.Pdf.Orientation = this.faker.Random.Enum<PedigreeOrientation>();
         var minBirthDaysAfterPairing = this.faker.Random.Int(19, 23);
         this.Page.Profile.LitterEstimation.MinBirthDaysAfterPairing = minBirthDaysAfterPairing;
         this.Page.Profile.LitterEstimation.MaxBirthDaysAfterPairing =
@@ -67,6 +69,23 @@ public class SettingsTests : RazorPageTests<Settings>
 
         (await this.profileRepository.GetDefaultProfile())
             .ShouldBeEquivalentTo(this.Page.Profile);
+    }
+
+    [Theory]
+    [InlineData(PedigreeOrientation.LeftToRight)]
+    [InlineData(PedigreeOrientation.RightToLeft)]
+    [InlineData(PedigreeOrientation.TopToBottom)]
+    [InlineData(PedigreeOrientation.BottomToTop)]
+    public async Task Pedigree_pdf_orientation_is_saved(PedigreeOrientation orientation)
+    {
+        this.Page.Profile.Pedigree.Pdf.Orientation = orientation;
+
+        await this.Page.SaveAndGoBack();
+
+        this.Page.ShowError.ShouldBeFalse();
+        (await this.profileRepository.GetDefaultProfile())
+            .Pedigree.Pdf.Orientation
+            .ShouldBe(orientation);
     }
 
     [Theory]

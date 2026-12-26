@@ -1,6 +1,8 @@
+using Basemix.Lib.Pedigrees;
 using Basemix.Lib.Settings.Persistence;
 using Basemix.Tests.sdk;
 using Bogus;
+using Dapper;
 using Shouldly;
 
 namespace Basemix.Tests.Integration;
@@ -34,6 +36,7 @@ public class SqliteProfileRepositoryTests : SqliteIntegration
             () => profile.Pedigree.Pdf.FooterFontSize.ShouldBe(10),
             () => profile.Pedigree.Pdf.HeaderFontSize.ShouldBe(36),
             () => profile.Pedigree.Pdf.SubheaderFontSize.ShouldBe(26),
+            () => profile.Pedigree.Pdf.Orientation.ShouldBe(PedigreeOrientation.LeftToRight),
             () => profile.LitterEstimation.MinBirthDaysAfterPairing.ShouldBe(21),
             () => profile.LitterEstimation.MaxBirthDaysAfterPairing.ShouldBe(23),
             () => profile.LitterEstimation.MinWeaningDaysAfterBirth.ShouldBe(25),
@@ -42,6 +45,46 @@ public class SqliteProfileRepositoryTests : SqliteIntegration
             () => profile.Photo.MaxResolution.ShouldBe(1080),
             () => profile.Photo.CompressionEnabled.ShouldBeTrue(),
             () => profile.AgeDisplay.WeeksBeforeMonths.ShouldBe(0));
+    }
+
+    [Theory]
+    [InlineData(PedigreeOrientation.LeftToRight, "LeftToRight")]
+    [InlineData(PedigreeOrientation.RightToLeft, "RightToLeft")]
+    [InlineData(PedigreeOrientation.TopToBottom, "TopToBottom")]
+    [InlineData(PedigreeOrientation.BottomToTop, "BottomToTop")]
+    public async Task Stores_orientation_as_enum_name(
+        PedigreeOrientation orientation,
+        string expectedPersistedValue)
+    {
+        var profile = await this.repository.GetDefaultProfile();
+        profile.Pedigree.Pdf.Orientation = orientation;
+
+        await this.repository.UpdateProfileSettings(profile);
+
+        using var connection = this.fixture.GetConnection();
+        var storedValue = await connection.QuerySingleAsync<string>(
+            "SELECT pedigree_pdf_orientation FROM settings_profile WHERE id = 1");
+        storedValue.ShouldBe(expectedPersistedValue);
+        (await this.repository.GetDefaultProfile()).Pedigree.Pdf.Orientation.ShouldBe(orientation);
+
+        await this.repository.ResetProfileDefaults(profile.Id);
+    }
+
+    [Fact]
+    public async Task Resets_orientation_to_left_to_right_default()
+    {
+        var profile = await this.repository.GetDefaultProfile();
+        profile.Pedigree.Pdf.Orientation = PedigreeOrientation.BottomToTop;
+        await this.repository.UpdateProfileSettings(profile);
+
+        await this.repository.ResetProfileDefaults(profile.Id);
+
+        using var connection = this.fixture.GetConnection();
+        var storedValue = await connection.QuerySingleAsync<string>(
+            "SELECT pedigree_pdf_orientation FROM settings_profile WHERE id = 1");
+        storedValue.ShouldBe("LeftToRight");
+        (await this.repository.GetDefaultProfile()).Pedigree.Pdf.Orientation
+            .ShouldBe(PedigreeOrientation.LeftToRight);
     }
 
     [Fact]
@@ -58,6 +101,7 @@ public class SqliteProfileRepositoryTests : SqliteIntegration
         profile.Pedigree.Pdf.FooterFontSize = this.faker.Random.Int(0, 100);
         profile.Pedigree.Pdf.HeaderFontSize = this.faker.Random.Int(0, 100);
         profile.Pedigree.Pdf.SubheaderFontSize = this.faker.Random.Int(0, 100);
+        profile.Pedigree.Pdf.Orientation = this.faker.Random.Enum<PedigreeOrientation>();
         profile.LitterEstimation.MinBirthDaysAfterPairing = this.faker.Random.Int(0, 100);
         profile.LitterEstimation.MaxBirthDaysAfterPairing = this.faker.Random.Int(0, 100);
         profile.LitterEstimation.MinWeaningDaysAfterBirth = this.faker.Random.Int(0, 100);

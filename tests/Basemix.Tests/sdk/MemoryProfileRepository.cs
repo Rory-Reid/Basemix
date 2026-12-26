@@ -1,3 +1,4 @@
+using Basemix.Lib.Pedigrees;
 using Basemix.Lib.Settings;
 using Basemix.Lib.Settings.Persistence;
 
@@ -42,7 +43,8 @@ public class MemoryProfileRepository : IProfileRepository
                 FontSize = 10,
                 FooterFontSize = 10,
                 HeaderFontSize = 36,
-                SubheaderFontSize = 26
+                SubheaderFontSize = 26,
+                Orientation = PedigreeOrientation.LeftToRight
             }
         };
         profile.LitterEstimation = new()
@@ -81,7 +83,8 @@ public class MemoryProfileRepository : IProfileRepository
                     FontSize = profile.Pedigree.Pdf.FontSize,
                     FooterFontSize = profile.Pedigree.Pdf.FooterFontSize,
                     HeaderFontSize = profile.Pedigree.Pdf.HeaderFontSize,
-                    SubheaderFontSize = profile.Pedigree.Pdf.SubheaderFontSize
+                    SubheaderFontSize = profile.Pedigree.Pdf.SubheaderFontSize,
+                    Orientation = profile.Pedigree.Pdf.Orientation
                 }
             },
             LitterEstimation = new()

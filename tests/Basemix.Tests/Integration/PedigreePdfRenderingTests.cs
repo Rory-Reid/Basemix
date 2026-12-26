@@ -49,6 +49,68 @@ public class PedigreePdfRenderingTests(PlaywrightFixture playwrightFixture) : IC
         Assert.Equal(31, cellCount);
     }
 
+    [Theory]
+    [InlineData(PedigreeOrientation.LeftToRight)]
+    [InlineData(PedigreeOrientation.RightToLeft)]
+    [InlineData(PedigreeOrientation.TopToBottom)]
+    [InlineData(PedigreeOrientation.BottomToTop)]
+    public async Task Renders_subject_in_expected_cell_for_each_orientation(PedigreeOrientation orientation)
+    {
+        var root = new Node {Name = "Subject Rat", Variety = "Fancy Variety"};
+        var html = new PedigreeSvgGenerator().GenerateHtml(
+            root,
+            null,
+            new DateOnly(2020, 1, 1),
+            "Rattery",
+            "Litter",
+            "Footer",
+            false,
+            orientation);
+        await using var browserPage = await playwrightFixture.Browser.NewPageAsync();
+        var pdf = await RenderPdf(browserPage, html);
+        await PedigreePdfOutput.WriteAsync(pdf, orientation.ToString());
+
+        using var document = PdfDocument.Open(pdf);
+        var page = document.GetPage(1);
+        Assert.Equal(1, document.NumberOfPages);
+        Assert.Equal(297 * PointsPerMillimetre, page.Width, 0);
+        Assert.Equal(210 * PointsPerMillimetre, page.Height, 0);
+
+        var words = page.GetWords().ToList();
+        foreach (var wordText in new[] {"Subject", "Rat", "Fancy", "Variety"})
+        {
+            var word = Assert.Single(words, candidate => candidate.Text == wordText);
+            var box = word.BoundingBox;
+            var centerX = (box.Left + box.Right) / 2 / PointsPerMillimetre;
+            var centerY = 210 - (box.Top + box.Bottom) / 2 / PointsPerMillimetre;
+            var cell = GetSubjectCell(orientation);
+            Assert.True(
+                centerX >= cell.Left && centerX <= cell.Right && centerY >= cell.Top && centerY <= cell.Bottom,
+                $"{orientation}: '{wordText}' at ({centerX:F1}mm, {centerY:F1}mm) is outside " +
+                $"the subject cell ({cell.Left}-{cell.Right}mm x {cell.Top}-{cell.Bottom}mm)");
+        }
+    }
+
+    private static (double Left, double Top, double Right, double Bottom) GetSubjectCell(
+        PedigreeOrientation orientation)
+    {
+        const double left = 5;
+        const double right = 292;
+        const double top = 23;
+        const double bottom = 197;
+        const double colWidth = (right - left) / 5;
+        const double generationHeight = (bottom - top) / 5;
+
+        return orientation switch
+        {
+            PedigreeOrientation.LeftToRight => (left, top, left + colWidth, bottom),
+            PedigreeOrientation.RightToLeft => (right - colWidth, top, right, bottom),
+            PedigreeOrientation.TopToBottom => (left, top, right, top + generationHeight),
+            PedigreeOrientation.BottomToTop => (left, bottom - generationHeight, right, bottom),
+            _ => throw new ArgumentOutOfRangeException(nameof(orientation), orientation, null)
+        };
+    }
+
     private static string CreateHtml(PedigreePdfTestData data, int col, int row)
     {
         var root = new Node();

@@ -1,3 +1,4 @@
+using Basemix.Lib.Pedigrees;
 using Basemix.Lib.Rats.Persistence;
 
 namespace Basemix.Lib.Settings.Persistence;
@@ -19,6 +20,7 @@ public class PersistedProfile
         this.PedigreePdfSubheaderFontSize = profile.Pedigree.Pdf.SubheaderFontSize;
         this.PedigreePdfFontSize = profile.Pedigree.Pdf.FontSize;
         this.PedigreePdfFooterFontSize = profile.Pedigree.Pdf.FooterFontSize;
+        this.PedigreePdfOrientation = profile.Pedigree.Pdf.Orientation.ToString();
         this.LitterEstimationMinDaysAfterPairing = profile.LitterEstimation.MinBirthDaysAfterPairing;
         this.LitterEstimationMaxDaysAfterPairing = profile.LitterEstimation.MaxBirthDaysAfterPairing;
         this.LitterEstimationMinWeaning = profile.LitterEstimation.MinWeaningDaysAfterBirth;
@@ -42,6 +44,7 @@ public class PersistedProfile
     public int PedigreePdfSubheaderFontSize { get; init; }
     public int PedigreePdfFontSize { get; init; }
     public int PedigreePdfFooterFontSize { get; init; }
+    public string PedigreePdfOrientation { get; init; } = null!;
     
     public int LitterEstimationMinDaysAfterPairing { get; init; }
     public int LitterEstimationMaxDaysAfterPairing { get; init; }
@@ -71,7 +74,8 @@ public class PersistedProfile
                     HeaderFontSize = this.PedigreePdfHeaderFontSize,
                     SubheaderFontSize = this.PedigreePdfSubheaderFontSize,
                     FontSize = this.PedigreePdfFontSize,
-                    FooterFontSize = this.PedigreePdfFooterFontSize
+                    FooterFontSize = this.PedigreePdfFooterFontSize,
+                    Orientation = Enum.Parse<PedigreeOrientation>(this.PedigreePdfOrientation)
                 }
             },
             LitterEstimation = new Profile.LitterEstimationParameters

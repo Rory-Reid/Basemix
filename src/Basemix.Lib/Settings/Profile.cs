@@ -1,3 +1,5 @@
+using Basemix.Lib.Pedigrees;
+
 namespace Basemix.Lib.Settings;
 
 public class Profile
@@ -24,6 +26,7 @@ public class Profile
             public int SubheaderFontSize { get; set; }
             public int FontSize { get; set; }
             public int FooterFontSize { get; set; }
+            public PedigreeOrientation Orientation { get; set; } = PedigreeOrientation.LeftToRight;
         }
     }
     

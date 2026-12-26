@@ -28,7 +28,8 @@ public class PedigreeSvgGenerator
         string? ratteryName,
         string? litterName,
         string? footerText,
-        bool showSex)
+        bool showSex,
+        PedigreeOrientation orientation = PedigreeOrientation.LeftToRight)
     {
         return
             $$"""
@@ -51,7 +52,7 @@ public class PedigreeSvgGenerator
                   </style>
               </head>
               <body>
-                  {{this.GenerateSvg(root, ratSex, dateOfBirth, ratteryName, litterName, footerText, showSex)}}
+                  {{this.GenerateSvg(root, ratSex, dateOfBirth, ratteryName, litterName, footerText, showSex, orientation)}}
               </body>
               </html>
               """;
@@ -64,16 +65,15 @@ public class PedigreeSvgGenerator
         string? ratteryName,
         string? litterName,
         string? footerText,
-        bool showSex)
+        bool showSex,
+        PedigreeOrientation orientation = PedigreeOrientation.LeftToRight)
     {
         var nullNode = new Node {Name = "-", Variety = string.Empty};
 
         const double treeTop = Margin + HeaderHeight + SubheaderHeight;
         const double treeHeight = PageHeight - treeTop - FooterHeight - Margin;
         const double treeWidth = PageWidth - (2 * Margin);
-
-        const double colWidth = treeWidth / 5;
-        const double rowHeight = treeHeight / 16;
+        var layout = new PedigreeLayout(orientation, treeTop, Margin, treeWidth, treeHeight);
 
         var sb = new StringBuilder();
         sb.AppendLine(
@@ -108,24 +108,24 @@ public class PedigreeSvgGenerator
         // except for the rightmost column where each row is one slot
 
         // Column 0: Subject
-        DrawPedigreeCell(sb, 0, 0, 16, colWidth, rowHeight, treeTop, Margin,
+        DrawPedigreeCell(sb, 0, 0, 16, layout,
             root.Name ?? "Unnamed", VarietyText(root, showSex, ratSex), "black");
 
         // Column 1: Sire (rows 0-7), Dam (rows 8-15)
         var s = root.Sire ?? nullNode;
         var d = root.Dam ?? nullNode;
-        DrawAncestorPair(sb, 1, 0, 8, s, true, showSex, colWidth, rowHeight, treeTop, Margin);
-        DrawAncestorPair(sb, 1, 8, 8, d, false, showSex, colWidth, rowHeight, treeTop, Margin);
+        DrawAncestorPair(sb, 1, 0, 8, s, true, showSex, layout);
+        DrawAncestorPair(sb, 1, 8, 8, d, false, showSex, layout);
 
         // Column 2: Grandparents (4 rows each)
         var ss = root.Sire?.Sire ?? nullNode;
         var sd = root.Sire?.Dam ?? nullNode;
         var ds = root.Dam?.Sire ?? nullNode;
         var dd = root.Dam?.Dam ?? nullNode;
-        DrawAncestorPair(sb, 2, 0, 4, ss, true, showSex, colWidth, rowHeight, treeTop, Margin);
-        DrawAncestorPair(sb, 2, 4, 4, sd, false, showSex, colWidth, rowHeight, treeTop, Margin);
-        DrawAncestorPair(sb, 2, 8, 4, ds, true, showSex, colWidth, rowHeight, treeTop, Margin);
-        DrawAncestorPair(sb, 2, 12, 4, dd, false, showSex, colWidth, rowHeight, treeTop, Margin);
+        DrawAncestorPair(sb, 2, 0, 4, ss, true, showSex, layout);
+        DrawAncestorPair(sb, 2, 4, 4, sd, false, showSex, layout);
+        DrawAncestorPair(sb, 2, 8, 4, ds, true, showSex, layout);
+        DrawAncestorPair(sb, 2, 12, 4, dd, false, showSex, layout);
 
         // Column 3: Great-grandparents (2 rows each)
         var sss = root.Sire?.Sire?.Sire ?? nullNode;
@@ -136,14 +136,14 @@ public class PedigreeSvgGenerator
         var dsd = root.Dam?.Sire?.Dam ?? nullNode;
         var dds = root.Dam?.Dam?.Sire ?? nullNode;
         var ddd = root.Dam?.Dam?.Dam ?? nullNode;
-        DrawAncestorPair(sb, 3, 0, 2, sss, true, showSex, colWidth, rowHeight, treeTop, Margin);
-        DrawAncestorPair(sb, 3, 2, 2, ssd, false, showSex, colWidth, rowHeight, treeTop, Margin);
-        DrawAncestorPair(sb, 3, 4, 2, sds, true, showSex, colWidth, rowHeight, treeTop, Margin);
-        DrawAncestorPair(sb, 3, 6, 2, sdd, false, showSex, colWidth, rowHeight, treeTop, Margin);
-        DrawAncestorPair(sb, 3, 8, 2, dss, true, showSex, colWidth, rowHeight, treeTop, Margin);
-        DrawAncestorPair(sb, 3, 10, 2, dsd, false, showSex, colWidth, rowHeight, treeTop, Margin);
-        DrawAncestorPair(sb, 3, 12, 2, dds, true, showSex, colWidth, rowHeight, treeTop, Margin);
-        DrawAncestorPair(sb, 3, 14, 2, ddd, false, showSex, colWidth, rowHeight, treeTop, Margin);
+        DrawAncestorPair(sb, 3, 0, 2, sss, true, showSex, layout);
+        DrawAncestorPair(sb, 3, 2, 2, ssd, false, showSex, layout);
+        DrawAncestorPair(sb, 3, 4, 2, sds, true, showSex, layout);
+        DrawAncestorPair(sb, 3, 6, 2, sdd, false, showSex, layout);
+        DrawAncestorPair(sb, 3, 8, 2, dss, true, showSex, layout);
+        DrawAncestorPair(sb, 3, 10, 2, dsd, false, showSex, layout);
+        DrawAncestorPair(sb, 3, 12, 2, dds, true, showSex, layout);
+        DrawAncestorPair(sb, 3, 14, 2, ddd, false, showSex, layout);
 
         // Column 4: Great-great-grandparents (1 row each)
         // These are special: each gets a single row, name and variety squeezed in
@@ -170,7 +170,7 @@ public class PedigreeSvgGenerator
         for (var i = 0; i < 16; i++)
         {
             var (node, isSire) = ggParents[i];
-            DrawSingleRowCell(sb, 4, i, node, isSire, showSex, colWidth, rowHeight, treeTop, Margin);
+            DrawSingleRowCell(sb, 4, i, node, isSire, showSex, layout);
         }
 
         // Footer
@@ -184,9 +184,9 @@ public class PedigreeSvgGenerator
     }
 
     private static void DrawAncestorPair(StringBuilder sb, int col, int startRow, int rowSpan, Node node, bool isSire,
-        bool showSex, double colWidth, double rowHeight, double treeTop, double margin)
+        bool showSex, PedigreeLayout layout)
     {
-        DrawPedigreeCell(sb, col, startRow, rowSpan, colWidth, rowHeight, treeTop, margin, node.Name ?? "-",
+        DrawPedigreeCell(sb, col, startRow, rowSpan, layout, node.Name ?? "-",
             VarietyText(node, showSex, isSire ? Sex.Buck : Sex.Doe), isSire ? BuckColour : DoeColour);
     }
 
@@ -194,35 +194,32 @@ public class PedigreeSvgGenerator
     private const double LineHeight = 1.2;
 
     private static void DrawSingleRowCell(StringBuilder sb, int col, int row, Node node, bool isSire, bool showSex,
-        double colWidth, double rowHeight, double treeTop, double margin)
+        PedigreeLayout layout)
     {
-        var x = margin + col * colWidth;
-        var y = treeTop + row * rowHeight;
-        var fontSize = Math.Min(2.2, rowHeight * 0.35);
+        var cell = layout.GetCell(col, row, 1);
+        var fontSize = Math.Min(2.2, cell.Height * 0.35);
 
-        DrawRect(sb, x, y, colWidth, rowHeight, "white", CellBorderColour);
-        DrawCellText(sb, x + colWidth / 2, y, colWidth, rowHeight, node.Name ?? "-",
+        DrawRect(sb, cell.X, cell.Y, cell.Width, cell.Height, "white", CellBorderColour);
+        DrawCellText(sb, cell.X + cell.Width / 2, cell.Y, cell.Width, cell.Height, node.Name ?? "-",
             VarietyText(node, showSex, isSire ? Sex.Buck : Sex.Doe), fontSize, fontSize * 0.85,
-            isSire ? BuckColour : DoeColour, 0.35, 0.72, rowHeight * 0.38, rowHeight * 0.38);
+            isSire ? BuckColour : DoeColour, 0.35, 0.72, cell.Height * 0.38, cell.Height * 0.38);
     }
 
-    private static void DrawPedigreeCell(StringBuilder sb, int col, int startRow, int rowSpan, double colWidth,
-        double rowHeight, double treeTop, double margin, string name, string variety, string nameColour)
+    private static void DrawPedigreeCell(StringBuilder sb, int col, int startRow, int rowSpan, PedigreeLayout layout,
+        string name, string variety, string nameColour)
     {
-        var x = margin + col * colWidth;
-        var y = treeTop + startRow * rowHeight;
-        var h = rowSpan * rowHeight;
-        var nameFontSize = Math.Min(3.2, h * 0.15);
-        var varietyFontSize = Math.Min(2.8, h * 0.12);
+        var cell = layout.GetCell(col, startRow, rowSpan);
+        var nameFontSize = Math.Min(3.2, cell.Height * 0.15);
+        var varietyFontSize = Math.Min(2.8, cell.Height * 0.12);
         if (col == 0)
         {
-            nameFontSize = Math.Min(4, h * 0.08);
-            varietyFontSize = Math.Min(3.2, h * 0.06);
+            nameFontSize = layout.IsVertical ? 4 : Math.Min(4, cell.Height * 0.08);
+            varietyFontSize = layout.IsVertical ? 3.2 : Math.Min(3.2, cell.Height * 0.06);
         }
 
-        DrawRect(sb, x, y, colWidth, h, "white", CellBorderColour);
-        DrawCellText(sb, x + colWidth / 2, y, colWidth, h, name, variety, nameFontSize, varietyFontSize,
-            nameColour, 0.42, 0.58, h * 0.30, h * 0.30);
+        DrawRect(sb, cell.X, cell.Y, cell.Width, cell.Height, "white", CellBorderColour);
+        DrawCellText(sb, cell.X + cell.Width / 2, cell.Y, cell.Width, cell.Height, name, variety, nameFontSize,
+            varietyFontSize, nameColour, 0.42, 0.58, cell.Height * 0.30, cell.Height * 0.30);
     }
 
     private static void DrawCellText(StringBuilder sb, double x, double y, double width, double height, string name,
@@ -295,6 +292,39 @@ public class PedigreeSvgGenerator
     }
 
     private record TextLayout(List<string> Lines, double FontSize, double Height);
+
+    private readonly record struct CellRect(double X, double Y, double Width, double Height);
+
+    private readonly record struct PedigreeLayout(
+        PedigreeOrientation Orientation,
+        double TreeTop,
+        double Margin,
+        double TreeWidth,
+        double TreeHeight)
+    {
+        public bool IsVertical => this.Orientation is PedigreeOrientation.TopToBottom or PedigreeOrientation.BottomToTop;
+
+        private double ColumnWidth => this.TreeWidth / 5;
+        private double RowHeight => this.TreeHeight / 16;
+        private double SlotWidth => this.TreeWidth / 16;
+        private double GenerationHeight => this.TreeHeight / 5;
+
+        public CellRect GetCell(int col, int startRow, int rowSpan)
+        {
+            if (this.IsVertical)
+            {
+                var x = this.Margin + startRow * this.SlotWidth;
+                var generation = this.Orientation == PedigreeOrientation.TopToBottom ? col : 4 - col;
+                var y = this.TreeTop + generation * this.GenerationHeight;
+                return new CellRect(x, y, rowSpan * this.SlotWidth, this.GenerationHeight);
+            }
+
+            var column = this.Orientation == PedigreeOrientation.RightToLeft ? 4 - col : col;
+            var horizontalX = this.Margin + column * this.ColumnWidth;
+            var horizontalY = this.TreeTop + startRow * this.RowHeight;
+            return new CellRect(horizontalX, horizontalY, this.ColumnWidth, rowSpan * this.RowHeight);
+        }
+    }
 
     private static List<string> WrapText(string text, double maxWidth, double fontSize, bool bold)
     {

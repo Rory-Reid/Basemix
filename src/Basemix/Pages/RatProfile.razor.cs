@@ -153,7 +153,8 @@ public partial class RatProfile
         {
             RatteryName = profile.RatteryName,
             FooterText = profile.Pedigree.Footer,
-            ShowSex = profile.Pedigree.ShowSex
+            ShowSex = profile.Pedigree.ShowSex,
+            Orientation = profile.Pedigree.Pdf.Orientation
         };
     }
     
@@ -192,7 +193,8 @@ public partial class RatProfile
                 this.PedigreeContext.RatteryName,
                 this.LitterName,
                 this.PedigreeContext.FooterText,
-                this.PedigreeContext.ShowSex);
+                this.PedigreeContext.ShowSex,
+                this.PedigreeContext.Orientation);
 
             await this.HtmlPrinter.PrintHtmlAsync(html, $"{this.Rat.Name}-pedigree");
         }
@@ -214,4 +216,5 @@ public class PedigreeContext
     public string? RatteryName { get; set; }
     public string? FooterText { get; set; }
     public bool ShowSex { get; set; }
+    public PedigreeOrientation Orientation { get; set; } = PedigreeOrientation.LeftToRight;
 }
