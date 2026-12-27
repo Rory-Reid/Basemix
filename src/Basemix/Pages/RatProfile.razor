@@ -34,6 +34,14 @@ else
             <dt class="col-sm-2">Owned by</dt>
             <dd class="col-sm-9">
                 <a href="/owners/@Rat.OwnerId?.Value">@(Rat.OwnerName ?? "Unnamed Owner")</a>
+                <div><a href="/rats/@Id/updates">Owner updates</a></div>
+            </dd>
+        }
+        else if (!Rat.Owned)
+        {
+            <dt class="col-sm-2">Owner updates</dt>
+            <dd class="col-sm-9">
+                <a href="/rats/@Id/updates">Owner updates</a>
             </dd>
         }
         

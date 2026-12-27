@@ -109,6 +109,7 @@ public class SqliteRatsRepository : IRatsRepository
         await db.ExecuteAsync(
             @"UPDATE litter SET dam_id=NULL WHERE dam_id=@Id;
             UPDATE litter SET sire_id=NULL WHERE sire_id=@Id;
+            DELETE FROM owner_update WHERE rat_id=@Id;
             DELETE FROM rat WHERE id=@Id",
             new {Id = id});
     }

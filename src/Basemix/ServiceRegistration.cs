@@ -5,6 +5,7 @@ using Basemix.Lib.Ingestion.RatRecordsSpreadsheet;
 using Basemix.Lib.Litters;
 using Basemix.Lib.Litters.Persistence;
 using Basemix.Lib.Media.Persistence;
+using Basemix.Lib.OwnerUpdates.Persistence;
 using Basemix.Lib.Owners.Persistence;
 using Basemix.Lib.Pedigrees;
 using Basemix.Lib.Pedigrees.Persistence;
@@ -47,6 +48,7 @@ public static class ServiceRegistration
         services.AddSingleton<ILittersRepository, SqliteLittersRepository>();
         services.AddSingleton<IPedigreeRepository, SqlitePedigreeRepository>();
         services.AddSingleton<IOwnersRepository, SqliteOwnersRepository>();
+        services.AddSingleton<IOwnerUpdatesRepository, SqliteOwnerUpdatesRepository>();
         services.AddSingleton<IProfileRepository, SqliteProfileRepository>();
         services.AddSingleton<IStatisticsRepository, SqliteStatisticsRepository>();
         services.AddSingleton<IOptionsRepository, SqliteOptionsRepository>();

@@ -1,4 +1,5 @@
 using Basemix.Lib.Litters;
+using Basemix.Lib.OwnerUpdates;
 using Basemix.Lib.Owners;
 using Basemix.Lib.Pedigrees;
 using Basemix.Lib.Rats;
@@ -18,6 +19,8 @@ public class MemoryPersistenceBackplane
     public Dictionary<LitterIdentity, Litter> Litters { get; } = new();
     public Sequence NextOwnerId { get; } = new();
     public Dictionary<OwnerIdentity, Owner> Owners { get; } = new();
+    public Sequence NextOwnerUpdateId { get; } = new();
+    public Dictionary<OwnerUpdateIdentity, OwnerUpdate> OwnerUpdates { get; } = new();
     
     public Dictionary<RatIdentity, Node> Pedigrees { get; } = new();
     public Dictionary<long, Profile> Profiles { get; } = new();

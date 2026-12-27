@@ -47,6 +47,14 @@ public class MemoryRatsRepository : IRatsRepository
     public Task DeleteRat(long id)
     {
         this.Rats.Remove(id);
+        foreach (var updateId in this.backplane.OwnerUpdates
+                     .Where(x => x.Value.RatId == id)
+                     .Select(x => x.Key)
+                     .ToList())
+        {
+            this.backplane.OwnerUpdates.Remove(updateId);
+        }
+
         return Task.CompletedTask;
     }
 

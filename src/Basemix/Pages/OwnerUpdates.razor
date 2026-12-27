@@ -1,0 +1,105 @@
+@page "/rats/{RatId:long}/updates"
+@using Basemix.Lib
+
+@if (!RatLoaded)
+{
+    <BackButton/>
+    <hr/>
+    <NoRat/>
+}
+else
+{
+    <BackButton/>
+    <hr/>
+
+    <h1>Owner updates for @(RatName ?? "Unnamed rat")</h1>
+
+    @if (!string.IsNullOrEmpty(this.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">
+            @this.ErrorMessage
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(this.StatusMessage))
+    {
+        <div class="alert alert-success" role="alert">
+            @this.StatusMessage
+        </div>
+    }
+
+    <h2>Add an update</h2>
+    <div class="mb-3">
+        <label for="newUpdateDateInput" class="form-label">Date</label>
+        <input id="newUpdateDateInput" type="date" class="form-control" @bind="this.NewUpdateDate"/>
+    </div>
+    <div class="mb-3">
+        <label for="newUpdateTextInput" class="form-label">Update</label>
+        <textarea id="newUpdateTextInput" class="form-control" rows="6" @bind="this.NewUpdateText"></textarea>
+    </div>
+    <button class="btn btn-primary" @onclick="this.AddUpdate">
+        <span class="oi oi-plus"></span> Add update
+    </button>
+
+    <h2 class="mt-4">Updates</h2>
+
+    @if (!this.Updates.Any())
+    {
+        <p class="text-muted">No updates yet.</p>
+    }
+    else
+    {
+        @foreach (var update in this.Updates)
+        {
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    @if (this.EditingUpdateId == update.Id)
+                    {
+                        <input id="editUpdateDateInput" type="date" class="form-control form-control-sm"
+                               style="max-width: 14rem" @bind="this.EditingUpdateDate"/>
+                    }
+                    else
+                    {
+                        <span>@(update.Date is { } date ? date.ToLocalizedString() : "No date")</span>
+                    }
+
+                    <div class="d-inline-flex gap-1">
+                        @if (this.EditingUpdateId == update.Id)
+                        {
+                            <button class="btn btn-sm btn-success" title="Save" aria-label="Save update"
+                                    @onclick="this.SaveEdit">
+                                <span class="oi oi-check"></span><span class="d-none d-md-inline"> Save</span>
+                            </button>
+                            <button class="btn btn-sm btn-secondary" title="Cancel" aria-label="Cancel edit"
+                                    @onclick="this.CancelEdit">
+                                <span class="oi oi-x"></span><span class="d-none d-md-inline"> Cancel</span>
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-sm btn-primary" title="Edit update" aria-label="Edit update"
+                                    @onclick="() => this.BeginEdit(update)">
+                                <span class="oi oi-pencil"></span><span class="d-none d-md-inline"> Edit</span>
+                            </button>
+                            <button class="btn btn-sm btn-danger" title="Delete update" aria-label="Delete update"
+                                    @onclick="() => this.DeleteUpdate(update)">
+                                <span class="oi oi-trash"></span><span class="d-none d-md-inline"> Delete</span>
+                            </button>
+                        }
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (this.EditingUpdateId == update.Id)
+                    {
+                        <textarea id="editUpdateTextInput" class="form-control" rows="6"
+                                  @bind="this.EditingUpdateText"></textarea>
+                    }
+                    else
+                    {
+                        <div style="white-space: pre-wrap">@update.Text</div>
+                    }
+                </div>
+            </div>
+        }
+    }
+}
