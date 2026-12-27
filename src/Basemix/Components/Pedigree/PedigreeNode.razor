@@ -1,34 +1,140 @@
-@using Basemix.Lib.Rats
 @using Basemix.Lib.Pedigrees
-@inject NavigationManager Nav;
+@using Basemix.Lib.Rats
+@implements IDisposable
 
-<div @onclick="GoToRat">
-    <strong style="@Style">
-        @(Value?.Name ?? (Verbose ? FallbackName ?? "Unknown" : "-"))
-    </strong>
-    <br/>
-    @(Value?.Variety ?? "")
-</div>
+<li class="pedigree-node">
+    <div class="pedigree-row @(this.IsRoot ? "pedigree-row-root" : null)">
+        @if (this.HasChildren)
+        {
+            <button type="button"
+                    class="pedigree-toggle"
+                    aria-expanded="@(this.IsExpanded ? "true" : "false")"
+                    aria-controls="@this.ChildrenId"
+                    aria-label="@(this.IsExpanded ? $"Collapse ancestors of {this.DisplayName}" : $"Expand ancestors of {this.DisplayName}")"
+                    @onclick="Toggle">
+                <span class="oi @(this.IsExpanded ? "oi-chevron-bottom" : "oi-chevron-right")" aria-hidden="true"></span>
+            </button>
+        }
+        else
+        {
+            <span class="pedigree-toggle-spacer" aria-hidden="true"></span>
+        }
+
+        <div class="pedigree-details">
+            <div class="pedigree-meta">
+                <span class="pedigree-relationship @this.RelationshipCssClass">@this.RelationshipLabel</span>
+                @if (this.RatUrl != null)
+                {
+                    <a class="pedigree-rat-link"
+                       href="@this.RatUrl"
+                       aria-label="View @this.DisplayName's profile">
+                        <span class="pedigree-name">@this.DisplayName</span>
+                        <span class="pedigree-view" aria-hidden="true">
+                            View <span class="oi oi-arrow-right"></span>
+                        </span>
+                    </a>
+                }
+                else
+                {
+                    <span class="pedigree-name @(this.IsUnknown ? "pedigree-name-unknown" : null)">@this.DisplayName</span>
+                }
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(this.Value?.Variety))
+            {
+                <span class="pedigree-variety">@this.Value.Variety</span>
+            }
+        </div>
+    </div>
+
+    @if (this.HasChildren)
+    {
+        <ul id="@this.ChildrenId" class="pedigree-children" hidden="@(!this.IsExpanded)">
+            <PedigreeNode @key="@($"{this.Path}s")"
+                          Value="@this.Sire"
+                          NodeSex="Sex.Buck"
+                          Depth="@(this.Depth + 1)"
+                          Path="@($"{this.Path}s")"
+                          IdPrefix="@this.IdPrefix" />
+            <PedigreeNode @key="@($"{this.Path}d")"
+                          Value="@this.Dam"
+                          NodeSex="Sex.Doe"
+                          Depth="@(this.Depth + 1)"
+                          Path="@($"{this.Path}d")"
+                          IdPrefix="@this.IdPrefix" />
+        </ul>
+    }
+</li>
 
 @code {
-    [Parameter] public string? FallbackName { get; set; }
-    [Parameter] public Node? Value { get; set; }
-    [Parameter] public bool Verbose { get; set; }
-    [Parameter] public Sex Sex { get; set; }
+    private const int MaxDepth = 4;
 
-    private string Style =>
-        Sex switch
+    [CascadingParameter] public PedigreeExpansionState Expansion { get; set; } = null!;
+
+    [Parameter] public Node? Value { get; set; }
+    [Parameter] public Sex? NodeSex { get; set; }
+    [Parameter] public int Depth { get; set; }
+    [Parameter] public string Path { get; set; } = "root";
+    [Parameter] public string IdPrefix { get; set; } = "pedigree";
+    [Parameter] public bool IsRoot { get; set; }
+
+    private Node? Sire => this.Value?.Sire;
+    private Node? Dam => this.Value?.Dam;
+    private bool IsUnknown => this.Value == null;
+    private bool HasChildren =>
+        this.Depth < MaxDepth && this.Value != null && (this.Value.Sire != null || this.Value.Dam != null);
+    private bool IsExpanded => this.Expansion.IsExpanded(this.Path);
+    private string ChildrenId => $"{this.IdPrefix}-children-{this.Path}";
+
+    private string? RatUrl =>
+        this.Value?.Id is { IsAnonymous: false } id ? $"/rats/{id.Value}" : null;
+
+    private string RelationshipLabel => this.IsRoot
+        ? "Current rat"
+        : this.Depth switch
         {
-            Sex.Buck => "color: #0a53be",
-            Sex.Doe => "color: #d63384",
-            _ => "color: #000000"
-        }; 
-        
-    private void GoToRat()
+            1 => this.IsDoe ? "Dam" : "Sire",
+            2 => this.IsDoe ? "Granddam" : "Grandsire",
+            3 => this.IsDoe ? "Great-granddam" : "Great-grandsire",
+            _ => this.IsDoe ? "Great-great-granddam" : "Great-great-grandsire"
+        };
+
+    private string RelationshipCssClass => this.IsRoot
+        ? "is-root"
+        : this.IsDoe
+            ? "is-doe"
+            : "is-buck";
+
+    private string DisplayName =>
+        this.Value == null
+            ? "Unknown"
+            : !string.IsNullOrWhiteSpace(this.Value.Name)
+                ? this.Value.Name
+                : this.IsRoot
+                    ? "Unnamed rat"
+                    : "Unnamed";
+
+    private bool IsDoe => this.NodeSex == Sex.Doe;
+
+    protected override void OnInitialized()
     {
-        if (this.Value != null)
-        {
-            this.Nav.NavigateTo($"/rats/{Value.Id?.Value}");
-        }
+        this.Expansion.Changed += OnExpansionChanged;
     }
+
+    protected override void OnParametersSet()
+    {
+        this.Expansion.Register(this.Path, this.Depth);
+    }
+
+    public void Dispose()
+    {
+        this.Expansion.Changed -= OnExpansionChanged;
+    }
+
+    private void Toggle()
+    {
+        this.Expansion.Toggle(this.Path);
+    }
+
+    private void OnExpansionChanged() => this.StateHasChanged();
 }

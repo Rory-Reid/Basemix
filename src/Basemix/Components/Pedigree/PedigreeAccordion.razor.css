@@ -1,0 +1,45 @@
+.pedigree-accordion {
+    margin: 1rem 0;
+}
+
+.pedigree-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.pedigree-hint {
+    flex: 1 1 16rem;
+    margin: 0;
+    color: #6c757d;
+    font-size: 0.875rem;
+}
+
+.pedigree-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 0.35rem;
+}
+
+.pedigree-tree {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background-color: #fff;
+}
+
+@media (max-width: 575.98px) {
+    .pedigree-actions {
+        width: 100%;
+    }
+
+    .pedigree-actions .btn {
+        flex: 1 1 0;
+    }
+}

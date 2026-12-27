@@ -1,0 +1,57 @@
+@using Basemix.Lib.Pedigrees
+@using Basemix.Lib.Rats
+
+<div class="pedigree-accordion">
+    <div class="pedigree-header">
+        <p class="pedigree-hint">Use the chevrons to expand or collapse ancestors. Select a rat's name to view their profile.</p>
+        <div class="pedigree-actions" role="group" aria-label="Pedigree expansion">
+            <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="ExpandAll">
+                <span class="oi oi-expand-down" aria-hidden="true"></span> Expand all
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="CollapseAll">
+                <span class="oi oi-collapse-up" aria-hidden="true"></span> Collapse all
+            </button>
+        </div>
+    </div>
+
+    <CascadingValue Value="this.expansion" IsFixed="true">
+        <ul class="pedigree-tree" aria-label="Pedigree">
+            <PedigreeNode @key="this.Rat"
+                          Value="this.Rat"
+                          NodeSex="this.RatSex"
+                          Depth="0"
+                          Path="root"
+                          IdPrefix="@this.IdPrefix"
+                          IsRoot="true" />
+        </ul>
+    </CascadingValue>
+</div>
+
+@code {
+    private readonly PedigreeExpansionState expansion = new();
+    private Node? previousRat;
+
+    [Parameter, EditorRequired] public Node Rat { get; set; } = new();
+    [Parameter] public Sex? RatSex { get; set; }
+    [Parameter] public string IdPrefix { get; set; } = "pedigree";
+
+    protected override void OnInitialized()
+    {
+        this.expansion.Changed += OnExpansionChanged;
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(this.previousRat, this.Rat))
+        {
+            this.expansion.Reset();
+            this.previousRat = this.Rat;
+        }
+    }
+
+    private void ExpandAll() => this.expansion.ExpandAll();
+
+    private void CollapseAll() => this.expansion.CollapseAll();
+
+    private void OnExpansionChanged() => this.StateHasChanged();
+}
