@@ -72,7 +72,7 @@ public class SqliteRatsRepository : IRatsRepository
                 litter.date_of_birth,
                 dam.name as dam_name,
                 sire.name as sire_name,
-                (SELECT COUNT(id) FROM rat WHERE litter_id=litter.id) AS offspring_count
+                litter.stillborn + (SELECT COUNT(id) FROM rat WHERE rat.litter_id=litter.id) AS offspring_count
             FROM litter
             LEFT JOIN rat dam ON dam.id=dam_id
             LEFT JOIN rat sire ON sire.id=sire_id 

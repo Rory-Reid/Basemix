@@ -293,6 +293,28 @@ public class LittersRepositoryTests : SqliteIntegration
         });
     }
 
+    [Theory]
+    [InlineData(2, 0, 2)]
+    [InlineData(0, 3, 3)]
+    [InlineData(2, 3, 5)]
+    public async Task Litter_totals_include_stillborn_in_search_and_parent_profile(int recorded, int stillborn, int expected)
+    {
+        var dam = await this.fixture.Seed(this.faker.Rat(sex: Sex.Doe));
+        var litter = await Litter.Create(this.repository);
+        litter.Stillborn = stillborn;
+        await litter.SetDam(this.repository, dam);
+        for (var i = 0; i < recorded; i++)
+        {
+            await litter.AddOffspring(this.repository, await this.fixture.Seed(this.faker.Rat()));
+        }
+
+        var results = await this.repository.SearchLitters(bredByMe: null);
+        var parent = await this.fixture.RatsRepository.GetRat(dam.Id);
+
+        results.Single(x => x.Id == litter.Id).OffspringCount.ShouldBe(expected);
+        parent.ShouldNotBeNull().Litters.ShouldHaveSingleItem().OffspringCount.ShouldBe(expected);
+    }
+
     [Fact]
     public async Task Search_bred_by_me_only_returns_litters_bred_by_me()
     {

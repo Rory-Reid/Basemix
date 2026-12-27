@@ -144,7 +144,7 @@ public class SqliteLittersRepository : ILittersRepository
                 litter.name,
                 sire.name AS sire,
                 dam.name AS dam,
-                (SELECT COUNT(id) FROM rat WHERE rat.litter_id=litter.id) AS offspring_count
+                litter.stillborn + (SELECT COUNT(id) FROM rat WHERE rat.litter_id=litter.id) AS offspring_count
             FROM litter
             LEFT JOIN rat sire on sire.id=litter.sire_id
             LEFT JOIN rat dam on dam.id=litter.dam_id

@@ -93,7 +93,7 @@ public class LittersTests : RazorPageTests<Basemix.Pages.Litters>
                 litter => litter.Id.ShouldBe(matchingLitter.Id),
                 litter => litter.DateOfBirth.ShouldBe(matchingLitter.DateOfBirth),
                 litter => litter.Name.ShouldBe(matchingLitter.Name),
-                litter => litter.OffspringCount.ShouldBe(matchingLitter.Offspring.Count),
+                litter => litter.OffspringCount.ShouldBe(matchingLitter.Offspring.Count + matchingLitter.Stillborn),
                 litter => litter.Dam.ShouldBe(matchingLitter.DamName),
                 litter => litter.Sire.ShouldBe(matchingLitter.SireName));
     }

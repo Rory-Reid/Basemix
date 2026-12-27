@@ -19,7 +19,7 @@ public class SqliteStatisticsRepository : IStatisticsRepository
               SUM(litter_stats.litter_size)                                  AS total_bred_rats,
               SUM(litter_stats.buck_count)                                   AS total_bucks,
               SUM(litter_stats.doe_count)                                    AS total_does,
-              SUM(litter_stats.litter_size - litter_stats.dead_count)        AS total_not_recorded_dead,
+              SUM(litter_stats.not_recorded_dead_count)                      AS total_not_recorded_dead,
               MAX(litter_stats.longest_life)                                 AS longest_life,
               -- Average durations are truncated to whole seconds.
               CAST(CAST(SUM(litter_stats.sum_age) AS REAL) / SUM(litter_stats.dead_count) AS INTEGER) AS avg_age,
@@ -63,11 +63,12 @@ public class SqliteStatisticsRepository : IStatisticsRepository
             (
               SELECT
                 l.id,
-                COUNT(r.id)                                             AS litter_size,
+                COUNT(r.id) + l.stillborn                               AS litter_size,
                 COUNT(CASE WHEN r.sex = 'Buck' THEN 1 END)              AS buck_count,
                 COUNT(CASE WHEN r.sex = 'Doe' THEN 1 END)               AS doe_count,
                 COUNT(CASE WHEN r.owned IS FALSE THEN 1 END)            AS rehomed_count,
                 COUNT(CASE WHEN r.dead IS TRUE THEN 1 END)              AS dead_count,
+                COUNT(CASE WHEN r.dead IS FALSE THEN 1 END)             AS not_recorded_dead_count,
                 SUM((r.date_of_death - r.date_of_birth))                AS sum_age,
                 MAX((r.date_of_death - r.date_of_birth))                AS longest_life,
                 l.date_of_birth - l.date_of_pairing                     AS gestation_period,

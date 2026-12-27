@@ -279,6 +279,30 @@ public class BredLittersOverviewTests : StatsSqliteIntegration
     }
 
     [Fact]
+    public async Task Stillborn_contribute_to_litter_sizes_but_not_the_number_of_living_rats()
+    {
+        var repository = this.fixture.LittersRepository;
+        var mixed = await Litter.Create(repository);
+        mixed.Stillborn = 2;
+        await mixed.Save(repository);
+        await mixed.AddOffspring(repository, await this.fixture.Seed(this.faker.Rat()));
+
+        var stillbornOnly = await Litter.Create(repository);
+        stillbornOnly.Stillborn = 4;
+        await stillbornOnly.Save(repository);
+
+        var statistics = await this.repository.GetStatisticsOverview();
+
+        statistics.BredLitters.ShouldSatisfyAllConditions(
+            stats => stats.TotalBredRats.ShouldBe(7),
+            stats => stats.SmallestLitter.ShouldBe(3),
+            stats => stats.BiggestLitter.ShouldBe(4),
+            stats => stats.AverageLitterSize.ShouldBe(3.5),
+            stats => stats.TotalStillborn.ShouldBe(6),
+            stats => stats.TotalNotRecordedDead.ShouldBe(1));
+    }
+
+    [Fact]
     public async Task Returns_stats_for_stillborn()
     {
         var litters = new List<Litter>();

@@ -40,7 +40,7 @@ public class MemoryLittersRepository : ILittersRepository
             DateOfBirth = x.DateOfBirth,
             Dam = x.DamName,
             Sire = x.SireName,
-            OffspringCount = x.Offspring.Count
+            OffspringCount = x.Offspring.Count + x.Stillborn
         }).ToList());
     }
 
