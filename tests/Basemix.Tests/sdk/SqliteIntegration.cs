@@ -3,6 +3,7 @@ using Basemix.Db;
 using Basemix.Lib;
 using Basemix.Lib.Owners.Persistence;
 using Basemix.Lib.Rats.Persistence;
+using Basemix.Lib.Settings.Persistence;
 using Dapper;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -57,7 +58,7 @@ public class SqliteFixture : ISqliteFixture, IAsyncLifetime
     public SqliteRatsRepository RatsRepository { get; }
     public SqliteOwnersRepository OwnersRepository { get; }
     
-    public List<(long Id, string Reason)> DeathReasons { get; private set; } = new();
+    public List<DeathReason> DeathReasons { get; private set; } = new();
     
     private void ProvisionDatabase()
     {
@@ -71,8 +72,8 @@ public class SqliteFixture : ISqliteFixture, IAsyncLifetime
     public async Task InitializeAsync()
     {
         using var db = this.GetConnection();
-        this.DeathReasons = (await db.QueryAsync<(long Id, string Reason)>(
-            "SELECT id, reason FROM death_reason")).ToList();
+        this.DeathReasons = (await db.QueryAsync<DeathReason>(
+            "SELECT id, code, reason, is_builtin, hidden FROM death_reason")).ToList();
     }
 
     public Task DisposeAsync() => Task.CompletedTask;

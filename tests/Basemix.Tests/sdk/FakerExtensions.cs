@@ -182,7 +182,9 @@ public static class FakerExtensions
                 minRehome);
         }
 
-        public DeathReason DeathReason(string? name = null) =>
-            new(faker.Random.Long(1), name ?? faker.Lorem.Word());
+        public DeathReason DeathReason(string? name = null, bool isBuiltin = false, bool hidden = false,
+            string? code = null) =>
+            new(faker.Random.Long(1), code ?? $"local:{Guid.CreateVersion7()}", name ?? faker.Lorem.Word(),
+                isBuiltin, hidden);
     }
 }

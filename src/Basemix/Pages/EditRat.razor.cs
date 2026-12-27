@@ -70,7 +70,8 @@ public partial class EditRat
             this.PhotoMissing = this.Photo == null;
         }
 
-        this.DeathReasonOptions = await this.OptionsRepository.GetDeathReasons();
+        this.DeathReasonOptions = await this.OptionsRepository.GetDeathReasons(
+            includeReasonId: this.Rat.DeathReason?.Id);
     }
 
     private bool CanAddLitter() =>
@@ -221,7 +222,10 @@ public partial class EditRat
         this.Rat.DateOfDeath = this.RatForm.DateOfDeath;
         this.Rat.Owned = this.RatForm.Owned;
         this.Rat.Dead = this.RatForm.Dead;
-        this.Rat.DeathReason = this.DeathReasonOptions.FirstOrDefault(x => x.Id == this.RatForm.DeathReasonId);
+        var deathReason = this.DeathReasonOptions.FirstOrDefault(x => x.Id == this.RatForm.DeathReasonId);
+        this.Rat.DeathReason = deathReason == null
+            ? null
+            : new RatDeathReason(deathReason.Id, deathReason.Reason);
 
         await this.Rat.Save(this.Repository);
     }

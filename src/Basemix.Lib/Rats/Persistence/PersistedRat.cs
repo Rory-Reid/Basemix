@@ -1,5 +1,4 @@
 using Basemix.Lib.Persistence;
-using Basemix.Lib.Settings.Persistence;
 
 namespace Basemix.Lib.Rats.Persistence;
 
@@ -55,7 +54,7 @@ public record PersistedRat
             Dead = this.Dead,
             DateOfDeath = this.DateOfDeath?.ToDateOnly(),
             DeathReason = this.DeathReasonId.HasValue
-                ? new DeathReason(this.DeathReasonId.Value, this.DeathReason ?? "INVALID DEATH REASON")
+                ? new RatDeathReason(this.DeathReasonId.Value, this.DeathReason ?? "INVALID DEATH REASON")
                 : null,
             Owned = this.Owned,
             PhotoId = this.PhotoId,

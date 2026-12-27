@@ -1,0 +1,119 @@
+@page "/settings/death-reasons"
+
+<div>
+    <BackButton />
+</div>
+<hr />
+
+<h1>Death reasons</h1>
+
+<p>
+    Choose which causes of death are available when marking a rat as deceased. Built-in reasons are fixed and can
+    only be hidden or restored, while custom reasons can be renamed or deleted if they are not in use.
+</p>
+
+@if (!string.IsNullOrEmpty(this.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">
+        @this.ErrorMessage
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(this.StatusMessage))
+{
+    <div class="alert alert-success" role="alert">
+        @this.StatusMessage
+    </div>
+}
+
+<h2>Add a death reason</h2>
+<div class="input-group mb-3">
+    <input id="newDeathReasonInput" type="text" class="form-control" @bind="this.NewReason" placeholder="Name for a custom cause of death" />
+    <div class="input-group-append">
+        <button class="btn btn-primary" @onclick="this.AddReason">
+            <span class="oi oi-plus"></span> Add
+        </button>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center">
+    <h2>Reasons</h2>
+    <div class="form-check">
+        <input id="showHiddenInput" type="checkbox" class="form-check-input" @bind="this.ShowHidden" @bind:after="this.LoadReasons" />
+        <label class="form-check-label" for="showHiddenInput">Show hidden reasons</label>
+    </div>
+</div>
+
+<table class="table align-middle">
+    <thead>
+    <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Type</th>
+        <th scope="col"></th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var reason in this.Reasons)
+    {
+        <tr class="@(reason.Hidden ? "table-secondary" : null)">
+            <td>
+                @if (this.EditingReasonId == reason.Id)
+                {
+                    <input id="editDeathReasonInput" type="text" class="form-control" @bind="this.EditingReason" />
+                }
+                else
+                {
+                    <span>@reason.Reason</span>
+                    @if (reason.Hidden)
+                    {
+                        <span class="badge bg-secondary">Hidden</span>
+                    }
+                }
+            </td>
+            <td>@(reason.IsBuiltin ? "Built-in" : "Custom")</td>
+            <td class="text-nowrap">
+                @if (this.EditingReasonId == reason.Id)
+                {
+                    <div class="d-inline-flex gap-1">
+                        <button class="btn btn-sm btn-success" title="Save" aria-label="Save" @onclick="this.SaveRename">
+                            <span class="oi oi-check"></span><span class="d-none d-md-inline"> Save</span>
+                        </button>
+                        <button class="btn btn-sm btn-secondary" title="Cancel" aria-label="Cancel" @onclick="this.CancelRename">
+                            <span class="oi oi-x"></span><span class="d-none d-md-inline"> Cancel</span>
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-inline-flex gap-1">
+                        @if (!reason.IsBuiltin)
+                        {
+                            <button class="btn btn-sm btn-primary" title="Rename @reason.Reason" aria-label="Rename @reason.Reason" @onclick="() => this.BeginRename(reason)">
+                                <span class="oi oi-pencil"></span><span class="d-none d-md-inline"> Rename</span>
+                            </button>
+                        }
+                        @if (reason.Hidden)
+                        {
+                            <button class="btn btn-sm btn-secondary" title="Restore @reason.Reason" aria-label="Restore @reason.Reason" @onclick="() => this.RestoreReason(reason)">
+                                <span class="oi oi-action-undo"></span><span class="d-none d-md-inline"> Restore</span>
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-sm btn-secondary" title="Hide @reason.Reason" aria-label="Hide @reason.Reason" @onclick="() => this.HideReason(reason)">
+                                <span class="oi oi-eye"></span><span class="d-none d-md-inline"> Hide</span>
+                            </button>
+                        }
+                        @if (!reason.IsBuiltin)
+                        {
+                            <button class="btn btn-sm btn-danger" title="Delete @reason.Reason" aria-label="Delete @reason.Reason" @onclick="() => this.DeleteReason(reason)">
+                                <span class="oi oi-trash"></span><span class="d-none d-md-inline"> Delete</span>
+                            </button>
+                        }
+                    </div>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

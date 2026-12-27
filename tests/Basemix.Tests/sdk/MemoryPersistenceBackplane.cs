@@ -22,6 +22,7 @@ public class MemoryPersistenceBackplane
     public Dictionary<RatIdentity, Node> Pedigrees { get; } = new();
     public Dictionary<long, Profile> Profiles { get; } = new();
 
+    public Sequence NextDeathReasonId { get; } = new();
     public Dictionary<long, DeathReason> DeathReasons { get; } = new();
 
     public void Seed(Litter litter)

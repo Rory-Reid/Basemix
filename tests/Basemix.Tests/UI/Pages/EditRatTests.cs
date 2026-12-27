@@ -341,6 +341,40 @@ public class EditRatTests : RazorPageTests<EditRat>
     }
 
     [Fact]
+    public async Task Does_not_load_hidden_death_reasons_into_options()
+    {
+        var visible = this.faker.DeathReason(name: "Visible");
+        var hidden = this.faker.DeathReason(name: "Hidden", hidden: true);
+        this.backplane.Seed(visible);
+        this.backplane.Seed(hidden);
+
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.DeathReasonOptions.ShouldContain(visible);
+        this.Page.DeathReasonOptions.ShouldNotContain(hidden);
+    }
+
+    [Fact]
+    public async Task Keeps_a_hidden_death_reason_that_is_already_set_on_the_rat()
+    {
+        var hidden = this.faker.DeathReason(name: "Hidden", hidden: true);
+        this.backplane.Seed(hidden);
+        var rat = this.faker.Rat(id: this.Page.Id, dead: true, dateOfDeath: this.faker.Date.PastDateOnly());
+        rat.DeathReason = new RatDeathReason(hidden.Id, hidden.Reason);
+        this.ratsRepository.Rats[rat.Id] = rat;
+
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.DeathReasonOptions.ShouldContain(hidden);
+        this.Page.RatForm.DeathReasonId.ShouldBe(hidden.Id);
+
+        await this.Page.SaveAndGoBack();
+
+        this.ratsRepository.Rats[rat.Id].DeathReason
+            .ShouldBe(new RatDeathReason(hidden.Id, hidden.Reason));
+    }
+
+    [Fact]
     public async Task Can_set_rat_is_dead()
     {
         var rat = this.faker.Rat(id: this.Page.Id);
@@ -374,7 +408,8 @@ public class EditRatTests : RazorPageTests<EditRat>
         
         this.ratsRepository.Rats[rat.Id].ShouldSatisfyAllConditions(
             storedRat => storedRat.Dead.ShouldBeTrue(),
-            storedRat => storedRat.DeathReason.ShouldBe(selectedReason));
+            storedRat => storedRat.DeathReason
+                .ShouldBe(new RatDeathReason(selectedReason.Id, selectedReason.Reason)));
     }
 
     [Fact]

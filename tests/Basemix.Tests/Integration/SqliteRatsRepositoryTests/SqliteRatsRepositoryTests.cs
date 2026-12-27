@@ -144,7 +144,7 @@ public class SqliteRatRepositoryTests(SqliteFixture fixture) : SqliteIntegration
         
         var rat = await Rat.Create(this.repository);
         rat.Dead = true;
-        rat.DeathReason = new DeathReason(deathReason.Id, deathReason.Reason);
+        rat.DeathReason = new RatDeathReason(deathReason.Id, deathReason.Reason);
         await rat.Save(this.repository);
         
         var result = await this.repository.GetRat(rat.Id);
@@ -176,7 +176,7 @@ public class SqliteRatRepositoryTests(SqliteFixture fixture) : SqliteIntegration
         
         var rat = await Rat.Create(this.repository);
         rat.Dead = false;
-        rat.DeathReason = new DeathReason(deathReason.Id, deathReason.Reason);
+        rat.DeathReason = new RatDeathReason(deathReason.Id, deathReason.Reason);
         rat.DateOfDeath = this.faker.Date.PastDateOnly();
         await rat.Save(this.repository);
         
@@ -195,7 +195,7 @@ public class SqliteRatRepositoryTests(SqliteFixture fixture) : SqliteIntegration
         
         var rat = await Rat.Create(this.repository);
         rat.Dead = true;
-        rat.DeathReason = new DeathReason(deathReason.Id, deathReason.Reason);
+        rat.DeathReason = new RatDeathReason(deathReason.Id, deathReason.Reason);
         rat.DateOfDeath = this.faker.Date.PastDateOnly();
         await rat.Save(this.repository);
         
