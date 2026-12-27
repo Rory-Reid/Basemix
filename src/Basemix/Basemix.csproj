@@ -21,9 +21,9 @@
 
         <!-- Versions -->
         <!-- Apple rejects CFBundleShortVersionString with more than 3 parts; Windows requires 4 parts -->
-        <ApplicationDisplayVersion>1.0.34</ApplicationDisplayVersion>
+        <ApplicationDisplayVersion>1.0.35</ApplicationDisplayVersion>
         <ApplicationDisplayVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">$(ApplicationDisplayVersion).0</ApplicationDisplayVersion>
-        <ApplicationVersion>34</ApplicationVersion>
+        <ApplicationVersion>35</ApplicationVersion>
         <Version>$(ApplicationDisplayVersion)</Version>
 
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
