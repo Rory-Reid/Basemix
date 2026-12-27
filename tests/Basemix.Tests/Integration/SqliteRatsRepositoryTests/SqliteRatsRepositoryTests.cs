@@ -1,3 +1,4 @@
+using Basemix.Lib.Litters.Persistence;
 using Basemix.Lib.Media;
 using Basemix.Lib.Owners;
 using Basemix.Lib.Owners.Persistence;
@@ -117,6 +118,27 @@ public class SqliteRatRepositoryTests(SqliteFixture fixture) : SqliteIntegration
             @"SELECT * FROM rat WHERE id=@Id", new {Id = id});
         
         rat.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Delete_rat_detaches_parent_litters_without_deleting_them_or_their_offspring()
+    {
+        var dam = await this.fixture.Seed(this.faker.Rat(sex: Sex.Doe));
+        var sire = await this.fixture.Seed(this.faker.Rat(sex: Sex.Buck));
+        var offspring = await this.fixture.Seed(this.faker.Rat());
+        var litters = new SqliteLittersRepository(this.fixture.GetConnection);
+        var litterId = await litters.CreateLitter(dam.Id, sire.Id);
+        await litters.AddOffspring(litterId, offspring.Id);
+
+        await this.repository.DeleteRat(dam.Id);
+
+        using var db = this.fixture.GetConnection();
+        (await db.ExecuteScalarAsync<long?>("SELECT dam_id FROM litter WHERE id=@Id", new { Id = litterId }))
+            .ShouldBeNull();
+        (await db.ExecuteScalarAsync<long?>("SELECT sire_id FROM litter WHERE id=@Id", new { Id = litterId }))
+            .ShouldBe(sire.Id.Value);
+        (await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM rat WHERE id=@Id", new { Id = offspring.Id.Value }))
+            .ShouldBe(1);
     }
 
     [Fact]

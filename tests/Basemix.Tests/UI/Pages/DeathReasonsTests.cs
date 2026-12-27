@@ -193,6 +193,54 @@ public class DeathReasonsTests : RazorPageTests<Basemix.Pages.DeathReasons>
     }
 
     [Fact]
+    public async Task Requesting_delete_death_reason_requires_confirmation_before_deleting()
+    {
+        var reason = this.faker.DeathReason(name: "Old age");
+        this.backplane.Seed(reason);
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.RequestDeleteReason(reason);
+
+        this.Page.PendingConfirmation.ShouldNotBeNull();
+        this.Page.PendingConfirmation.Title.ShouldBe("Delete death reason?");
+        this.Page.PendingConfirmation.Message.ShouldContain("Old age");
+        this.backplane.DeathReasons.ShouldContainKey(reason.Id);
+
+        await this.Page.ConfirmPendingAction();
+
+        this.Page.PendingConfirmation.ShouldBeNull();
+        this.Page.StatusMessage.ShouldBe("Deleted \"Old age\".");
+        this.backplane.DeathReasons.ShouldNotContainKey(reason.Id);
+    }
+
+    [Fact]
+    public async Task Cancelling_delete_death_reason_leaves_reason_in_place()
+    {
+        var reason = this.faker.DeathReason(name: "Old age");
+        this.backplane.Seed(reason);
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.RequestDeleteReason(reason);
+        this.Page.CancelPendingAction();
+
+        this.Page.PendingConfirmation.ShouldBeNull();
+        this.backplane.DeathReasons.ShouldContainKey(reason.Id);
+    }
+
+    [Fact]
+    public async Task Requesting_delete_of_builtin_death_reason_does_nothing()
+    {
+        var reason = this.faker.DeathReason(name: "Accident", isBuiltin: true);
+        this.backplane.Seed(reason);
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.RequestDeleteReason(reason);
+
+        this.Page.PendingConfirmation.ShouldBeNull();
+        this.backplane.DeathReasons.ShouldContainKey(reason.Id);
+    }
+
+    [Fact]
     public async Task Cannot_delete_a_builtin_death_reason()
     {
         var reason = this.faker.DeathReason(name: "Accident", isBuiltin: true);

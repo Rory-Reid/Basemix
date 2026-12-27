@@ -204,6 +204,118 @@ public class EditRatTests : RazorPageTests<EditRat>
         this.ratsRepository.Rats.ShouldNotContainKey(rat.Id);
         this.nav.CurrentUri.ShouldBe("/rats");
     }
+
+    [Fact]
+    public async Task Requesting_delete_rat_requires_confirmation_before_deleting()
+    {
+        var rat = this.faker.Rat(id: this.Page.Id);
+        this.ratsRepository.Rats[rat.Id] = rat;
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.RequestDeleteRat();
+
+        this.Page.PendingConfirmation.ShouldNotBeNull();
+        this.Page.PendingConfirmation.Title.ShouldBe("Delete rat?");
+        this.Page.PendingConfirmation.Message.ShouldContain(rat.Name!);
+        this.Page.PendingConfirmation.Message.ShouldContain("cannot be undone");
+        this.ratsRepository.Rats.ShouldContainKey(rat.Id);
+        this.nav.CurrentUri.ShouldBeNullOrEmpty();
+
+        await this.Page.ConfirmPendingAction();
+
+        this.Page.PendingConfirmation.ShouldBeNull();
+        this.ratsRepository.Rats.ShouldNotContainKey(rat.Id);
+        this.nav.CurrentUri.ShouldBe("/rats");
+    }
+
+    [Fact]
+    public async Task Cancelling_delete_rat_leaves_rat_in_place()
+    {
+        var rat = this.faker.Rat(id: this.Page.Id);
+        this.ratsRepository.Rats[rat.Id] = rat;
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.RequestDeleteRat();
+        this.Page.CancelPendingAction();
+
+        this.Page.PendingConfirmation.ShouldBeNull();
+        this.ratsRepository.Rats.ShouldContainKey(rat.Id);
+        this.nav.CurrentUri.ShouldBeNullOrEmpty();
+    }
+
+    [Fact]
+    public async Task Deleting_rat_removes_its_photo()
+    {
+        var rat = this.faker.Rat(id: this.Page.Id);
+        var photoId = MediaIds.RatProfilePhoto(rat.Id);
+        rat.PhotoId = photoId;
+        this.ratsRepository.Rats[rat.Id] = rat;
+        this.mediaRepository.Photos[photoId] = new RatPhoto
+        {
+            Id = photoId,
+            ImageFormat = "jpeg",
+            StoredWidth = 100,
+            StoredHeight = 100,
+            Data = new byte[] { 0xFF, 0xD8, 0xFF }
+        };
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.RequestDeleteRat();
+        await this.Page.ConfirmPendingAction();
+
+        this.ratsRepository.Rats.ShouldNotContainKey(rat.Id);
+        this.mediaRepository.Photos.ShouldNotContainKey(photoId);
+    }
+
+    [Fact]
+    public async Task Requesting_remove_owner_requires_confirmation_before_removing()
+    {
+        var owner = this.faker.Owner(this.faker.Id());
+        this.backplane.Seed(owner);
+        var rat = this.faker.Rat(id: this.Page.Id, owner: owner);
+        this.ratsRepository.Rats[this.Page.Id] = rat;
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.RequestRemoveOwner();
+
+        this.Page.PendingConfirmation.ShouldNotBeNull();
+        this.Page.PendingConfirmation.Title.ShouldBe("Remove owner?");
+        this.Page.PendingConfirmation.Message.ShouldContain(owner.Name!);
+        this.ratsRepository.Rats[this.Page.Id].OwnerId.ShouldBe(owner.Id);
+
+        await this.Page.ConfirmPendingAction();
+
+        this.ratsRepository.Rats[this.Page.Id].OwnerId.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Requesting_delete_photo_requires_confirmation_before_removing()
+    {
+        var rat = this.faker.Rat(id: this.Page.Id);
+        var photoId = MediaIds.RatProfilePhoto(rat.Id);
+        rat.PhotoId = photoId;
+        this.ratsRepository.Rats[rat.Id] = rat;
+        this.mediaRepository.Photos[photoId] = new RatPhoto
+        {
+            Id = photoId,
+            ImageFormat = "jpeg",
+            StoredWidth = 100,
+            StoredHeight = 100,
+            Data = new byte[] { 0xFF, 0xD8, 0xFF }
+        };
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.RequestDeletePhoto();
+
+        this.Page.PendingConfirmation.ShouldNotBeNull();
+        this.mediaRepository.Photos.ShouldContainKey(photoId);
+        this.ratsRepository.Rats[rat.Id].PhotoId.ShouldBe(photoId);
+
+        await this.Page.ConfirmPendingAction();
+
+        this.mediaRepository.Photos.ShouldNotContainKey(photoId);
+        this.ratsRepository.Rats[rat.Id].PhotoId.ShouldBeNull();
+    }
     
     [Fact]
     public void Edit_litter_navigates_to_litter_edit()

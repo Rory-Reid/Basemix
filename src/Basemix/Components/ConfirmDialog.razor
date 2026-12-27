@@ -1,0 +1,31 @@
+@if (Prompt != null)
+{
+    <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="confirm-dialog-title">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="confirm-dialog-title">@Prompt.Title</h3>
+                    <button type="button" class="btn-close" aria-label="Cancel" @onclick="OnCancel"></button>
+                </div>
+                <div class="modal-body">
+                    <p>@Prompt.Message</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" autofocus @onclick="OnCancel">
+                        @Prompt.CancelText
+                    </button>
+                    <button type="button" class="btn btn-danger" @onclick="OnConfirm">
+                        @Prompt.ConfirmText
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop show"></div>
+}
+
+@code {
+    [Parameter] public ConfirmationPrompt? Prompt { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+}

@@ -82,7 +82,7 @@ else
                                 <span class="oi oi-pencil"></span><span class="d-none d-md-inline"> Edit</span>
                             </button>
                             <button class="btn btn-sm btn-danger" title="Delete update" aria-label="Delete update"
-                                    @onclick="() => this.DeleteUpdate(update)">
+                                    @onclick="() => this.RequestDeleteUpdate(update)">
                                 <span class="oi oi-trash"></span><span class="d-none d-md-inline"> Delete</span>
                             </button>
                         }
@@ -102,4 +102,6 @@ else
             </div>
         }
     }
+
+    <ConfirmDialog Prompt="PendingConfirmation" OnConfirm="ConfirmPendingAction" OnCancel="CancelPendingAction"/>
 }

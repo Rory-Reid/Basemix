@@ -1,3 +1,4 @@
+using Basemix.Components;
 using Basemix.Lib.Settings.Persistence;
 using Microsoft.AspNetCore.Components;
 
@@ -14,6 +15,9 @@ public partial class DeathReasons
     public string? EditingReason { get; set; }
     public string? ErrorMessage { get; private set; }
     public string? StatusMessage { get; private set; }
+
+    public ConfirmationPrompt? PendingConfirmation { get; private set; }
+    private Func<Task>? pendingConfirmationAction;
 
     protected override Task OnParametersSetAsync() => this.LoadReasons();
 
@@ -147,6 +151,20 @@ public partial class DeathReasons
         await this.LoadReasons();
     }
 
+    public void RequestDeleteReason(DeathReason reason)
+    {
+        if (reason.IsBuiltin)
+        {
+            return;
+        }
+
+        this.PendingConfirmation = new(
+            "Delete death reason?",
+            $"This will permanently delete the custom death reason \"{reason.Reason}\". This cannot be undone.",
+            "Delete reason");
+        this.pendingConfirmationAction = () => this.DeleteReason(reason);
+    }
+
     public async Task DeleteReason(DeathReason reason)
     {
         this.ClearMessages();
@@ -173,6 +191,22 @@ public partial class DeathReasons
         }
 
         await this.LoadReasons();
+    }
+
+    public async Task ConfirmPendingAction()
+    {
+        var action = this.pendingConfirmationAction;
+        this.CancelPendingAction();
+        if (action != null)
+        {
+            await action();
+        }
+    }
+
+    public void CancelPendingAction()
+    {
+        this.PendingConfirmation = null;
+        this.pendingConfirmationAction = null;
     }
 
     private void ClearMessages()

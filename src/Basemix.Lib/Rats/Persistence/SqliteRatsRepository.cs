@@ -105,13 +105,18 @@ public class SqliteRatsRepository : IRatsRepository
     public async Task DeleteRat(long id)
     {
         using var db = this.getDatabase();
+        db.Open();
+        using var transaction = db.BeginTransaction();
 
         await db.ExecuteAsync(
             @"UPDATE litter SET dam_id=NULL WHERE dam_id=@Id;
             UPDATE litter SET sire_id=NULL WHERE sire_id=@Id;
             DELETE FROM owner_update WHERE rat_id=@Id;
             DELETE FROM rat WHERE id=@Id",
-            new {Id = id});
+            new { Id = id },
+            transaction);
+
+        transaction.Commit();
     }
     
     public async Task<List<RatSearchResult>> SearchRat(string? nameSearchTerm = null, bool? deceased = null,

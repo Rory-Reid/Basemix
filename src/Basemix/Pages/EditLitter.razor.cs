@@ -1,3 +1,4 @@
+using Basemix.Components;
 using Basemix.Lib.Litters;
 using Basemix.Lib.Litters.Persistence;
 using Basemix.Lib.Rats;
@@ -25,6 +26,9 @@ public partial class EditLitter
     public string RatSearchTerm { get; set; } = string.Empty;
     public List<RatSearchResult> RatSearchResults { get; set; } = new();
     public Func<RatSearchResult, Task> SetResult { get; set; } = _ => Task.CompletedTask;
+
+    public ConfirmationPrompt? PendingConfirmation { get; private set; }
+    private Func<Task>? pendingConfirmationAction;
 
     public bool HasDam => this.Litter.DamId != null;
     public bool HasDamName => !string.IsNullOrEmpty(this.Litter.DamName);
@@ -172,14 +176,66 @@ public partial class EditLitter
         await this.JsRuntime.GoBackAsync();
     }
 
+    public void RequestDeleteLitter()
+    {
+        this.PendingConfirmation = new(
+            "Delete litter?",
+            $"This will permanently delete {this.LitterName()}. Any offspring will be kept but will no " +
+            "longer be attached to this litter. This cannot be undone.",
+            "Delete litter");
+        this.pendingConfirmationAction = this.Delete;
+    }
+
     public async Task Delete()
     {
         await this.Repository.DeleteLitter(this.Litter.Id);
         this.Nav.NavigateTo("/litters");
     }
 
+    public void RequestRemoveParent(Sex sex)
+    {
+        var (role, name) = sex switch
+        {
+            Sex.Buck => ("sire", this.Litter.SireName),
+            Sex.Doe => ("dam", this.Litter.DamName),
+            _ => throw new ArgumentOutOfRangeException(nameof(sex))
+        };
+        var parent = string.IsNullOrWhiteSpace(name) ? $"the {role}" : $"\"{name}\"";
+        this.PendingConfirmation = new(
+            $"Remove {role}?",
+            $"This will remove {parent} as the {role} of this litter. The rat itself will not be deleted.",
+            $"Remove {role}");
+        this.pendingConfirmationAction = () => this.RemoveParent(sex);
+    }
+
+    public void RequestRemoveOffspring(Offspring rat)
+    {
+        var name = string.IsNullOrWhiteSpace(rat.Name) ? "this offspring" : $"\"{rat.Name}\"";
+        this.PendingConfirmation = new(
+            "Remove from litter?",
+            $"This will remove {name} from this litter. The rat itself will not be deleted.",
+            "Remove from litter");
+        this.pendingConfirmationAction = () => this.RemoveOffspring(rat);
+    }
+
     public async Task RemoveOffspring(Offspring rat)
     {
         await this.Litter.RemoveOffspring(this.Repository, rat.Id);
+    }
+
+    public async Task ConfirmPendingAction()
+    {
+        var action = this.pendingConfirmationAction;
+        this.CancelPendingAction();
+        if (action != null)
+        {
+            await action();
+        }
+    }
+
+    public void CancelPendingAction()
+    {
+        this.PendingConfirmation = null;
+        this.pendingConfirmationAction = null;
     }
 }

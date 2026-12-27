@@ -106,7 +106,7 @@
                         }
                         @if (!reason.IsBuiltin)
                         {
-                            <button class="btn btn-sm btn-danger" title="Delete @reason.Reason" aria-label="Delete @reason.Reason" @onclick="() => this.DeleteReason(reason)">
+                            <button class="btn btn-sm btn-danger" title="Delete @reason.Reason" aria-label="Delete @reason.Reason" @onclick="() => this.RequestDeleteReason(reason)">
                                 <span class="oi oi-trash"></span><span class="d-none d-md-inline"> Delete</span>
                             </button>
                         }
@@ -117,3 +117,5 @@
     }
     </tbody>
 </table>
+
+<ConfirmDialog Prompt="PendingConfirmation" OnConfirm="ConfirmPendingAction" OnCancel="CancelPendingAction" />

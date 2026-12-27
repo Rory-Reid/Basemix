@@ -202,4 +202,39 @@ public class OwnerUpdatesTests : RazorPageTests<OwnerUpdates>
         this.Page.Updates.ShouldBeEmpty();
         this.updatesRepository.Updates.ShouldBeEmpty();
     }
+
+    [Fact]
+    public async Task Requesting_delete_update_requires_confirmation_before_deleting()
+    {
+        await this.updatesRepository.AddUpdate(this.rat.Id, "delete me", new DateOnly(2026, 2, 3));
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        var update = this.Page.Updates.ShouldHaveSingleItem();
+
+        this.Page.RequestDeleteUpdate(update);
+
+        this.Page.PendingConfirmation.ShouldNotBeNull();
+        this.Page.PendingConfirmation.Title.ShouldBe("Delete update?");
+        this.Page.PendingConfirmation.Message.ShouldContain("2026");
+        this.updatesRepository.Updates.ShouldContainKey(update.Id);
+
+        await this.Page.ConfirmPendingAction();
+
+        this.Page.PendingConfirmation.ShouldBeNull();
+        this.Page.Updates.ShouldBeEmpty();
+        this.updatesRepository.Updates.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Cancelling_delete_update_leaves_update_in_place()
+    {
+        await this.updatesRepository.AddUpdate(this.rat.Id, "keep me");
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        var update = this.Page.Updates.ShouldHaveSingleItem();
+
+        this.Page.RequestDeleteUpdate(update);
+        this.Page.CancelPendingAction();
+
+        this.Page.PendingConfirmation.ShouldBeNull();
+        this.updatesRepository.Updates.ShouldContainKey(update.Id);
+    }
 }

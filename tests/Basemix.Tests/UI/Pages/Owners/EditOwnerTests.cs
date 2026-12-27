@@ -87,4 +87,40 @@ public class EditOwnerTests : RazorPageTests<EditOwner>
         this.ownersRepository.Owners.ShouldNotContainKey(this.Page.Id);
         this.nav.CurrentUri.ShouldBe("/owners");
     }
+
+    [Fact]
+    public async Task Requesting_delete_owner_requires_confirmation_before_deleting()
+    {
+        var owner = this.faker.Owner(id: this.Page.Id);
+        this.ownersRepository.Seed(owner);
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.RequestDelete();
+
+        this.Page.PendingConfirmation.ShouldNotBeNull();
+        this.Page.PendingConfirmation.Title.ShouldBe("Delete owner?");
+        this.Page.PendingConfirmation.Message.ShouldContain(owner.Name!);
+        this.Page.PendingConfirmation.Message.ShouldContain("rats owned by them will be kept");
+        this.ownersRepository.Owners.ShouldContainKey(this.Page.Id);
+        this.nav.CurrentUri.ShouldBeNullOrEmpty();
+
+        await this.Page.ConfirmPendingAction();
+
+        this.Page.PendingConfirmation.ShouldBeNull();
+        this.ownersRepository.Owners.ShouldNotContainKey(this.Page.Id);
+        this.nav.CurrentUri.ShouldBe("/owners");
+    }
+
+    [Fact]
+    public async Task Cancelling_delete_owner_leaves_owner_in_place()
+    {
+        this.ownersRepository.Seed(this.faker.Owner(id: this.Page.Id));
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.RequestDelete();
+        this.Page.CancelPendingAction();
+
+        this.Page.PendingConfirmation.ShouldBeNull();
+        this.ownersRepository.Owners.ShouldContainKey(this.Page.Id);
+    }
 }

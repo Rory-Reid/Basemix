@@ -1,3 +1,4 @@
+using Basemix.Components;
 using Basemix.Lib.Litters;
 using Basemix.Lib.Litters.Persistence;
 using Basemix.Lib.Media;
@@ -40,6 +41,9 @@ public partial class EditRat
     public bool DisableCreateLitter => !this.CanAddLitter();
 
     public List<DeathReason> DeathReasonOptions { get; set; } = new();
+
+    public ConfirmationPrompt? PendingConfirmation { get; private set; }
+    private Func<Task>? pendingConfirmationAction;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -111,9 +115,28 @@ public partial class EditRat
         await this.JsRuntime.GoBackAsync();
     }
 
+    public void RequestDeleteRat()
+    {
+        var name = string.IsNullOrWhiteSpace(this.RatForm.Name)
+            ? "this rat"
+            : $"\"{this.RatForm.Name}\"";
+        this.PendingConfirmation = new(
+            "Delete rat?",
+            $"This will permanently delete {name}, including their owner updates. They will also be removed " +
+            "as a parent from any litters. The litters and their offspring will be kept. This cannot be undone.",
+            "Delete rat");
+        this.pendingConfirmationAction = this.DeleteRat;
+    }
+
     public async Task DeleteRat()
     {
+        var photoId = this.Rat.PhotoId;
         await this.Repository.DeleteRat(this.Id);
+        if (photoId != null)
+        {
+            await this.MediaRepository.DeletePhoto(photoId);
+        }
+
         this.Nav.NavigateTo("/rats");
     }
 
@@ -146,9 +169,46 @@ public partial class EditRat
         this.ShowOwnerSearch = false;
     }
 
+    public void RequestRemoveOwner()
+    {
+        var owner = string.IsNullOrWhiteSpace(this.Rat.OwnerName)
+            ? "this owner"
+            : $"\"{this.Rat.OwnerName}\"";
+        this.PendingConfirmation = new(
+            "Remove owner?",
+            $"This will remove {owner} from this rat. The owner's record will be kept.",
+            "Remove owner");
+        this.pendingConfirmationAction = this.RemoveOwner;
+    }
+
     public async Task RemoveOwner()
     {
         await this.Rat.RemoveOwner(this.Repository);
+    }
+
+    public void RequestDeletePhoto()
+    {
+        this.PendingConfirmation = new(
+            "Remove photo?",
+            "This will permanently remove this rat's photo. This cannot be undone.",
+            "Remove photo");
+        this.pendingConfirmationAction = this.DeletePhoto;
+    }
+
+    public async Task ConfirmPendingAction()
+    {
+        var action = this.pendingConfirmationAction;
+        this.CancelPendingAction();
+        if (action != null)
+        {
+            await action();
+        }
+    }
+
+    public void CancelPendingAction()
+    {
+        this.PendingConfirmation = null;
+        this.pendingConfirmationAction = null;
     }
     
     public async Task UploadPhoto()

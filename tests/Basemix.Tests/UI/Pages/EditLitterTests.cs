@@ -536,6 +536,87 @@ public class EditLitterTests : RazorPageTests<EditLitter>
     }
 
     [Fact]
+    public async Task Requesting_delete_litter_requires_confirmation_before_deleting()
+    {
+        var litter = this.faker.BlankLitter(id: this.Page.Id);
+        litter.Name = "Spring Litter";
+        this.littersRepository.Seed(litter);
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.RequestDeleteLitter();
+
+        this.Page.PendingConfirmation.ShouldNotBeNull();
+        this.Page.PendingConfirmation.Title.ShouldBe("Delete litter?");
+        this.Page.PendingConfirmation.Message.ShouldContain("Spring Litter");
+        this.Page.PendingConfirmation.Message.ShouldContain("offspring will be kept");
+        this.littersRepository.Litters.ShouldContainKey(this.Page.Id);
+        this.nav.CurrentUri.ShouldBeNullOrEmpty();
+
+        await this.Page.ConfirmPendingAction();
+
+        this.Page.PendingConfirmation.ShouldBeNull();
+        this.littersRepository.Litters.ShouldNotContainKey(this.Page.Id);
+        this.nav.CurrentUri.ShouldBe("/litters");
+    }
+
+    [Fact]
+    public async Task Cancelling_delete_litter_leaves_litter_in_place()
+    {
+        var litter = this.faker.BlankLitter(id: this.Page.Id);
+        this.littersRepository.Seed(litter);
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.RequestDeleteLitter();
+        this.Page.CancelPendingAction();
+
+        this.Page.PendingConfirmation.ShouldBeNull();
+        this.littersRepository.Litters.ShouldContainKey(this.Page.Id);
+    }
+
+    [Fact]
+    public async Task Requesting_remove_offspring_requires_confirmation_before_removing()
+    {
+        var litter = this.faker.BlankLitter(id: this.Page.Id);
+        var rat = this.faker.Rat(id: this.faker.Id());
+        this.littersRepository.Seed(litter);
+        this.backplane.Seed(rat);
+        await litter.AddOffspring(this.littersRepository, rat);
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.RequestRemoveOffspring(new Offspring(rat.Id, rat.Name));
+
+        this.Page.PendingConfirmation.ShouldNotBeNull();
+        this.Page.PendingConfirmation.Title.ShouldBe("Remove from litter?");
+        this.Page.Litter.Offspring.ShouldHaveSingleItem();
+
+        await this.Page.ConfirmPendingAction();
+
+        this.Page.Litter.Offspring.ShouldBeEmpty();
+        this.littersRepository.Litters[this.Page.Id].Offspring.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Requesting_remove_parent_requires_confirmation_before_removing()
+    {
+        var litter = this.faker.BlankLitter(id: this.Page.Id);
+        var dam = this.faker.Rat(id: this.faker.Id(), sex: Sex.Doe);
+        this.backplane.Seed(dam);
+        this.littersRepository.Seed(litter);
+        await litter.SetDam(this.littersRepository, dam);
+        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+
+        this.Page.RequestRemoveParent(Sex.Doe);
+
+        this.Page.PendingConfirmation.ShouldNotBeNull();
+        this.Page.PendingConfirmation.Title.ShouldBe("Remove dam?");
+        this.Page.Litter.DamId.ShouldBe(dam.Id);
+
+        await this.Page.ConfirmPendingAction();
+
+        this.Page.Litter.DamId.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task Remove_offspring_removes_rat_from_litter()
     {
         var litter = this.faker.BlankLitter(id: this.Page.Id);

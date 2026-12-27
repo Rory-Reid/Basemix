@@ -32,7 +32,7 @@ else
             {
                 <div>
                     <a href="/rats/@Litter.DamId?.Value/edit">@(Litter.DamName ?? "Unnamed Dam")</a>
-                    <button class="btn btn-danger" @onclick="@(() => RemoveParent(Sex.Doe))">
+                    <button class="btn btn-danger" @onclick="@(() => RequestRemoveParent(Sex.Doe))">
                         <span class="oi oi-circle-x"></span> Remove Dam
                     </button>
                 </div>
@@ -50,7 +50,7 @@ else
             {
                 <div>
                     <a href="/rats/@this.Litter.SireId?.Value/edit">@(this.Litter.SireName ?? "Unnamed Sire")</a>
-                    <button class="btn btn-danger" @onclick="@(() => this.RemoveParent(Sex.Buck))">
+                    <button class="btn btn-danger" @onclick="@(() => this.RequestRemoveParent(Sex.Buck))">
                         <span class="oi oi-circle-x"></span> Remove Sire
                     </button>
                 </div>
@@ -97,7 +97,7 @@ else
             <tr @onclick="@(() => this.EditOffspring(rat.Id))">
                 <td>@rat.Name</td>
                 <td>
-                    <button class="btn btn-danger" @onclick="(() => this.RemoveOffspring(rat))">
+                    <button class="btn btn-danger" @onclick="(() => this.RequestRemoveOffspring(rat))" @onclick:stopPropagation="true">
                         <span class="oi oi-circle-x"></span> Remove from litter
                     </button>
                 </td>
@@ -108,7 +108,9 @@ else
 
     <AddOrSearchButtons OnAdd="AddOffspring" OnSearch="OpenOffspringSearch" />
 
-    <SaveDeleteFooter OnDelete="Delete" OnSave="Save"/>
+    <SaveDeleteFooter OnDelete="RequestDeleteLitter" OnSave="Save"/>
+
+    <ConfirmDialog Prompt="PendingConfirmation" OnConfirm="ConfirmPendingAction" OnCancel="CancelPendingAction"/>
 }
 
 @if (ShowRatSearch)

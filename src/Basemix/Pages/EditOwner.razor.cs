@@ -1,3 +1,4 @@
+using Basemix.Components;
 using Basemix.Lib.Owners;
 using Basemix.Lib.Owners.Persistence;
 using Microsoft.AspNetCore.Components;
@@ -15,6 +16,9 @@ public partial class EditOwner
     
     public bool OwnerLoaded { get; private set; }
     public Owner Owner { get; private set; } = null!;
+
+    public ConfirmationPrompt? PendingConfirmation { get; private set; }
+    private Func<Task>? pendingConfirmationAction;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -34,9 +38,38 @@ public partial class EditOwner
         await this.JsRuntime.GoBackAsync();
     }
 
+    public void RequestDelete()
+    {
+        var name = string.IsNullOrWhiteSpace(this.Owner.Name)
+            ? "this owner"
+            : $"\"{this.Owner.Name}\"";
+        this.PendingConfirmation = new(
+            "Delete owner?",
+            $"This will permanently delete {name}. Any rats owned by them will be kept but will no " +
+            "longer have an owner. This cannot be undone.",
+            "Delete owner");
+        this.pendingConfirmationAction = this.Delete;
+    }
+
     public async Task Delete()
     {
         await this.Repository.DeleteOwner(this.Owner.Id);
         this.Nav.NavigateTo("/owners");
+    }
+
+    public async Task ConfirmPendingAction()
+    {
+        var action = this.pendingConfirmationAction;
+        this.CancelPendingAction();
+        if (action != null)
+        {
+            await action();
+        }
+    }
+
+    public void CancelPendingAction()
+    {
+        this.PendingConfirmation = null;
+        this.pendingConfirmationAction = null;
     }
 }

@@ -50,7 +50,7 @@
 
 <div class="btn-toolbar" role="toolbar" aria-label="Dangerous Buttons">
     <div class="btn-group mr-2" role="group">
-        <button class="btn btn-danger" @onclick="RecreateDatabase" disabled="@(!dangerZoneEnabled)">Delete and re-create database</button>
+        <button class="btn btn-danger" @onclick="RequestRecreateDatabase" disabled="@(!dangerZoneEnabled)">Delete and re-create database</button>
     </div>
     <div class="btn-group mr-2" role="group" aria-label="Second group">
         <button class="btn btn-primary" @onclick="LoadDb" disabled="@(!dangerZoneEnabled)">Load database from file</button>
@@ -64,6 +64,8 @@
     </p>
 }
 
+<ConfirmDialog Prompt="PendingConfirmation" OnConfirm="ConfirmPendingAction" OnCancel="CancelPendingAction"/>
+
 @code
 {
     private CancellationTokenSource cts = new();
@@ -72,6 +74,8 @@
     private string dbPath = "ERROR";
     private string dbDir = "ERROR";
     private bool dbModified = false;
+    private ConfirmationPrompt? PendingConfirmation;
+    private Func<Task>? pendingConfirmationAction;
 
     protected override void OnInitialized()
     {
@@ -79,13 +83,40 @@
         this.dbDir = GetDataDirectory();
     }
 
-    public void RecreateDatabase()
+    public void RequestRecreateDatabase()
     {
         if (!File.Exists(dbPath) || !this.dangerZoneEnabled)
         {
             return;
         }
 
+        this.PendingConfirmation = new(
+            "Delete and re-create database?",
+            "This will permanently delete your database, including all rats, litters, owners and settings, " +
+            "and create a new empty database. Any photos stored alongside it will also be deleted. " +
+            "This cannot be undone. Export a backup first if you might need your data.",
+            "Delete database");
+        this.pendingConfirmationAction = this.RecreateDatabase;
+    }
+
+    public async Task ConfirmPendingAction()
+    {
+        var action = this.pendingConfirmationAction;
+        this.CancelPendingAction();
+        if (action != null)
+        {
+            await action();
+        }
+    }
+
+    public void CancelPendingAction()
+    {
+        this.PendingConfirmation = null;
+        this.pendingConfirmationAction = null;
+    }
+
+    private Task RecreateDatabase()
+    {
         var mediaDbPath = BasemixData.GetDbFilePath(BasemixData.MediaDbName);
 
         File.Delete(dbPath);
@@ -97,6 +128,7 @@
         this.Migrator.Start();
         this.MediaMigrator.Start();
         this.dbModified = true;
+        return Task.CompletedTask;
     }
 
     public async Task ExportDb()

@@ -1,3 +1,5 @@
+using Basemix.Components;
+using Basemix.Lib;
 using Basemix.Lib.OwnerUpdates;
 using Basemix.Lib.OwnerUpdates.Persistence;
 using Microsoft.AspNetCore.Components;
@@ -23,6 +25,9 @@ public partial class OwnerUpdates
 
     public string? ErrorMessage { get; private set; }
     public string? StatusMessage { get; private set; }
+
+    public ConfirmationPrompt? PendingConfirmation { get; private set; }
+    private Func<Task>? pendingConfirmationAction;
 
     protected override Task OnParametersSetAsync() => this.LoadUpdates();
 
@@ -103,6 +108,16 @@ public partial class OwnerUpdates
         await this.LoadUpdates();
     }
 
+    public void RequestDeleteUpdate(OwnerUpdate update)
+    {
+        var when = update.Date is { } date ? $" dated {date.ToLocalizedString()}" : string.Empty;
+        this.PendingConfirmation = new(
+            "Delete update?",
+            $"This will permanently delete this owner update{when}. This cannot be undone.",
+            "Delete update");
+        this.pendingConfirmationAction = () => this.DeleteUpdate(update);
+    }
+
     public async Task DeleteUpdate(OwnerUpdate update)
     {
         this.ClearMessages();
@@ -114,6 +129,22 @@ public partial class OwnerUpdates
         await this.UpdatesRepository.DeleteUpdate(update.Id);
         this.StatusMessage = "Update deleted.";
         await this.LoadUpdates();
+    }
+
+    public async Task ConfirmPendingAction()
+    {
+        var action = this.pendingConfirmationAction;
+        this.CancelPendingAction();
+        if (action != null)
+        {
+            await action();
+        }
+    }
+
+    public void CancelPendingAction()
+    {
+        this.PendingConfirmation = null;
+        this.pendingConfirmationAction = null;
     }
 
     private void ClearMessages()
