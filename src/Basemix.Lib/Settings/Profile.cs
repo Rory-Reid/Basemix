@@ -20,12 +20,7 @@ public class Profile
 
         public class PdfSettings
         {
-            public int PageMargin { get; set; }
             public string Font { get; set; } = null!;
-            public int HeaderFontSize { get; set; }
-            public int SubheaderFontSize { get; set; }
-            public int FontSize { get; set; }
-            public int FooterFontSize { get; set; }
             public PedigreeOrientation Orientation { get; set; } = PedigreeOrientation.LeftToRight;
         }
     }

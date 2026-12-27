@@ -38,12 +38,7 @@ public class MemoryProfileRepository : IProfileRepository
             ShowSex = true,
             Pdf = new()
             {
-                PageMargin = 25,
                 Font = "Carlito",
-                FontSize = 10,
-                FooterFontSize = 10,
-                HeaderFontSize = 36,
-                SubheaderFontSize = 26,
                 Orientation = PedigreeOrientation.LeftToRight
             }
         };
@@ -78,12 +73,7 @@ public class MemoryProfileRepository : IProfileRepository
                 ShowSex = profile.Pedigree.ShowSex,
                 Pdf = new()
                 {
-                    PageMargin = profile.Pedigree.Pdf.PageMargin,
                     Font = profile.Pedigree.Pdf.Font,
-                    FontSize = profile.Pedigree.Pdf.FontSize,
-                    FooterFontSize = profile.Pedigree.Pdf.FooterFontSize,
-                    HeaderFontSize = profile.Pedigree.Pdf.HeaderFontSize,
-                    SubheaderFontSize = profile.Pedigree.Pdf.SubheaderFontSize,
                     Orientation = profile.Pedigree.Pdf.Orientation
                 }
             },

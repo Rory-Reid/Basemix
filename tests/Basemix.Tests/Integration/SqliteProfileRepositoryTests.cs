@@ -31,11 +31,6 @@ public class SqliteProfileRepositoryTests : SqliteIntegration
             () => profile.Pedigree.Footer.ShouldBeNull(),
             () => profile.Pedigree.ShowSex.ShouldBeTrue(),
             () => profile.Pedigree.Pdf.Font.ShouldBe("Carlito"),
-            () => profile.Pedigree.Pdf.PageMargin.ShouldBe(25),
-            () => profile.Pedigree.Pdf.FontSize.ShouldBe(10),
-            () => profile.Pedigree.Pdf.FooterFontSize.ShouldBe(10),
-            () => profile.Pedigree.Pdf.HeaderFontSize.ShouldBe(36),
-            () => profile.Pedigree.Pdf.SubheaderFontSize.ShouldBe(26),
             () => profile.Pedigree.Pdf.Orientation.ShouldBe(PedigreeOrientation.LeftToRight),
             () => profile.LitterEstimation.MinBirthDaysAfterPairing.ShouldBe(21),
             () => profile.LitterEstimation.MaxBirthDaysAfterPairing.ShouldBe(23),
@@ -96,11 +91,6 @@ public class SqliteProfileRepositoryTests : SqliteIntegration
         profile.Pedigree.Footer = this.faker.Internet.Url();
         profile.Pedigree.ShowSex = false;
         profile.Pedigree.Pdf.Font = this.faker.Lorem.Word();
-        profile.Pedigree.Pdf.PageMargin = this.faker.Random.Int(0, 100);
-        profile.Pedigree.Pdf.FontSize = this.faker.Random.Int(0, 100);
-        profile.Pedigree.Pdf.FooterFontSize = this.faker.Random.Int(0, 100);
-        profile.Pedigree.Pdf.HeaderFontSize = this.faker.Random.Int(0, 100);
-        profile.Pedigree.Pdf.SubheaderFontSize = this.faker.Random.Int(0, 100);
         profile.Pedigree.Pdf.Orientation = this.faker.Random.Enum<PedigreeOrientation>();
         profile.LitterEstimation.MinBirthDaysAfterPairing = this.faker.Random.Int(0, 100);
         profile.LitterEstimation.MaxBirthDaysAfterPairing = this.faker.Random.Int(0, 100);

@@ -42,12 +42,7 @@ public class SettingsTests : RazorPageTests<Settings>
         this.Page.Profile.RatteryName = this.faker.Lorem.Sentence();
         this.Page.Profile.Pedigree.Footer = this.faker.Lorem.Sentence();
         this.Page.Profile.Pedigree.ShowSex = this.faker.Random.Bool();
-        this.Page.Profile.Pedigree.Pdf.PageMargin = this.faker.Random.Int(0, 100);
         this.Page.Profile.Pedigree.Pdf.Font = this.faker.Hacker.Noun();
-        this.Page.Profile.Pedigree.Pdf.FontSize = this.faker.Random.Int(0, 100);
-        this.Page.Profile.Pedigree.Pdf.FooterFontSize = this.faker.Random.Int(0, 100);
-        this.Page.Profile.Pedigree.Pdf.HeaderFontSize = this.faker.Random.Int(0, 100);
-        this.Page.Profile.Pedigree.Pdf.SubheaderFontSize = this.faker.Random.Int(0, 100);
         this.Page.Profile.Pedigree.Pdf.Orientation = this.faker.Random.Enum<PedigreeOrientation>();
         var minBirthDaysAfterPairing = this.faker.Random.Int(19, 23);
         this.Page.Profile.LitterEstimation.MinBirthDaysAfterPairing = minBirthDaysAfterPairing;

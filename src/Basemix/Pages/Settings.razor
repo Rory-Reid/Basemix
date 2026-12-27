@@ -85,34 +85,12 @@ else
             </small>
         </dd>
 
-        <dt class="col-sm-4">Page margin size</dt>
-        <dd class="col-sm-9">
-            <input required type="number" @bind="Profile.Pedigree.Pdf.PageMargin"/>
-        </dd>
-        
         <dt class="col-sm-4">Font family</dt>
         <dd class="col-sm-9">
             @(Profile.Pedigree.Pdf.Font)
-        </dd>
-        
-        <dt class="col-sm-4">Font size</dt>
-        <dd class="col-sm-9">
-            <input required type="number" @bind="Profile.Pedigree.Pdf.FontSize"/>
-        </dd>
-        
-        <dt class="col-sm-4">Footer font size</dt>
-        <dd class="col-sm-9">
-            <input required type="number" @bind="Profile.Pedigree.Pdf.FooterFontSize"/>
-        </dd>
-        
-        <dt class="col-sm-4">Rattery name font size</dt>
-        <dd class="col-sm-9">
-            <input required type="number" @bind="Profile.Pedigree.Pdf.HeaderFontSize"/>
-        </dd>
-        
-        <dt class="col-sm-4">Litter name font size</dt>
-        <dd class="col-sm-9">
-            <input required type="number" @bind="Profile.Pedigree.Pdf.SubheaderFontSize"/>
+            <small class="form-text text-muted">
+                Currently fixed. More fonts will be available in future.
+            </small>
         </dd>
     </dl>
     

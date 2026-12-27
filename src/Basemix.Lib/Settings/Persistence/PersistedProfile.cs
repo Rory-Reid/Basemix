@@ -14,12 +14,7 @@ public class PersistedProfile
         this.RatteryName = profile.RatteryName;
         this.PedigreeFooter = profile.Pedigree.Footer;
         this.PedigreeShowSex = profile.Pedigree.ShowSex;
-        this.PedigreePdfPageMargin = profile.Pedigree.Pdf.PageMargin;
         this.PedigreePdfFont = profile.Pedigree.Pdf.Font;
-        this.PedigreePdfHeaderFontSize = profile.Pedigree.Pdf.HeaderFontSize;
-        this.PedigreePdfSubheaderFontSize = profile.Pedigree.Pdf.SubheaderFontSize;
-        this.PedigreePdfFontSize = profile.Pedigree.Pdf.FontSize;
-        this.PedigreePdfFooterFontSize = profile.Pedigree.Pdf.FooterFontSize;
         this.PedigreePdfOrientation = profile.Pedigree.Pdf.Orientation.ToString();
         this.LitterEstimationMinDaysAfterPairing = profile.LitterEstimation.MinBirthDaysAfterPairing;
         this.LitterEstimationMaxDaysAfterPairing = profile.LitterEstimation.MaxBirthDaysAfterPairing;
@@ -38,12 +33,7 @@ public class PersistedProfile
     public string? PedigreeFooter { get; init; }
     public bool PedigreeShowSex { get; init; }
     
-    public int PedigreePdfPageMargin { get; init; }
     public string PedigreePdfFont { get; init; } = null!;
-    public int PedigreePdfHeaderFontSize { get; init; }
-    public int PedigreePdfSubheaderFontSize { get; init; }
-    public int PedigreePdfFontSize { get; init; }
-    public int PedigreePdfFooterFontSize { get; init; }
     public string PedigreePdfOrientation { get; init; } = null!;
     
     public int LitterEstimationMinDaysAfterPairing { get; init; }
@@ -69,12 +59,7 @@ public class PersistedProfile
                 ShowSex = this.PedigreeShowSex,
                 Pdf = new Profile.PedigreeSettings.PdfSettings
                 {
-                    PageMargin = this.PedigreePdfPageMargin,
                     Font = this.PedigreePdfFont,
-                    HeaderFontSize = this.PedigreePdfHeaderFontSize,
-                    SubheaderFontSize = this.PedigreePdfSubheaderFontSize,
-                    FontSize = this.PedigreePdfFontSize,
-                    FooterFontSize = this.PedigreePdfFooterFontSize,
                     Orientation = Enum.Parse<PedigreeOrientation>(this.PedigreePdfOrientation)
                 }
             },
