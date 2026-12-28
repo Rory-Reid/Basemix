@@ -11,9 +11,27 @@ public class RatsViewModel : ObservableObject, IInitializableViewModel
     public INavigator Nav { get; set; } = null!;
     public FilterContext Filter { get; set; } = null!;
 
-    public List<RatSearchResult> RatsList { get; private set; } = new();
+    private List<RatSearchResult> ratsList = new();
+    private List<RatListItem> ratListItems = new();
+    private string? searchTerm;
 
-    public string? SearchTerm { get; set; }
+    public List<RatSearchResult> RatsList
+    {
+        get => this.ratsList;
+        private set => this.SetProperty(ref this.ratsList, value);
+    }
+
+    public List<RatListItem> RatListItems
+    {
+        get => this.ratListItems;
+        private set => this.SetProperty(ref this.ratListItems, value);
+    }
+
+    public string? SearchTerm
+    {
+        get => this.searchTerm;
+        set => this.SetProperty(ref this.searchTerm, value);
+    }
 
     public async Task InitializeAsync()
     {
@@ -33,9 +51,40 @@ public class RatsViewModel : ObservableObject, IInitializableViewModel
 
     public async Task Search()
     {
-        this.RatsList = await this.Repository.SearchRat(
+        var results = await this.Repository.SearchRat(
             this.SearchTerm,
             this.Filter.RatsHideDeceased ? false : null,
             this.Filter.RatsHideUnowned ? true : null);
+        this.RatsList = results;
+        this.RatListItems = results.Select(result => new RatListItem(result)).ToList();
+    }
+}
+
+public record RatListItem(long Id, string Name, string Subtitle)
+{
+    public RatListItem(RatSearchResult result)
+        : this(
+            result.Id.IsAnonymous ? 0 : result.Id.Value,
+            string.IsNullOrWhiteSpace(result.Name) ? "Unnamed rat" : result.Name!.Trim(),
+            BuildSubtitle(result))
+    {
+    }
+
+    public bool HasSubtitle => !string.IsNullOrEmpty(this.Subtitle);
+
+    private static string BuildSubtitle(RatSearchResult result)
+    {
+        var parts = new List<string>();
+        if (result.Sex != null)
+        {
+            parts.Add(result.Sex.ToString()!);
+        }
+
+        if (result.DateOfBirth is { } dob)
+        {
+            parts.Add($"Born {dob:d MMM yyyy}");
+        }
+
+        return string.Join(" · ", parts);
     }
 }

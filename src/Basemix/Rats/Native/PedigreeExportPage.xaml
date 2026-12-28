@@ -6,26 +6,50 @@
              BackgroundColor="{StaticResource PageBg}">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Close" Clicked="OnCloseClicked" />
+        <ToolbarItem Text="Close" Clicked="OnCloseClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE5CD;" Size="22" Color="White" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
     </ContentPage.ToolbarItems>
 
     <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="10">
-            <Label Text="Rattery Name" Style="{StaticResource FormLabel}" />
-            <Entry Text="{Binding PedigreeContext.RatteryName, Mode=TwoWay}" />
+        <VerticalStackLayout Padding="16" Spacing="16">
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Pedigree Details" Style="{StaticResource SectionHeader}" />
 
-            <Label Text="Litter Name" Style="{StaticResource FormLabel}" />
-            <Entry Text="{Binding LitterName, Mode=TwoWay}" />
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Rattery Name" Style="{StaticResource FormLabel}" />
+                        <Entry Text="{Binding PedigreeContext.RatteryName, Mode=TwoWay}" Placeholder="Rattery name" />
+                    </VerticalStackLayout>
 
-            <Label Text="Footer Text" Style="{StaticResource FormLabel}" />
-            <Entry Text="{Binding PedigreeContext.FooterText, Mode=TwoWay}" />
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Litter Name" Style="{StaticResource FormLabel}" />
+                        <Entry Text="{Binding LitterName, Mode=TwoWay}" Placeholder="Litter name" />
+                    </VerticalStackLayout>
 
-            <HorizontalStackLayout Spacing="8">
-                <CheckBox IsChecked="{Binding PedigreeContext.ShowSex, Mode=TwoWay}" VerticalOptions="Center" />
-                <Label Text="Show rat sex" VerticalOptions="Center" />
-            </HorizontalStackLayout>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Footer Text" Style="{StaticResource FormLabel}" />
+                        <Entry Text="{Binding PedigreeContext.FooterText, Mode=TwoWay}" Placeholder="Footer text" />
+                    </VerticalStackLayout>
 
-            <Button Text="Export" Clicked="OnExportClicked" Margin="0,12,0,0" />
+                    <HorizontalStackLayout Spacing="8">
+                        <CheckBox IsChecked="{Binding PedigreeContext.ShowSex, Mode=TwoWay}" VerticalOptions="Center" />
+                        <Label Text="Show rat sex" Style="{StaticResource BodyText}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Export"
+                    Style="{StaticResource SecondaryButton}"
+                    ContentLayout="Left,6"
+                    Clicked="OnExportClicked"
+                    Margin="0,4,0,0">
+                <Button.ImageSource>
+                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE161;" Size="18" Color="{StaticResource PrimaryDark}" />
+                </Button.ImageSource>
+            </Button>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

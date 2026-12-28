@@ -20,7 +20,7 @@ public partial class LittersPage : ContentPage
         {
             this.viewModel = ServiceHelper.GetRequiredService<LittersViewModel>();
             this.loadingFilter = true;
-            this.BredByMeCheckBox.IsChecked = this.viewModel.Filter.LittersShowOnlyBredByMe;
+            this.BredByMeSwitch.IsToggled = this.viewModel.Filter.LittersShowOnlyBredByMe;
             this.loadingFilter = false;
             this.BindingContext = this.viewModel;
         }
@@ -38,14 +38,14 @@ public partial class LittersPage : ContentPage
         }
     }
 
-    private async void OnFilterChanged(object? sender, CheckedChangedEventArgs e)
+    private async void OnFilterChanged(object? sender, ToggledEventArgs e)
     {
         if (this.viewModel == null || this.loadingFilter)
         {
             return;
         }
 
-        this.viewModel.Filter.LittersShowOnlyBredByMe = this.BredByMeCheckBox.IsChecked;
+        this.viewModel.Filter.LittersShowOnlyBredByMe = e.Value;
         await this.viewModel.Search();
         this.BindingContext = null;
         this.BindingContext = this.viewModel;

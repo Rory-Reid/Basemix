@@ -6,31 +6,80 @@
              BackgroundColor="{StaticResource PageBg}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="10">
-            <Label Text="This tool is experimental. Make a backup of your database before using it."
-                   Style="{StaticResource MutedText}" />
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="This tool is experimental. Make a backup of your database before using it."
+                           Style="{StaticResource MutedText}" />
+                    <Button Text="Load spreadsheet"
+                            Style="{StaticResource SecondaryButton}"
+                            HorizontalOptions="Start"
+                            ContentLayout="Left,8"
+                            Clicked="OnLoadClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE5D5;" Size="18" Color="{StaticResource PrimaryDark}" />
+                        </Button.ImageSource>
+                    </Button>
+                    <Label x:Name="LoadErrorLabel"
+                           TextColor="{StaticResource Danger}"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           IsVisible="False" />
+                </VerticalStackLayout>
+            </Border>
 
-            <Button Text="Load spreadsheet" Clicked="OnLoadClicked" HorizontalOptions="Start" />
-            <Label x:Name="LoadErrorLabel" TextColor="{StaticResource Danger}" IsVisible="False" />
+            <Border x:Name="SummarySection" Style="{StaticResource Card}" IsVisible="False">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Loaded spreadsheet" Style="{StaticResource SectionTitle}" />
 
-            <VerticalStackLayout x:Name="SummarySection" Spacing="4" IsVisible="False">
-                <Label Text="Loaded spreadsheet" FontSize="20" FontAttributes="Bold" />
-                <Label x:Name="RatsCountLabel" Style="{StaticResource BodyText}" />
-                <Label x:Name="LittersCountLabel" Style="{StaticResource BodyText}" />
-                <Label x:Name="OwnersCountLabel" Style="{StaticResource BodyText}" />
-                <Label x:Name="ProblemsHeader" Style="{StaticResource BodyText}" />
-                <VerticalStackLayout x:Name="ProblemsList" Spacing="2" />
-            </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Text="Rats to add" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
+                        <Label x:Name="RatsCountLabel" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Text="Litters to add" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
+                        <Label x:Name="LittersCountLabel" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Text="Owners to add" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
+                        <Label x:Name="OwnersCountLabel" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                    </Grid>
 
-            <VerticalStackLayout x:Name="ImportSection" Spacing="8" IsVisible="False">
-                <Label Text="Your name (optional)" Style="{StaticResource FormLabel}" />
-                <Entry x:Name="OwnerNameEntry" />
-                <Button x:Name="ImportButton" Text="Import into Basemix" Clicked="OnImportClicked" HorizontalOptions="Start" />
-                <Label x:Name="ImportedLabel"
-                       Text="Imported! You can now view the rats and litters in the Rats and Litters pages."
-                       TextColor="{StaticResource Success}"
-                       IsVisible="False" />
-            </VerticalStackLayout>
+                    <VerticalStackLayout x:Name="ProblemsSection" Spacing="6" IsVisible="False">
+                        <BoxView Style="{StaticResource Divider}" />
+                        <Label x:Name="ProblemsHeader" Style="{StaticResource BodyText}" />
+                        <VerticalStackLayout x:Name="ProblemsList" Spacing="4" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border x:Name="ImportSection" Style="{StaticResource Card}" IsVisible="False">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Import" Style="{StaticResource SectionTitle}" />
+                    <Label Text="Your name (optional)" Style="{StaticResource FormLabel}" />
+                    <Entry x:Name="OwnerNameEntry" />
+                    <Button x:Name="ImportButton"
+                            Text="Import into Basemix"
+                            BackgroundColor="{StaticResource Primary}"
+                            TextColor="White"
+                            FontSize="15"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            Padding="16,12"
+                            HorizontalOptions="Start"
+                            ContentLayout="Left,8"
+                            Clicked="OnImportClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE161;" Size="18" Color="White" />
+                        </Button.ImageSource>
+                    </Button>
+                    <Label x:Name="ImportedLabel"
+                           Text="Imported! You can now view the rats and litters in the Rats and Litters pages."
+                           TextColor="{StaticResource Success}"
+                           FontSize="14"
+                           IsVisible="False" />
+                </VerticalStackLayout>
+            </Border>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

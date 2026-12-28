@@ -3,6 +3,7 @@ using Basemix.Db;
 using Basemix.Lib;
 using Basemix.Lib.Persistence;
 using Basemix.Shared;
+using Microsoft.Data.Sqlite;
 
 namespace Basemix.Tools;
 
@@ -56,6 +57,7 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
     {
         var mediaDbPath = BasemixData.GetDbFilePath(BasemixData.MediaDbName);
 
+        SqliteConnection.ClearAllPools();
         File.Delete(this.DbPath);
         if (File.Exists(mediaDbPath))
         {
@@ -121,6 +123,7 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
             }
 
             // Back up existing databases
+            SqliteConnection.ClearAllPools();
             if (File.Exists(backupDbPath))
             {
                 File.Delete(backupDbPath);

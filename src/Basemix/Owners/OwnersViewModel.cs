@@ -25,6 +25,13 @@ public class OwnersViewModel : ObservableObject, IInitializableViewModel
         private set => this.SetProperty(ref this.ownersList, value);
     }
 
+    private List<OwnerListItem> ownerItems = new();
+    public List<OwnerListItem> OwnerItems
+    {
+        get => this.ownerItems;
+        private set => this.SetProperty(ref this.ownerItems, value);
+    }
+
     public async Task InitializeAsync() => await this.Search();
 
     public async Task CreateOwner()
@@ -35,7 +42,13 @@ public class OwnersViewModel : ObservableObject, IInitializableViewModel
 
     public async Task Search()
     {
-        this.OwnersList = await this.Repository.SearchOwner(this.SearchTerm);
+        var owners = await this.Repository.SearchOwner(this.SearchTerm);
+        this.OwnersList = owners;
+        this.OwnerItems = owners
+            .Select(owner => new OwnerListItem(
+                owner.Id.Value,
+                string.IsNullOrWhiteSpace(owner.Name) ? "Unnamed owner" : owner.Name!.Trim()))
+            .ToList();
     }
 
     public void OpenOwnerProfile(long ownerId)
@@ -43,3 +56,5 @@ public class OwnersViewModel : ObservableObject, IInitializableViewModel
         this.Nav.NavigateTo($"/owners/{ownerId}");
     }
 }
+
+public record OwnerListItem(long Id, string DisplayName);

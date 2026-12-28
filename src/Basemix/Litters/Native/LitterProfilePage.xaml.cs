@@ -52,31 +52,39 @@ public partial class LitterProfilePage : ContentPage
 
         this.DamLabel.Text = vm.HasDam ? litter.DamName ?? "Unnamed Dam" : string.Empty;
         this.DamLabel.IsVisible = vm.HasDam;
+        this.DamValueRow.IsVisible = vm.HasDam;
         this.DamActions.IsVisible = !vm.HasDam;
 
         this.SireLabel.Text = vm.HasSire ? litter.SireName ?? "Unnamed Sire" : string.Empty;
         this.SireLabel.IsVisible = vm.HasSire;
+        this.SireValueRow.IsVisible = vm.HasSire;
         this.SireActions.IsVisible = !vm.HasSire;
 
-        this.PairingLabel.Text = $"Date of pairing: {litter.DateOfPairing}";
-        this.BirthLabel.Text = $"Date of birth: {litter.DateOfBirth}";
-        this.StillbornLabel.Text = $"Stillborn: {litter.Stillborn}";
-        this.StillbornLabel.IsVisible = litter.Stillborn > 0;
+        this.PairingLabel.Text = litter.DateOfPairing is { } pairing
+            ? pairing.ToString("dd MMM yyyy")
+            : "Not set";
+        this.BirthLabel.Text = litter.DateOfBirth is { } birth
+            ? birth.ToString("dd MMM yyyy")
+            : "Not set";
+        this.StillbornLabel.Text = litter.Stillborn.ToString();
+        this.StillbornRow.IsVisible = litter.Stillborn > 0;
         this.NotesLabel.Text = litter.Notes;
-        this.NotesLabel.IsVisible = !string.IsNullOrEmpty(litter.Notes);
+        this.NotesRow.IsVisible = !string.IsNullOrEmpty(litter.Notes);
 
         var estimates = vm.Estimates;
         this.EstimatesSection.IsVisible = estimates.IsRelevant(vm.Now);
-        this.EarliestBirthLabel.Text = $"Earliest birth: {estimates.EarliestDateOfBirth}";
-        this.EarliestBirthLabel.IsVisible = estimates.EarliestDateOfBirth.HasValue;
-        this.LatestBirthLabel.Text = $"Latest birth: {estimates.LatestDateOfBirth}";
-        this.LatestBirthLabel.IsVisible = estimates.LatestDateOfBirth.HasValue;
-        this.WeanedLabel.Text = $"Weaned after: {estimates.EarliestFullyWeanedDate}";
-        this.WeanedLabel.IsVisible = estimates.EarliestFullyWeanedDate.HasValue;
-        this.SeparateLabel.Text = $"Separate sexes after: {estimates.EarliestSeparateSexesDate}";
-        this.SeparateLabel.IsVisible = estimates.EarliestSeparateSexesDate.HasValue;
-        this.RehomeLabel.Text = $"Rehome after: {estimates.EarliestRehomeDate}";
-        this.RehomeLabel.IsVisible = estimates.EarliestRehomeDate.HasValue;
+        this.EarliestBirthLabel.Text = estimates.EarliestDateOfBirth?.ToString("dd MMM yyyy") ?? string.Empty;
+        this.EarliestBirthRow.IsVisible = estimates.EarliestDateOfBirth.HasValue;
+        this.LatestBirthLabel.Text = estimates.LatestDateOfBirth?.ToString("dd MMM yyyy") ?? string.Empty;
+        this.LatestBirthRow.IsVisible = estimates.LatestDateOfBirth.HasValue;
+        this.WeanedLabel.Text = estimates.EarliestFullyWeanedDate?.ToString("dd MMM yyyy") ?? string.Empty;
+        this.WeanedRow.IsVisible = estimates.EarliestFullyWeanedDate.HasValue;
+        this.SeparateLabel.Text = estimates.EarliestSeparateSexesDate?.ToString("dd MMM yyyy") ?? string.Empty;
+        this.SeparateRow.IsVisible = estimates.EarliestSeparateSexesDate.HasValue;
+        this.RehomeLabel.Text = estimates.EarliestRehomeDate?.ToString("dd MMM yyyy") ?? string.Empty;
+        this.RehomeRow.IsVisible = estimates.EarliestRehomeDate.HasValue;
+
+        this.NoOffspringLabel.IsVisible = litter.Offspring.Count == 0;
     }
 
     private void OnEditClicked(object? sender, EventArgs e) => this.viewModel?.Edit();

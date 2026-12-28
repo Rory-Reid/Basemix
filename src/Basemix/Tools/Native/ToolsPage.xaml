@@ -6,38 +6,89 @@
              BackgroundColor="{StaticResource PageBg}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="10">
-            <Label Text="Database location" Style="{StaticResource FormLabel}" />
-            <Label x:Name="DbPathLabel" Style="{StaticResource MutedText}" />
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <VerticalStackLayout Spacing="4">
+                <Label x:Name="ErrorLabel"
+                       TextColor="{StaticResource Danger}"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       IsVisible="False" />
+                <Label x:Name="DbModifiedLabel"
+                       Text="The database has been modified. If anything looks off, try restarting Basemix before editing any data."
+                       Style="{StaticResource BodyText}"
+                       IsVisible="False" />
+            </VerticalStackLayout>
 
-            <Button Text="Export database" Clicked="OnExportClicked" HorizontalOptions="Start" />
-            <Button Text="Import from Rat Records spreadsheet" Clicked="OnImportClicked" HorizontalOptions="Start" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Database location" Style="{StaticResource SectionHeader}" />
+                    <Label x:Name="DbPathLabel" Style="{StaticResource MutedText}" />
+                </VerticalStackLayout>
+            </Border>
 
-            <Label x:Name="ErrorLabel" TextColor="{StaticResource Danger}" IsVisible="False" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Backup" Style="{StaticResource SectionHeader}" />
+                    <Button Text="Export database"
+                            Style="{StaticResource SecondaryButton}"
+                            HorizontalOptions="Start"
+                            ContentLayout="Left,8"
+                            Clicked="OnExportClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE161;" Size="18" Color="{StaticResource PrimaryDark}" />
+                        </Button.ImageSource>
+                    </Button>
+                    <Button Text="Import from Rat Records spreadsheet"
+                            Style="{StaticResource SecondaryButton}"
+                            HorizontalOptions="Start"
+                            ContentLayout="Left,8"
+                            Clicked="OnImportClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="18" Color="{StaticResource PrimaryDark}" />
+                        </Button.ImageSource>
+                    </Button>
+                </VerticalStackLayout>
+            </Border>
 
-            <Label Text="Danger zone" FontSize="20" FontAttributes="Bold" Margin="0,12,0,0" />
-            <Label Text="The buttons in this section perform irreversible changes. Make sure you have backed up your database first."
-                   Style="{StaticResource MutedText}" />
-
-            <HorizontalStackLayout Spacing="8">
-                <CheckBox x:Name="DangerCheckBox" CheckedChanged="OnDangerChanged" VerticalOptions="Center" />
-                <Label Text="I know what I'm doing" VerticalOptions="Center" />
-            </HorizontalStackLayout>
-
-            <Button x:Name="RecreateButton"
-                    Text="Delete and re-create database"
-                    Style="{StaticResource DangerButton}"
-                    IsEnabled="False"
-                    Clicked="OnRecreateClicked" />
-            <Button x:Name="LoadButton"
-                    Text="Load database from file"
-                    IsEnabled="False"
-                    Clicked="OnLoadClicked" />
-
-            <Label x:Name="DbModifiedLabel"
-                   Text="The database has been modified. If anything looks off, try restarting Basemix before editing any data."
-                   Style="{StaticResource BodyText}"
-                   IsVisible="False" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Danger zone"
+                           Style="{StaticResource SectionHeader}"
+                           TextColor="{StaticResource Danger}" />
+                    <Label Text="The actions in this section perform irreversible changes. Make sure you have backed up your database first."
+                           Style="{StaticResource MutedText}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Text="I know what I'm doing"
+                               Style="{StaticResource BodyText}"
+                               VerticalOptions="Center" />
+                        <Switch x:Name="DangerSwitch"
+                                Grid.Column="1"
+                                OnColor="{StaticResource Danger}"
+                                VerticalOptions="Center"
+                                Toggled="OnDangerToggled" />
+                    </Grid>
+                    <Button x:Name="RecreateButton"
+                            Text="Delete and re-create database"
+                            Style="{StaticResource DangerButton}"
+                            IsEnabled="False"
+                            ContentLayout="Left,8"
+                            Clicked="OnRecreateClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE872;" Size="18" Color="White" />
+                        </Button.ImageSource>
+                    </Button>
+                    <Button x:Name="LoadButton"
+                            Text="Load database from file"
+                            Style="{StaticResource SecondaryButton}"
+                            IsEnabled="False"
+                            ContentLayout="Left,8"
+                            Clicked="OnLoadClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE5D5;" Size="18" Color="{StaticResource PrimaryDark}" />
+                        </Button.ImageSource>
+                    </Button>
+                </VerticalStackLayout>
+            </Border>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

@@ -75,13 +75,6 @@ public partial class EditRatPage : ContentPage
             : reasons.FindIndex(r => r.Id == this.viewModel.RatForm.DeathReasonId) + 1;
         this.DeathReasonPicker.SelectedIndex = Math.Max(0, reasonIndex);
 
-        this.DobSetCheckBox.IsChecked = this.viewModel.RatForm.DateOfBirth.HasValue;
-        this.DobPicker.Date = this.viewModel.RatForm.DateOfBirth?.ToDateTime(TimeOnly.MinValue) ?? DateTime.Today;
-        this.DobPicker.IsVisible = this.DobSetCheckBox.IsChecked;
-
-        this.DodSetCheckBox.IsChecked = this.viewModel.RatForm.DateOfDeath.HasValue;
-        this.DodPicker.Date = this.viewModel.RatForm.DateOfDeath?.ToDateTime(TimeOnly.MinValue) ?? DateTime.Today;
-        this.DodPicker.IsVisible = this.DodSetCheckBox.IsChecked;
         this.DeathSection.IsVisible = this.viewModel.RatForm.Dead;
 
         this.loading = false;
@@ -108,8 +101,10 @@ public partial class EditRatPage : ContentPage
             return;
         }
 
+        var hasPhoto = this.viewModel.Photo != null;
         this.PhotoImage.Source = PhotoHelper.ToImageSource(this.viewModel.Photo);
-        this.PhotoImage.IsVisible = this.viewModel.Photo != null;
+        this.PhotoImage.IsVisible = hasPhoto;
+        this.PhotoFrame.IsVisible = hasPhoto;
         this.MissingPhotoLabel.IsVisible = this.viewModel.PhotoMissing;
         this.PhotoButton.Text = this.viewModel.Photo != null || this.viewModel.PhotoMissing ? "Replace photo" : "Add photo";
         this.RemovePhotoButton.IsVisible = this.viewModel.Photo != null || this.viewModel.PhotoMissing;
@@ -186,27 +181,6 @@ public partial class EditRatPage : ContentPage
         this.RefreshOwner();
     }
 
-    private void OnDobSetChanged(object? sender, CheckedChangedEventArgs e)
-    {
-        if (this.viewModel == null || this.loading)
-        {
-            return;
-        }
-
-        this.DobPicker.IsVisible = e.Value;
-        this.viewModel.RatForm.DateOfBirth = e.Value
-            ? DateOnly.FromDateTime(this.DobPicker.Date ?? DateTime.Today)
-            : null;
-    }
-
-    private void OnDobSelected(object? sender, DateChangedEventArgs e)
-    {
-        if (this.viewModel != null && this.DobSetCheckBox.IsChecked && e.NewDate is { } date)
-        {
-            this.viewModel.RatForm.DateOfBirth = DateOnly.FromDateTime(date);
-        }
-    }
-
     private async void OnDeadChanged(object? sender, CheckedChangedEventArgs e)
     {
         if (this.viewModel == null || this.loading)
@@ -217,27 +191,6 @@ public partial class EditRatPage : ContentPage
         this.viewModel.RatForm.Dead = e.Value;
         this.DeathSection.IsVisible = e.Value;
         await Task.CompletedTask;
-    }
-
-    private void OnDodSetChanged(object? sender, CheckedChangedEventArgs e)
-    {
-        if (this.viewModel == null || this.loading)
-        {
-            return;
-        }
-
-        this.DodPicker.IsVisible = e.Value;
-        this.viewModel.RatForm.DateOfDeath = e.Value
-            ? DateOnly.FromDateTime(this.DodPicker.Date ?? DateTime.Today)
-            : null;
-    }
-
-    private void OnDodSelected(object? sender, DateChangedEventArgs e)
-    {
-        if (this.viewModel != null && this.DodSetCheckBox.IsChecked && e.NewDate is { } date)
-        {
-            this.viewModel.RatForm.DateOfDeath = DateOnly.FromDateTime(date);
-        }
     }
 
     private void OnDeathReasonChanged(object? sender, EventArgs e)

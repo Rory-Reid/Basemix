@@ -37,8 +37,8 @@ public static class ServiceRegistration
         services.AddSingleton<GetDatabasePath>(() => dbPath);
         services.AddSingleton(s => new Migrator(dbPath, legacyDbPath, s.GetRequiredService<ILogger<Migrator>>()));
         services.AddSingleton(s => new MediaMigrator(mediaDbPath, s.GetRequiredService<ILogger<MediaMigrator>>()));
-        services.AddSingleton<GetDatabase>(() => new SqliteConnection($"Data Source={dbPath};Pooling=false"));
-        services.AddSingleton<GetMediaDatabase>(() => new SqliteConnection($"Data Source={mediaDbPath};Pooling=false"));
+        services.AddSingleton<GetDatabase>(() => new SqliteConnection($"Data Source={dbPath};Pooling=true"));
+        services.AddSingleton<GetMediaDatabase>(() => new SqliteConnection($"Data Source={mediaDbPath};Pooling=true"));
         services.AddSingleton<NowDateOnly>(() => DateOnly.FromDateTime(DateTime.Now));
         services.AddSingleton<NowDateTimeOffset>(() => DateTimeOffset.UtcNow);
         services.AddSingleton<DateSpanToString>(Delegates.HumaniseDateSpan);

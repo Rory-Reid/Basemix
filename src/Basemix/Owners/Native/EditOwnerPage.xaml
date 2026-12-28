@@ -6,27 +6,58 @@
              BackgroundColor="{StaticResource PageBg}">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Save" Clicked="OnSaveClicked" />
+        <ToolbarItem Text="Save" Clicked="OnSaveClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE161;" Size="22" Color="White" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
     </ContentPage.ToolbarItems>
 
     <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="12">
-            <Label Text="Name" Style="{StaticResource FormLabel}" />
-            <Entry Text="{Binding Owner.Name}" />
+        <VerticalStackLayout Padding="16" Spacing="14">
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Contact details" Style="{StaticResource SectionHeader}" />
 
-            <Label Text="Email" Style="{StaticResource FormLabel}" />
-            <Entry Text="{Binding Owner.Email}" Keyboard="Email" />
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Name" Style="{StaticResource FormLabel}" />
+                        <Entry Text="{Binding Owner.Name, Mode=TwoWay}" Placeholder="Owner name" />
+                    </VerticalStackLayout>
 
-            <Label Text="Phone" Style="{StaticResource FormLabel}" />
-            <Entry Text="{Binding Owner.Phone}" Keyboard="Telephone" />
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Email" Style="{StaticResource FormLabel}" />
+                        <Entry Text="{Binding Owner.Email, Mode=TwoWay}"
+                               Keyboard="Email"
+                               Placeholder="Email address" />
+                    </VerticalStackLayout>
 
-            <Label Text="Notes" Style="{StaticResource FormLabel}" />
-            <Editor Text="{Binding Owner.Notes}" HeightRequest="120" />
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Phone" Style="{StaticResource FormLabel}" />
+                        <Entry Text="{Binding Owner.Phone, Mode=TwoWay}"
+                               Keyboard="Telephone"
+                               Placeholder="Phone number" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Notes" Style="{StaticResource SectionHeader}" />
+                    <Editor Text="{Binding Owner.Notes, Mode=TwoWay}"
+                            HeightRequest="120"
+                            Placeholder="Notes" />
+                </VerticalStackLayout>
+            </Border>
 
             <Button Text="Delete owner"
                     Style="{StaticResource DangerButton}"
                     Clicked="OnDeleteClicked"
-                    Margin="0,16,0,0" />
+                    ContentLayout="Left,6"
+                    Margin="0,8,0,0">
+                <Button.ImageSource>
+                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE872;" Size="18" Color="White" />
+                </Button.ImageSource>
+            </Button>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

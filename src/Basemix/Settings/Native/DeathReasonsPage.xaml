@@ -6,20 +6,44 @@
              BackgroundColor="{StaticResource PageBg}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="10">
-            <Label x:Name="ErrorMessageLabel" TextColor="{StaticResource Danger}" IsVisible="False" />
-            <Label x:Name="StatusMessageLabel" TextColor="{StaticResource Success}" IsVisible="False" />
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <VerticalStackLayout Spacing="4">
+                <Label x:Name="ErrorMessageLabel"
+                       TextColor="{StaticResource Danger}"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       IsVisible="False" />
+                <Label x:Name="StatusMessageLabel"
+                       TextColor="{StaticResource Success}"
+                       FontSize="14"
+                       IsVisible="False" />
+            </VerticalStackLayout>
 
-            <Label Text="Add a death reason" FontSize="18" FontAttributes="Bold" />
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <Entry x:Name="NewReasonEntry" Placeholder="Name for a custom cause of death" />
-                <Button Grid.Column="1" Text="Add" Clicked="OnAddClicked" />
-            </Grid>
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Add a death reason" Style="{StaticResource SectionHeader}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry x:Name="NewReasonEntry" Placeholder="Name for a custom cause of death" />
+                        <Button Grid.Column="1"
+                                Text="Add"
+                                Style="{StaticResource SecondaryButton}"
+                                Clicked="OnAddClicked" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
 
-            <HorizontalStackLayout Spacing="8">
-                <CheckBox x:Name="ShowHiddenCheckBox" CheckedChanged="OnShowHiddenChanged" VerticalOptions="Center" />
-                <Label Text="Show hidden reasons" VerticalOptions="Center" />
-            </HorizontalStackLayout>
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label Text="Show hidden reasons"
+                           Style="{StaticResource BodyText}"
+                           VerticalOptions="Center" />
+                    <Switch x:Name="ShowHiddenSwitch"
+                            Grid.Column="1"
+                            OnColor="{StaticResource Primary}"
+                            VerticalOptions="Center"
+                            Toggled="OnShowHiddenToggled" />
+                </Grid>
+            </Border>
 
             <VerticalStackLayout x:Name="ReasonsList" Spacing="8" />
         </VerticalStackLayout>

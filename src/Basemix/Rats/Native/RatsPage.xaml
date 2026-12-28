@@ -1,45 +1,70 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
              x:Class="Basemix.Rats.Native.RatsPage"
              Title="Rats"
              BackgroundColor="{StaticResource PageBg}">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Add" Clicked="OnAddClicked" />
+        <ToolbarItem Text="Add" Clicked="OnAddClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="22" Color="White" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
     </ContentPage.ToolbarItems>
 
-    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Padding="16">
-        <SearchBar Grid.Row="0"
-                   Placeholder="Search for a rat here"
-                   Text="{Binding SearchTerm}"
-                   SearchButtonPressed="OnSearchPressed" />
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10" Padding="16">
+        <native:SearchField Grid.Row="0"
+                            Text="{Binding SearchTerm, Mode=TwoWay}"
+                            Placeholder="Search for a rat here"
+                            SearchRequested="OnSearchPressed" />
 
-        <HorizontalStackLayout Grid.Row="1" Spacing="16">
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
             <HorizontalStackLayout Spacing="4">
                 <CheckBox x:Name="HideDeceasedCheckBox" CheckedChanged="OnFilterChanged" VerticalOptions="Center" />
-                <Label Text="Hide deceased" VerticalOptions="Center" Style="{StaticResource BodyText}" />
+                <Label Text="Hide deceased" VerticalOptions="Center" Style="{StaticResource BodyText}" FontSize="14" />
             </HorizontalStackLayout>
-            <HorizontalStackLayout Spacing="4">
+            <HorizontalStackLayout Grid.Column="1" Spacing="4">
                 <CheckBox x:Name="HideUnownedCheckBox" CheckedChanged="OnFilterChanged" VerticalOptions="Center" />
-                <Label Text="Hide unowned" VerticalOptions="Center" Style="{StaticResource BodyText}" />
+                <Label Text="Hide unowned" VerticalOptions="Center" Style="{StaticResource BodyText}" FontSize="14" />
             </HorizontalStackLayout>
-        </HorizontalStackLayout>
+        </Grid>
 
-        <CollectionView Grid.Row="2" ItemsSource="{Binding RatsList}" SelectionMode="None">
+        <CollectionView Grid.Row="2"
+                        ItemsSource="{Binding RatListItems}"
+                        SelectionMode="None">
             <CollectionView.EmptyView>
-                <Label Text="No rats found." Style="{StaticResource MutedText}" HorizontalOptions="Center" Margin="0,24" />
+                <Label Text="No rats found."
+                       Style="{StaticResource MutedText}"
+                       HorizontalOptions="Center"
+                       Margin="0,24" />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Grid Padding="0,12" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                        <Grid.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnRatTapped" CommandParameter="{Binding Id.Value}" />
-                        </Grid.GestureRecognizers>
-                        <Label Text="{Binding Name}" Style="{StaticResource ListTitle}" />
-                        <Label Grid.Column="1" Text="{Binding Sex}" Style="{StaticResource MutedText}" VerticalOptions="Center" />
-                        <Label Grid.Row="1" Text="{Binding DateOfBirth}" Style="{StaticResource MutedText}" />
-                    </Grid>
+                    <Border Style="{StaticResource ListCard}" Margin="0,0,0,8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnRatTapped"
+                                                  CommandParameter="{Binding Id}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2" ColumnSpacing="8">
+                            <Label Text="{Binding Name}"
+                                   Style="{StaticResource ListTitle}"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Grid.Row="1"
+                                   Text="{Binding Subtitle}"
+                                   Style="{StaticResource MutedText}"
+                                   IsVisible="{Binding HasSubtitle}"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Grid.Column="1"
+                                   Grid.RowSpan="2"
+                                   Text="&#xE5CC;"
+                                   FontFamily="MaterialIcons"
+                                   FontSize="20"
+                                   TextColor="{StaticResource TextSecondary}"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>

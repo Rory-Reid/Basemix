@@ -1,3 +1,4 @@
+using System.Globalization;
 using Basemix.Services;
 using Basemix.Shared.Native;
 
@@ -48,24 +49,25 @@ public partial class RatProfilePage : ContentPage
         var vm = this.viewModel;
         var rat = vm.Rat;
 
+        var hasPhoto = vm.Photo != null;
         this.PhotoImage.Source = PhotoHelper.ToImageSource(vm.Photo);
-        this.PhotoImage.IsVisible = vm.Photo != null;
+        this.PhotoImage.IsVisible = hasPhoto;
+        this.PhotoFrame.IsVisible = hasPhoto;
         this.MissingPhotoLabel.IsVisible = vm.PhotoMissing;
 
         if (rat.OwnerId != null)
         {
-            this.OwnerLabel.Text = $"Owned by {rat.OwnerName ?? "Unnamed Owner"}";
-            this.OwnerLabel.IsVisible = true;
+            this.OwnerLabel.Text = rat.OwnerName ?? "Unnamed Owner";
         }
         else
         {
             this.OwnerLabel.Text = rat.Owned ? "Owned by me" : "Not owned";
-            this.OwnerLabel.IsVisible = true;
         }
 
         this.OwnerUpdatesButton.IsVisible = rat.OwnerId != null || !rat.Owned;
 
-        this.SetLabel(this.DobLabel, $"Date of birth: {rat.DateOfBirth}", rat.DateOfBirth.HasValue);
+        this.SetRow(this.SexRow, this.SexLabel, rat.Sex?.ToString(), rat.Sex != null);
+        this.SetRow(this.DobRow, this.DobLabel, FormatDate(rat.DateOfBirth), rat.DateOfBirth.HasValue);
         if (rat.DateOfBirth.HasValue && !vm.RatTooOld)
         {
             var age = vm.RatAge;
@@ -74,18 +76,17 @@ public partial class RatProfilePage : ContentPage
                 age += " (age will not be calculated after 4 years unless date of death is set)";
             }
 
-            this.SetLabel(this.AgeLabel, $"Age: {age}", true);
+            this.SetRow(this.AgeRow, this.AgeLabel, age, true);
         }
         else
         {
-            this.AgeLabel.IsVisible = false;
+            this.AgeRow.IsVisible = false;
         }
 
-        this.SetLabel(this.DodLabel, $"Date of death: {rat.DateOfDeath}", rat.DateOfDeath.HasValue);
-        this.SetLabel(this.CauseLabel, $"Cause of death: {rat.DeathReason?.Reason}", rat.DeathReason != null);
-        this.SetLabel(this.SexLabel, $"Sex: {rat.Sex}", rat.Sex != null);
-        this.SetLabel(this.VarietyLabel, $"Variety: {rat.Variety}", !string.IsNullOrEmpty(rat.Variety));
-        this.SetLabel(this.NotesLabel, rat.Notes, !string.IsNullOrEmpty(rat.Notes));
+        this.SetRow(this.DodRow, this.DodLabel, FormatDate(rat.DateOfDeath), rat.DateOfDeath.HasValue);
+        this.SetRow(this.CauseRow, this.CauseLabel, rat.DeathReason?.Reason, rat.DeathReason != null);
+        this.SetRow(this.VarietyRow, this.VarietyLabel, rat.Variety, !string.IsNullOrEmpty(rat.Variety));
+        this.SetRow(this.NotesRow, this.NotesLabel, rat.Notes, !string.IsNullOrEmpty(rat.Notes));
 
         this.NoPedigree.IsVisible = !vm.PedigreeLoaded;
         this.PedigreeSection.IsVisible = vm.PedigreeLoaded;
@@ -106,11 +107,14 @@ public partial class RatProfilePage : ContentPage
         }
     }
 
-    private void SetLabel(Label label, string? text, bool visible)
+    private void SetRow(Grid row, Label label, string? text, bool visible)
     {
         label.Text = text;
-        label.IsVisible = visible;
+        row.IsVisible = visible;
     }
+
+    private static string? FormatDate(DateOnly? date) =>
+        date?.ToString("d MMM yyyy");
 
     private void OnEditClicked(object? sender, EventArgs e) => this.viewModel?.Edit();
 
@@ -156,11 +160,20 @@ public partial class RatProfilePage : ContentPage
         }
     }
 
-    private void OnPedigreeRatTapped(object? sender, TappedEventArgs e)
+    private void OnPedigreeRatClicked(object? sender, EventArgs e)
     {
-        if (e.Parameter is long ratId)
+        if (sender is Button { CommandParameter: long ratId })
         {
             this.viewModel?.OpenRatProfile(ratId);
         }
     }
+}
+
+public class HasTextConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is string text && !string.IsNullOrWhiteSpace(text);
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
 }

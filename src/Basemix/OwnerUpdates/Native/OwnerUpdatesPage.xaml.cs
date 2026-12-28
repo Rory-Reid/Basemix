@@ -12,11 +12,11 @@ public partial class OwnerUpdatesPage : ContentPage
     private OwnerUpdatesViewModel? viewModel;
     private OwnerUpdateIdentity? editingId;
     private DateOnly? formDate;
-    private bool loadingDate;
 
     public OwnerUpdatesPage()
     {
         this.InitializeComponent();
+        this.UpdateDateField.PropertyChanged += this.OnDateFieldPropertyChanged;
     }
 
     public string RatId { get; set; } = string.Empty;
@@ -67,26 +67,18 @@ public partial class OwnerUpdatesPage : ContentPage
 
         this.ErrorMessageLabel.Text = this.viewModel.ErrorMessage;
         this.ErrorMessageLabel.IsVisible = !string.IsNullOrEmpty(this.viewModel.ErrorMessage);
+        this.ErrorMessageCard.IsVisible = this.ErrorMessageLabel.IsVisible;
+
         this.StatusMessageLabel.Text = this.viewModel.StatusMessage;
         this.StatusMessageLabel.IsVisible = !string.IsNullOrEmpty(this.viewModel.StatusMessage);
+        this.StatusMessageCard.IsVisible = this.StatusMessageLabel.IsVisible;
     }
 
-    private void OnDateSetChanged(object? sender, CheckedChangedEventArgs e)
+    private void OnDateFieldPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (this.loadingDate)
+        if (e.PropertyName == nameof(NullableDateField.Date))
         {
-            return;
-        }
-
-        this.UpdateDatePicker.IsVisible = e.Value;
-        this.formDate = e.Value ? DateOnly.FromDateTime(this.UpdateDatePicker.Date ?? DateTime.Today) : null;
-    }
-
-    private void OnDateSelected(object? sender, DateChangedEventArgs e)
-    {
-        if (this.UpdateDateSetCheckBox.IsChecked && e.NewDate is { } date)
-        {
-            this.formDate = DateOnly.FromDateTime(date);
+            this.formDate = this.UpdateDateField.Date;
         }
     }
 
@@ -126,10 +118,7 @@ public partial class OwnerUpdatesPage : ContentPage
     {
         this.editingId = null;
         this.UpdateTextEditor.Text = string.Empty;
-        this.loadingDate = true;
-        this.UpdateDateSetCheckBox.IsChecked = false;
-        this.UpdateDatePicker.IsVisible = false;
-        this.loadingDate = false;
+        this.UpdateDateField.Date = null;
         this.formDate = null;
         this.FormHeader.Text = "Add an update";
         this.SaveUpdateButton.Text = "Add update";
@@ -152,11 +141,7 @@ public partial class OwnerUpdatesPage : ContentPage
         this.viewModel.BeginEdit(update);
         this.editingId = update.Id;
         this.UpdateTextEditor.Text = update.Text;
-        this.loadingDate = true;
-        this.UpdateDateSetCheckBox.IsChecked = update.Date.HasValue;
-        this.UpdateDatePicker.IsVisible = update.Date.HasValue;
-        this.UpdateDatePicker.Date = update.Date?.ToDateTime(TimeOnly.MinValue) ?? DateTime.Today;
-        this.loadingDate = false;
+        this.UpdateDateField.Date = update.Date;
         this.formDate = update.Date;
         this.FormHeader.Text = "Edit update";
         this.SaveUpdateButton.Text = "Save update";

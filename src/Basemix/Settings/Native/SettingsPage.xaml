@@ -6,60 +6,142 @@
              BackgroundColor="{StaticResource PageBg}">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Save" Clicked="OnSaveClicked" />
+        <ToolbarItem Text="Save" Clicked="OnSaveClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE161;" Size="22" Color="White" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
     </ContentPage.ToolbarItems>
 
     <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="10">
-            <Label x:Name="SavedMessageLabel" TextColor="{StaticResource Success}" IsVisible="False" />
-            <Label x:Name="ErrorMessageLabel" TextColor="{StaticResource Danger}" IsVisible="False" />
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <VerticalStackLayout Spacing="4">
+                <Label x:Name="SavedMessageLabel"
+                       TextColor="{StaticResource Success}"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       IsVisible="False" />
+                <Label x:Name="ErrorMessageLabel"
+                       TextColor="{StaticResource Danger}"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       IsVisible="False" />
+            </VerticalStackLayout>
 
-            <Label Text="Rattery" FontSize="20" FontAttributes="Bold" />
-            <Label Text="Rattery Name" Style="{StaticResource FormLabel}" />
-            <Entry x:Name="RatteryNameEntry" />
-            <Button Text="Manage death reasons" Clicked="OnDeathReasonsClicked" HorizontalOptions="Start" />
-
-            <Label Text="Age display" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
-            <Label Text="Show age in weeks up to (weeks). Set to 0 to always use months and years." Style="{StaticResource FormLabel}" />
-            <Entry x:Name="AgeWeeksEntry" Keyboard="Numeric" />
-
-            <Label Text="Pedigree" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
-            <Label Text="Footer text" Style="{StaticResource FormLabel}" />
-            <Entry x:Name="FooterEntry" />
-            <HorizontalStackLayout Spacing="8">
-                <CheckBox x:Name="ShowSexCheckBox" VerticalOptions="Center" />
-                <Label Text="Show rat sex" VerticalOptions="Center" />
-            </HorizontalStackLayout>
-            <Label Text="PDF orientation" Style="{StaticResource FormLabel}" />
-            <Picker x:Name="OrientationPicker" />
-            <Label x:Name="FontLabel" Style="{StaticResource MutedText}" />
-
-            <Label Text="Photo" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
-            <Label Text="Max resolution (longest edge, px)" Style="{StaticResource FormLabel}" />
-            <Entry x:Name="PhotoMaxResEntry" Keyboard="Numeric" />
-            <HorizontalStackLayout Spacing="8">
-                <CheckBox x:Name="CompressCheckBox" VerticalOptions="Center" />
-                <Label Text="Compress photos" VerticalOptions="Center" />
-            </HorizontalStackLayout>
-
-            <Label Text="Litter estimation" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
-            <Label Text="DOB days after pairing (minimum)" Style="{StaticResource FormLabel}" />
-            <Entry x:Name="MinBirthEntry" Keyboard="Numeric" />
-            <Label Text="DOB days after pairing (maximum)" Style="{StaticResource FormLabel}" />
-            <Entry x:Name="MaxBirthEntry" Keyboard="Numeric" />
-            <Label Text="Days after birth until fully weaned" Style="{StaticResource FormLabel}" />
-            <Entry x:Name="WeaningEntry" Keyboard="Numeric" />
-            <Label Text="Days after birth until sex separation" Style="{StaticResource FormLabel}" />
-            <Entry x:Name="SeparationEntry" Keyboard="Numeric" />
-            <Label Text="Days after birth until rehome" Style="{StaticResource FormLabel}" />
-            <Entry x:Name="RehomeEntry" Keyboard="Numeric" />
-
-            <Label Text="Interface" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
-            <Border Style="{StaticResource ListCard}">
+            <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="8">
+                    <Label Text="Rattery" Style="{StaticResource SectionHeader}" />
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Rattery name" Style="{StaticResource FormLabel}" />
+                        <Entry x:Name="RatteryNameEntry" />
+                    </VerticalStackLayout>
+                    <Button Text="Manage death reasons"
+                            Style="{StaticResource SecondaryButton}"
+                            HorizontalOptions="Start"
+                            Clicked="OnDeathReasonsClicked" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Age display" Style="{StaticResource SectionHeader}" />
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Show age in weeks up to" Style="{StaticResource FormLabel}" />
+                        <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8">
+                            <Entry x:Name="AgeWeeksEntry"
+                                   Keyboard="Numeric"
+                                   WidthRequest="100"
+                                   HorizontalOptions="Start" />
+                            <Label Grid.Column="1"
+                                   Text="weeks"
+                                   Style="{StaticResource MutedText}"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                    </VerticalStackLayout>
+                    <Label Text="Set to 0 to always use months and years." Style="{StaticResource MutedText}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Pedigree" Style="{StaticResource SectionHeader}" />
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Footer text" Style="{StaticResource FormLabel}" />
+                        <Entry x:Name="FooterEntry" />
+                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Text="Show rat sex"
+                               Style="{StaticResource BodyText}"
+                               VerticalOptions="Center" />
+                        <Switch x:Name="ShowSexSwitch"
+                                Grid.Column="1"
+                                OnColor="{StaticResource Primary}"
+                                VerticalOptions="Center" />
+                    </Grid>
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="PDF orientation" Style="{StaticResource FormLabel}" />
+                        <Picker x:Name="OrientationPicker" />
+                    </VerticalStackLayout>
+                    <Label x:Name="FontLabel" Style="{StaticResource MutedText}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Photo" Style="{StaticResource SectionHeader}" />
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Max resolution (longest edge, px)" Style="{StaticResource FormLabel}" />
+                        <Entry x:Name="PhotoMaxResEntry" Keyboard="Numeric" />
+                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Text="Compress photos"
+                               Style="{StaticResource BodyText}"
+                               VerticalOptions="Center" />
+                        <Switch x:Name="CompressSwitch"
+                                Grid.Column="1"
+                                OnColor="{StaticResource Primary}"
+                                VerticalOptions="Center" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Litter estimation" Style="{StaticResource SectionHeader}" />
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+                        <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="2">
+                            <Label Text="DOB after pairing (min)" Style="{StaticResource FormLabel}" />
+                            <Entry x:Name="MinBirthEntry" Keyboard="Numeric" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="2">
+                            <Label Text="DOB after pairing (max)" Style="{StaticResource FormLabel}" />
+                            <Entry x:Name="MaxBirthEntry" Keyboard="Numeric" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="2">
+                            <Label Text="Fully weaned after (days)" Style="{StaticResource FormLabel}" />
+                            <Entry x:Name="WeaningEntry" Keyboard="Numeric" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="2">
+                            <Label Text="Sex separated after (days)" Style="{StaticResource FormLabel}" />
+                            <Entry x:Name="SeparationEntry" Keyboard="Numeric" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Row="2" Grid.Column="0" Spacing="2">
+                            <Label Text="Rehomed after (days)" Style="{StaticResource FormLabel}" />
+                            <Entry x:Name="RehomeEntry" Keyboard="Numeric" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Interface" Style="{StaticResource SectionHeader}" />
                     <Label Text="{Binding InterfaceStatus}" Style="{StaticResource BodyText}" />
                     <Label Text="{Binding UiChangeMessage}" Style="{StaticResource MutedText}" />
-                    <Button Text="{Binding ToggleButtonText}" Clicked="OnToggleInterfaceClicked" />
+                    <Button Text="{Binding ToggleButtonText}"
+                            Style="{StaticResource SecondaryButton}"
+                            HorizontalOptions="Start"
+                            Clicked="OnToggleInterfaceClicked" />
                     <Label Text="Applies next time you open Basemix. Your data is kept." Style="{StaticResource MutedText}" />
                 </VerticalStackLayout>
             </Border>

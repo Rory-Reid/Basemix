@@ -39,15 +39,23 @@ public partial class ImportRatRecordsPage : ContentPage
         this.SummarySection.IsVisible = validation != null;
         if (validation != null)
         {
-            this.RatsCountLabel.Text = $"Loaded rats: {validation.NumberOfRatsToAdd}";
-            this.LittersCountLabel.Text = $"Loaded litters: {validation.NumberOfLittersToAdd}";
-            this.OwnersCountLabel.Text = $"Loaded owners: {validation.NumberOfOwnersToAdd}";
+            this.RatsCountLabel.Text = $"{validation.NumberOfRatsToAdd}";
+            this.LittersCountLabel.Text = $"{validation.NumberOfLittersToAdd}";
+            this.OwnersCountLabel.Text = $"{validation.NumberOfOwnersToAdd}";
             this.ProblemsList.Children.Clear();
+            this.ProblemsSection.IsVisible = validation.Problems.Any();
             this.ProblemsHeader.IsVisible = validation.Problems.Any();
             this.ProblemsHeader.Text = $"The following {validation.Problems.Count} problems were noted:";
             foreach (var problem in validation.Problems)
             {
-                this.ProblemsList.Children.Add(new Label { Text = $"• {problem.Message}" });
+                var label = new Label
+                {
+                    Text = $"• {problem.Message}",
+                    FontSize = 13,
+                    LineBreakMode = LineBreakMode.WordWrap
+                };
+                label.SetDynamicResource(Label.TextColorProperty, "TextSecondary");
+                this.ProblemsList.Children.Add(label);
             }
         }
 

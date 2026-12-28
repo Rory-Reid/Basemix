@@ -1,60 +1,113 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
              x:Class="Basemix.OwnerUpdates.Native.OwnerUpdatesPage"
              Title="Owner updates"
              BackgroundColor="{StaticResource PageBg}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="10">
+        <VerticalStackLayout Padding="16" Spacing="14">
             <Label x:Name="Missing"
                    Text="No rat found."
                    Style="{StaticResource MutedText}"
                    IsVisible="False" />
 
-            <VerticalStackLayout x:Name="Body" IsVisible="False" Spacing="10">
-                <Label Text="{Binding RatName}" FontSize="22" FontAttributes="Bold" />
+            <VerticalStackLayout x:Name="Body" IsVisible="False" Spacing="14">
+                <Label Text="{Binding RatName}" Style="{StaticResource PageTitle}" />
 
-                <Label x:Name="ErrorMessageLabel" TextColor="{StaticResource Danger}" IsVisible="False" />
-                <Label x:Name="StatusMessageLabel" TextColor="{StaticResource Success}" IsVisible="False" />
+                <Border x:Name="ErrorMessageCard"
+                        IsVisible="False"
+                        BackgroundColor="#FDECEC"
+                        Stroke="#F5C2C2"
+                        StrokeThickness="1"
+                        Padding="12,8"
+                        StrokeShape="RoundRectangle 10">
+                    <Label x:Name="ErrorMessageLabel"
+                           TextColor="{StaticResource Danger}"
+                           FontSize="14"
+                           FontAttributes="Bold" />
+                </Border>
 
-                <Label x:Name="FormHeader" Text="Add an update" FontSize="18" FontAttributes="Bold" />
+                <Border x:Name="StatusMessageCard"
+                        IsVisible="False"
+                        BackgroundColor="#E8F5E9"
+                        Stroke="#C8E6C9"
+                        StrokeThickness="1"
+                        Padding="12,8"
+                        StrokeShape="RoundRectangle 10">
+                    <Label x:Name="StatusMessageLabel"
+                           TextColor="{StaticResource Success}"
+                           FontSize="14"
+                           FontAttributes="Bold" />
+                </Border>
 
-                <HorizontalStackLayout Spacing="8">
-                    <CheckBox x:Name="UpdateDateSetCheckBox" CheckedChanged="OnDateSetChanged" VerticalOptions="Center" />
-                    <Label Text="Set date" VerticalOptions="Center" />
-                </HorizontalStackLayout>
-                <DatePicker x:Name="UpdateDatePicker" IsVisible="False" DateSelected="OnDateSelected" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="FormHeader" Text="Add an update" Style="{StaticResource SectionHeader}" />
 
-                <Editor x:Name="UpdateTextEditor" HeightRequest="120" Placeholder="Update" />
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Date (optional)" Style="{StaticResource FormLabel}" />
+                            <native:NullableDateField x:Name="UpdateDateField" />
+                        </VerticalStackLayout>
 
-                <HorizontalStackLayout Spacing="8">
-                    <Button x:Name="SaveUpdateButton" Text="Add update" Clicked="OnSaveUpdateClicked" />
-                    <Button x:Name="CancelEditButton" Text="Cancel" IsVisible="False" Clicked="OnCancelEditClicked" />
-                </HorizontalStackLayout>
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Update" Style="{StaticResource FormLabel}" />
+                            <Editor x:Name="UpdateTextEditor"
+                                    HeightRequest="110"
+                                    Placeholder="Write an update..." />
+                        </VerticalStackLayout>
 
-                <Label Text="Updates" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
+                        <HorizontalStackLayout Spacing="8">
+                            <Button x:Name="SaveUpdateButton"
+                                    Text="Add update"
+                                    BackgroundColor="{StaticResource Primary}"
+                                    TextColor="White"
+                                    CornerRadius="10"
+                                    Padding="14,10"
+                                    FontSize="14"
+                                    ContentLayout="Left,6"
+                                    Clicked="OnSaveUpdateClicked">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE161;" Size="18" Color="White" />
+                                </Button.ImageSource>
+                            </Button>
+                            <Button x:Name="CancelEditButton"
+                                    Text="Cancel"
+                                    Style="{StaticResource SecondaryButton}"
+                                    IsVisible="False"
+                                    Clicked="OnCancelEditClicked" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="Updates" Style="{StaticResource SectionTitle}" Margin="0,4,0,0" />
                 <Label x:Name="NoUpdatesLabel" Text="No updates yet." Style="{StaticResource MutedText}" />
 
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Updates}" Spacing="8">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Updates}" Spacing="10">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>
                             <Border Style="{StaticResource ListCard}">
-                                <VerticalStackLayout Spacing="4">
-                                    <Label Text="{Binding Date}" Style="{StaticResource MutedText}" />
-                                    <Label Text="{Binding Text}" Style="{StaticResource BodyText}" />
-                                    <HorizontalStackLayout Spacing="8">
-                                        <Button Text="Edit"
-                                                Padding="10,6"
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <VerticalStackLayout Spacing="4">
+                                        <Label Text="{Binding Date}" Style="{StaticResource MutedText}" />
+                                        <Label Text="{Binding Text}"
+                                               Style="{StaticResource BodyText}"
+                                               LineBreakMode="WordWrap" />
+                                    </VerticalStackLayout>
+                                    <HorizontalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Start">
+                                        <Button Text="&#xE3C9;"
+                                                Style="{StaticResource IconButton}"
+                                                FontSize="20"
                                                 Clicked="OnEditUpdateClicked"
                                                 CommandParameter="{Binding Id.Value}" />
-                                        <Button Text="Delete"
-                                                Style="{StaticResource DangerButton}"
-                                                Padding="10,6"
+                                        <Button Text="&#xE872;"
+                                                Style="{StaticResource DangerIconButton}"
+                                                FontSize="20"
                                                 Clicked="OnDeleteUpdateClicked"
                                                 CommandParameter="{Binding Id.Value}" />
                                     </HorizontalStackLayout>
-                                </VerticalStackLayout>
+                                </Grid>
                             </Border>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>

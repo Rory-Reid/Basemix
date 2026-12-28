@@ -1,0 +1,69 @@
+namespace Basemix.Shared.Native;
+
+public partial class NullableDateField : ContentView
+{
+    public static readonly BindableProperty DateProperty = BindableProperty.Create(
+        nameof(Date),
+        typeof(DateOnly?),
+        typeof(NullableDateField),
+        default(DateOnly?),
+        BindingMode.TwoWay,
+        propertyChanged: OnDatePropertyChanged);
+
+    private bool syncing;
+
+    public NullableDateField()
+    {
+        this.InitializeComponent();
+        this.Picker.Date = null;
+        this.PlaceholderLabel.IsVisible = true;
+        this.ClearButton.IsVisible = false;
+    }
+
+    public DateOnly? Date
+    {
+        get => (DateOnly?)this.GetValue(DateProperty);
+        set => this.SetValue(DateProperty, value);
+    }
+
+    private static void OnDatePropertyChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var field = (NullableDateField)bindable;
+        if (field.syncing)
+        {
+            return;
+        }
+
+        field.syncing = true;
+        var date = newValue as DateOnly?;
+        field.Picker.Date = date?.ToDateTime(TimeOnly.MinValue);
+        field.PlaceholderLabel.IsVisible = date == null;
+        field.ClearButton.IsVisible = date != null;
+        field.syncing = false;
+    }
+
+    private void OnDateSelected(object? sender, DateChangedEventArgs e)
+    {
+        if (this.syncing)
+        {
+            return;
+        }
+
+        this.syncing = true;
+        var date = e.NewDate is { } value ? DateOnly.FromDateTime(value) : (DateOnly?)null;
+        this.Date = date;
+        this.PlaceholderLabel.IsVisible = date == null;
+        this.ClearButton.IsVisible = date != null;
+        this.syncing = false;
+    }
+
+    private void OnClearClicked(object? sender, EventArgs e)
+    {
+        this.syncing = true;
+        this.Date = null;
+        this.Picker.Date = null;
+        this.PlaceholderLabel.IsVisible = true;
+        this.ClearButton.IsVisible = false;
+        this.syncing = false;
+    }
+}

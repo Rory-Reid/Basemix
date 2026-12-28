@@ -207,6 +207,11 @@ public class RatProfileViewModel : ObservableObject, IInitializableViewModel
 
     public bool? ExportSuccess { get; set; }
 
+    public List<RatLitterSummary> LitterSummaries =>
+        this.RatLoaded && this.Rat != null
+            ? this.Rat.Litters.Select(litter => new RatLitterSummary(litter)).ToList()
+            : new List<RatLitterSummary>();
+
     public async Task ExportPedigree()
     {
         try
@@ -234,6 +239,26 @@ public class RatProfileViewModel : ObservableObject, IInitializableViewModel
         this.ShowPdfExport = false;
         this.ExportSuccess = true;
     }
+}
+
+public class RatLitterSummary
+{
+    public RatLitterSummary(RatLitter litter)
+    {
+        this.Id = litter.Id.Value;
+        this.Title = string.IsNullOrWhiteSpace(litter.PairedWith)
+            ? "Paired with unknown"
+            : $"Paired with {litter.PairedWith}";
+        var birth = litter.DateOfBirth is { } dob
+            ? $"Born {dob:d MMM yyyy}"
+            : "Birth date unknown";
+        var offspring = litter.OffspringCount == 1 ? "1 offspring" : $"{litter.OffspringCount} offspring";
+        this.Subtitle = $"{birth} · {offspring}";
+    }
+
+    public long Id { get; }
+    public string Title { get; }
+    public string Subtitle { get; }
 }
 
 public class PedigreeContext

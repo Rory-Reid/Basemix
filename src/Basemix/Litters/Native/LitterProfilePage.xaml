@@ -6,71 +6,239 @@
              BackgroundColor="{StaticResource PageBg}">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Edit" Clicked="OnEditClicked" />
+        <ToolbarItem Text="Edit" Clicked="OnEditClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE3C9;" Size="22" Color="White" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
     </ContentPage.ToolbarItems>
 
     <Grid Padding="16">
-        <Label x:Name="Missing" Text="No litter found." Style="{StaticResource MutedText}" IsVisible="False" HorizontalOptions="Center" VerticalOptions="Center" />
+        <Label x:Name="Missing"
+               Text="No litter found."
+               Style="{StaticResource MutedText}"
+               IsVisible="False"
+               HorizontalOptions="Center"
+               VerticalOptions="Center" />
 
         <ScrollView x:Name="Body" IsVisible="False">
-            <VerticalStackLayout Spacing="10">
-                <Label x:Name="LitterNameLabel" FontSize="26" FontAttributes="Bold" />
+            <VerticalStackLayout Spacing="14">
+                <Label x:Name="LitterNameLabel" Style="{StaticResource PageTitle}" />
 
-                <Label Text="Dam" Style="{StaticResource FormLabel}" />
-                <Label x:Name="DamLabel" Style="{StaticResource BodyText}" TextColor="{StaticResource Primary}">
-                    <Label.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnDamLabelTapped" />
-                    </Label.GestureRecognizers>
-                </Label>
-                <HorizontalStackLayout x:Name="DamActions" Spacing="8">
-                    <Button Text="Add dam" Clicked="OnAddDamClicked" />
-                    <Button Text="Find dam" Clicked="OnFindDamClicked" />
-                </HorizontalStackLayout>
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Parents" Style="{StaticResource SectionHeader}" />
 
-                <Label Text="Sire" Style="{StaticResource FormLabel}" />
-                <Label x:Name="SireLabel" Style="{StaticResource BodyText}" TextColor="{StaticResource Primary}">
-                    <Label.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnSireLabelTapped" />
-                    </Label.GestureRecognizers>
-                </Label>
-                <HorizontalStackLayout x:Name="SireActions" Spacing="8">
-                    <Button Text="Add sire" Clicked="OnAddSireClicked" />
-                    <Button Text="Find sire" Clicked="OnFindSireClicked" />
-                </HorizontalStackLayout>
-
-                <Label x:Name="PairingLabel" Style="{StaticResource BodyText}" />
-                <Label x:Name="BirthLabel" Style="{StaticResource BodyText}" />
-                <Label x:Name="StillbornLabel" Style="{StaticResource BodyText}" />
-                <Label x:Name="NotesLabel" Style="{StaticResource BodyText}" />
-
-                <VerticalStackLayout x:Name="EstimatesSection" Spacing="4" Margin="0,8,0,0">
-                    <Label Text="Estimates" FontSize="20" FontAttributes="Bold" />
-                    <Label x:Name="EarliestBirthLabel" Style="{StaticResource BodyText}" />
-                    <Label x:Name="LatestBirthLabel" Style="{StaticResource BodyText}" />
-                    <Label x:Name="WeanedLabel" Style="{StaticResource BodyText}" />
-                    <Label x:Name="SeparateLabel" Style="{StaticResource BodyText}" />
-                    <Label x:Name="RehomeLabel" Style="{StaticResource BodyText}" />
-                </VerticalStackLayout>
-
-                <Label Text="Offspring" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Litter.Offspring}" Spacing="4">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate>
-                            <Grid Padding="0,8" ColumnDefinitions="*,Auto">
+                        <Grid ColumnDefinitions="110,*" ColumnSpacing="8">
+                            <Label Text="Dam" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
+                            <Grid x:Name="DamValueRow" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
                                 <Grid.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnOffspringTapped" CommandParameter="{Binding Id.Value}" />
+                                    <TapGestureRecognizer Tapped="OnDamLabelTapped" />
                                 </Grid.GestureRecognizers>
-                                <Label Text="{Binding Name}" Style="{StaticResource BodyText}" />
-                                <Label Grid.Column="1" Text="{Binding OwnerName}" Style="{StaticResource MutedText}" />
+                                <Label x:Name="DamLabel"
+                                       Style="{StaticResource DetailValue}"
+                                       TextColor="{StaticResource Primary}"
+                                       VerticalOptions="Center" />
+                                <Label Grid.Column="1"
+                                       Text="&#xE5CC;"
+                                       FontFamily="MaterialIcons"
+                                       FontSize="20"
+                                       TextColor="{StaticResource Primary}"
+                                       VerticalOptions="Center" />
                             </Grid>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </VerticalStackLayout>
+                            <HorizontalStackLayout x:Name="DamActions" Grid.Column="1" Spacing="6">
+                                <Button Text="Add"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Padding="10,6"
+                                        FontSize="13"
+                                        ContentLayout="Left,4"
+                                        Clicked="OnAddDamClicked">
+                                    <Button.ImageSource>
+                                        <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
+                                    </Button.ImageSource>
+                                </Button>
+                                <Button Text="Find"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Padding="10,6"
+                                        FontSize="13"
+                                        ContentLayout="Left,4"
+                                        Clicked="OnFindDamClicked">
+                                    <Button.ImageSource>
+                                        <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE8B6;" Size="16" Color="{StaticResource PrimaryDark}" />
+                                    </Button.ImageSource>
+                                </Button>
+                            </HorizontalStackLayout>
+                        </Grid>
 
-                <HorizontalStackLayout Spacing="8">
-                    <Button Text="Add offspring" Clicked="OnAddOffspringClicked" />
-                    <Button Text="Find offspring" Clicked="OnFindOffspringClicked" />
-                </HorizontalStackLayout>
+                        <BoxView Style="{StaticResource Divider}" />
+
+                        <Grid ColumnDefinitions="110,*" ColumnSpacing="8">
+                            <Label Text="Sire" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
+                            <Grid x:Name="SireValueRow" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnSireLabelTapped" />
+                                </Grid.GestureRecognizers>
+                                <Label x:Name="SireLabel"
+                                       Style="{StaticResource DetailValue}"
+                                       TextColor="{StaticResource Primary}"
+                                       VerticalOptions="Center" />
+                                <Label Grid.Column="1"
+                                       Text="&#xE5CC;"
+                                       FontFamily="MaterialIcons"
+                                       FontSize="20"
+                                       TextColor="{StaticResource Primary}"
+                                       VerticalOptions="Center" />
+                            </Grid>
+                            <HorizontalStackLayout x:Name="SireActions" Grid.Column="1" Spacing="6">
+                                <Button Text="Add"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Padding="10,6"
+                                        FontSize="13"
+                                        ContentLayout="Left,4"
+                                        Clicked="OnAddSireClicked">
+                                    <Button.ImageSource>
+                                        <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
+                                    </Button.ImageSource>
+                                </Button>
+                                <Button Text="Find"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Padding="10,6"
+                                        FontSize="13"
+                                        ContentLayout="Left,4"
+                                        Clicked="OnFindSireClicked">
+                                    <Button.ImageSource>
+                                        <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE8B6;" Size="16" Color="{StaticResource PrimaryDark}" />
+                                    </Button.ImageSource>
+                                </Button>
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Details" Style="{StaticResource SectionHeader}" />
+
+                        <Grid ColumnDefinitions="110,*" ColumnSpacing="8">
+                            <Label Text="Date of pairing" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
+                            <Label x:Name="PairingLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="110,*" ColumnSpacing="8">
+                            <Label Text="Date of birth" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
+                            <Label x:Name="BirthLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                        </Grid>
+
+                        <Grid x:Name="StillbornRow" ColumnDefinitions="110,*" ColumnSpacing="8">
+                            <Label Text="Stillborn" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
+                            <Label x:Name="StillbornLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                        </Grid>
+
+                        <Grid x:Name="NotesRow" ColumnDefinitions="110,*" ColumnSpacing="8">
+                            <Label Text="Notes" Style="{StaticResource DetailCaption}" VerticalOptions="Start" />
+                            <Label x:Name="NotesLabel"
+                                   Grid.Column="1"
+                                   Style="{StaticResource DetailValue}"
+                                   LineBreakMode="WordWrap" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border x:Name="EstimatesSection" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Estimates" Style="{StaticResource SectionHeader}" />
+
+                        <Grid x:Name="EarliestBirthRow" ColumnDefinitions="140,*" ColumnSpacing="8">
+                            <Label Text="Earliest birth" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
+                            <Label x:Name="EarliestBirthLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                        </Grid>
+
+                        <Grid x:Name="LatestBirthRow" ColumnDefinitions="140,*" ColumnSpacing="8">
+                            <Label Text="Latest birth" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
+                            <Label x:Name="LatestBirthLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                        </Grid>
+
+                        <Grid x:Name="WeanedRow" ColumnDefinitions="140,*" ColumnSpacing="8">
+                            <Label Text="Weaned after" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
+                            <Label x:Name="WeanedLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                        </Grid>
+
+                        <Grid x:Name="SeparateRow" ColumnDefinitions="140,*" ColumnSpacing="8">
+                            <Label Text="Separate sexes after" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
+                            <Label x:Name="SeparateLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                        </Grid>
+
+                        <Grid x:Name="RehomeRow" ColumnDefinitions="140,*" ColumnSpacing="8">
+                            <Label Text="Rehome after" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
+                            <Label x:Name="RehomeLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="Offspring" Style="{StaticResource SectionTitle}" Margin="0,4,0,0" />
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="6">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Litter.Offspring}" Spacing="0">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="*,Auto"
+                                          RowDefinitions="Auto,Auto"
+                                          ColumnSpacing="8"
+                                          RowSpacing="1"
+                                          Padding="0,8">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnOffspringTapped"
+                                                                  CommandParameter="{Binding Id.Value}" />
+                                        </Grid.GestureRecognizers>
+                                        <Label Text="{Binding Name, TargetNullValue='Unnamed rat'}"
+                                               Style="{StaticResource ListTitle}"
+                                               LineBreakMode="TailTruncation" />
+                                        <Label Grid.Row="1"
+                                               Text="{Binding OwnerName}"
+                                               Style="{StaticResource MutedText}" />
+                                        <Label Grid.Column="1"
+                                               Grid.RowSpan="2"
+                                               Text="&#xE5CC;"
+                                               FontFamily="MaterialIcons"
+                                               FontSize="20"
+                                               TextColor="{StaticResource TextSecondary}"
+                                               VerticalOptions="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <Label x:Name="NoOffspringLabel"
+                               Text="No offspring added yet."
+                               Style="{StaticResource MutedText}" />
+
+                        <BoxView Style="{StaticResource Divider}" Margin="0,2" />
+
+                        <HorizontalStackLayout Spacing="8">
+                            <Button Text="Add offspring"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Padding="10,6"
+                                    FontSize="13"
+                                    ContentLayout="Left,4"
+                                    Clicked="OnAddOffspringClicked">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
+                                </Button.ImageSource>
+                            </Button>
+                            <Button Text="Find offspring"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Padding="10,6"
+                                    FontSize="13"
+                                    ContentLayout="Left,4"
+                                    Clicked="OnFindOffspringClicked">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE8B6;" Size="16" Color="{StaticResource PrimaryDark}" />
+                                </Button.ImageSource>
+                            </Button>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
             </VerticalStackLayout>
         </ScrollView>
     </Grid>

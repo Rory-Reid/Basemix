@@ -6,29 +6,56 @@
              BackgroundColor="{StaticResource PageBg}">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Add" Clicked="OnAddClicked" />
+        <ToolbarItem Text="Add" Clicked="OnAddClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="22" Color="White" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
     </ContentPage.ToolbarItems>
 
-    <Grid RowDefinitions="Auto,*" RowSpacing="8" Padding="16">
-        <HorizontalStackLayout Grid.Row="0" Spacing="8">
-            <CheckBox x:Name="BredByMeCheckBox" CheckedChanged="OnFilterChanged" VerticalOptions="Center" />
-            <Label Text="Only show bred by me" VerticalOptions="Center" Style="{StaticResource BodyText}" />
-        </HorizontalStackLayout>
+    <Grid RowDefinitions="Auto,*" RowSpacing="10" Padding="16">
+        <Border Grid.Row="0" Style="{StaticResource Card}" Padding="14,6">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Label Text="Only show bred by me"
+                       Style="{StaticResource BodyText}"
+                       VerticalOptions="Center" />
+                <Switch x:Name="BredByMeSwitch"
+                        Grid.Column="1"
+                        Toggled="OnFilterChanged"
+                        VerticalOptions="Center" />
+            </Grid>
+        </Border>
 
-        <CollectionView Grid.Row="1" ItemsSource="{Binding LitterList}" SelectionMode="None">
+        <CollectionView Grid.Row="1" ItemsSource="{Binding LitterItems}" SelectionMode="None">
             <CollectionView.EmptyView>
-                <Label Text="No litters found." Style="{StaticResource MutedText}" HorizontalOptions="Center" Margin="0,24" />
+                <Label Text="No litters found."
+                       Style="{StaticResource MutedText}"
+                       HorizontalOptions="Center"
+                       Margin="0,24" />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Grid Padding="0,12" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                        <Grid.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnLitterTapped" CommandParameter="{Binding Id.Value}" />
-                        </Grid.GestureRecognizers>
-                        <Label Text="{Binding LitterName}" Style="{StaticResource ListTitle}" />
-                        <Label Grid.Column="1" Text="{Binding OffspringCount}" Style="{StaticResource MutedText}" VerticalOptions="Center" />
-                        <Label Grid.Row="1" Text="{Binding DateOfBirth}" Style="{StaticResource MutedText}" />
-                    </Grid>
+                    <Border Style="{StaticResource ListCard}" Margin="0,0,0,8">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnLitterTapped" CommandParameter="{Binding Id}" />
+                            </Grid.GestureRecognizers>
+                            <Label Text="{Binding Name}"
+                                   Style="{StaticResource ListTitle}"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Grid.Row="1"
+                                   Text="{Binding Details}"
+                                   Style="{StaticResource MutedText}"
+                                   Margin="0,2,0,0" />
+                            <Label Grid.Column="1"
+                                   Grid.RowSpan="2"
+                                   Text="&#xE5CC;"
+                                   FontFamily="MaterialIcons"
+                                   FontSize="20"
+                                   TextColor="{StaticResource TextSecondary}"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>

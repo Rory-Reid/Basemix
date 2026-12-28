@@ -1,22 +1,27 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
              x:Class="Basemix.Owners.Native.OwnersPage"
              Title="Owners"
              BackgroundColor="{StaticResource PageBg}">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Add" Clicked="OnAddClicked" />
+        <ToolbarItem Text="Add" Clicked="OnAddClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="22" Color="White" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
     </ContentPage.ToolbarItems>
 
-    <Grid RowDefinitions="Auto,*" RowSpacing="8" Padding="16">
-        <SearchBar Grid.Row="0"
-                   Placeholder="Search for an owner here"
-                   Text="{Binding SearchTerm}"
-                   SearchButtonPressed="OnSearchPressed" />
+    <Grid RowDefinitions="Auto,*" RowSpacing="10" Padding="16">
+        <native:SearchField Grid.Row="0"
+                            Text="{Binding SearchTerm, Mode=TwoWay}"
+                            Placeholder="Search for an owner here"
+                            SearchRequested="OnSearchPressed" />
 
         <CollectionView Grid.Row="1"
-                        ItemsSource="{Binding OwnersList}"
+                        ItemsSource="{Binding OwnerItems}"
                         SelectionMode="None">
             <CollectionView.EmptyView>
                 <Label Text="No owners found."
@@ -26,13 +31,24 @@
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Grid Padding="0,12">
-                        <Grid.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnOwnerTapped"
-                                                  CommandParameter="{Binding Id.Value}" />
-                        </Grid.GestureRecognizers>
-                        <Label Text="{Binding Name}" Style="{StaticResource ListTitle}" />
-                    </Grid>
+                    <Border Style="{StaticResource ListCard}" Margin="0,0,0,8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnOwnerTapped"
+                                                      CommandParameter="{Binding Id}" />
+                            </Grid.GestureRecognizers>
+                            <Label Text="{Binding DisplayName}"
+                                   Style="{StaticResource ListTitle}"
+                                   VerticalOptions="Center"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Grid.Column="1"
+                                   Text="&#xE5CC;"
+                                   FontFamily="MaterialIcons"
+                                   FontSize="20"
+                                   TextColor="{StaticResource TextSecondary}"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>

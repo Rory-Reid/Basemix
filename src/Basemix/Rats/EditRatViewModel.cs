@@ -39,6 +39,11 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel
 
     public List<DeathReason> DeathReasonOptions { get; set; } = new();
 
+    public List<RatLitterSummary> LitterSummaries =>
+        this.RatLoaded && this.Rat != null
+            ? this.Rat.Litters.Select(litter => new RatLitterSummary(litter)).ToList()
+            : new List<RatLitterSummary>();
+
     public async Task InitializeAsync()
     {
         var rat = await this.Repository.GetRat(this.Id);

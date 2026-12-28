@@ -33,7 +33,11 @@ namespace Basemix
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
-                .ConfigureFonts(fonts => { fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular"); })
+                .ConfigureFonts(fonts =>
+            {
+                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+                fonts.AddFont("MaterialIcons-Regular.ttf", "MaterialIcons");
+            })
                 .UseMauiCommunityToolkit();
 
             builder.Services.AddMauiBlazorWebView();

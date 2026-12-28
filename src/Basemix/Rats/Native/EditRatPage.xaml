@@ -1,103 +1,202 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
              x:Class="Basemix.Rats.Native.EditRatPage"
              Title="Edit Rat"
              BackgroundColor="{StaticResource PageBg}">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Save" Clicked="OnSaveClicked" />
+        <ToolbarItem Text="Save" Clicked="OnSaveClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE161;" Size="22" Color="White" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
     </ContentPage.ToolbarItems>
 
     <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="10">
-            <Image x:Name="PhotoImage" Aspect="AspectFill" HeightRequest="200" IsVisible="False" />
-            <Label x:Name="MissingPhotoLabel"
-                   Text="This rat's photo is missing."
-                   Style="{StaticResource MutedText}"
-                   IsVisible="False" />
-            <HorizontalStackLayout Spacing="8">
-                <Button x:Name="PhotoButton" Text="Add photo" Clicked="OnPhotoClicked" />
-                <Button x:Name="RemovePhotoButton"
-                        Text="Remove photo"
-                        Style="{StaticResource DangerButton}"
-                        IsVisible="False"
-                        Clicked="OnRemovePhotoClicked" />
-            </HorizontalStackLayout>
-
-            <Label Text="Name" Style="{StaticResource FormLabel}" />
-            <Entry Text="{Binding RatForm.Name, Mode=TwoWay}" />
-
-            <HorizontalStackLayout x:Name="OwnedRow" Spacing="8">
-                <CheckBox IsChecked="{Binding RatForm.Owned, Mode=TwoWay}" CheckedChanged="OnOwnedChanged" VerticalOptions="Center" />
-                <Label Text="Owned by me" VerticalOptions="Center" />
-            </HorizontalStackLayout>
-
-            <VerticalStackLayout x:Name="OwnerSection" Spacing="6">
-                <Label Text="Owner" Style="{StaticResource FormLabel}" />
-                <Label x:Name="OwnerLabel" Style="{StaticResource BodyText}" />
+        <VerticalStackLayout Padding="16" Spacing="16">
+            <VerticalStackLayout Spacing="10">
+                <Border x:Name="PhotoFrame"
+                        Style="{StaticResource Card}"
+                        Padding="0"
+                        StrokeThickness="0"
+                        BackgroundColor="{StaticResource AccentTint}"
+                        StrokeShape="RoundRectangle 16"
+                        HorizontalOptions="Start"
+                        IsVisible="False">
+                    <Image x:Name="PhotoImage" Style="{StaticResource Photo}" IsVisible="False" />
+                </Border>
+                <Label x:Name="MissingPhotoLabel"
+                       Text="This rat's photo is missing."
+                       Style="{StaticResource MutedText}"
+                       IsVisible="False" />
                 <HorizontalStackLayout Spacing="8">
-                    <Button Text="Find owner" Clicked="OnFindOwnerClicked" />
-                    <Button Text="Add owner" Clicked="OnAddOwnerClicked" />
-                    <Button x:Name="RemoveOwnerButton"
-                            Text="Remove owner"
-                            Style="{StaticResource DangerButton}"
-                            Clicked="OnRemoveOwnerClicked" />
+                    <Button x:Name="PhotoButton"
+                            Text="Add photo"
+                            Style="{StaticResource SecondaryButton}"
+                            Padding="10,6"
+                            FontSize="13"
+                            ContentLayout="Left,4"
+                            Clicked="OnPhotoClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
+                        </Button.ImageSource>
+                    </Button>
+                    <Button x:Name="RemovePhotoButton"
+                            Text="&#xE872;"
+                            Style="{StaticResource DangerIconButton}"
+                            IsVisible="False"
+                            SemanticProperties.Description="Remove photo"
+                            Clicked="OnRemovePhotoClicked" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>
 
-            <HorizontalStackLayout Spacing="8">
-                <CheckBox x:Name="DobSetCheckBox" CheckedChanged="OnDobSetChanged" VerticalOptions="Center" />
-                <Label Text="Date of birth known" VerticalOptions="Center" />
-            </HorizontalStackLayout>
-            <DatePicker x:Name="DobPicker" DateSelected="OnDobSelected" IsVisible="False" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Details" Style="{StaticResource SectionHeader}" />
 
-            <HorizontalStackLayout Spacing="8">
-                <CheckBox IsChecked="{Binding RatForm.Dead, Mode=TwoWay}" CheckedChanged="OnDeadChanged" VerticalOptions="Center" />
-                <Label Text="Dead" VerticalOptions="Center" />
-            </HorizontalStackLayout>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Name" Style="{StaticResource FormLabel}" />
+                        <Entry Text="{Binding RatForm.Name, Mode=TwoWay}" Placeholder="Rat name" />
+                    </VerticalStackLayout>
 
-            <VerticalStackLayout x:Name="DeathSection" Spacing="6" IsVisible="False">
-                <HorizontalStackLayout Spacing="8">
-                    <CheckBox x:Name="DodSetCheckBox" CheckedChanged="OnDodSetChanged" VerticalOptions="Center" />
-                    <Label Text="Date of death known" VerticalOptions="Center" />
-                </HorizontalStackLayout>
-                <DatePicker x:Name="DodPicker" DateSelected="OnDodSelected" IsVisible="False" />
-                <Label Text="Cause of death" Style="{StaticResource FormLabel}" />
-                <Picker x:Name="DeathReasonPicker" SelectedIndexChanged="OnDeathReasonChanged" />
-            </VerticalStackLayout>
+                    <HorizontalStackLayout x:Name="OwnedRow" Spacing="8">
+                        <CheckBox IsChecked="{Binding RatForm.Owned, Mode=TwoWay}"
+                                  CheckedChanged="OnOwnedChanged"
+                                  VerticalOptions="Center" />
+                        <Label Text="Owned by me" Style="{StaticResource BodyText}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
 
-            <Label Text="Sex" Style="{StaticResource FormLabel}" />
-            <Picker x:Name="SexPicker" SelectedIndexChanged="OnSexChanged" />
-
-            <Label Text="Variety" Style="{StaticResource FormLabel}" />
-            <Entry Text="{Binding RatForm.Variety, Mode=TwoWay}" />
-
-            <Label Text="Notes" Style="{StaticResource FormLabel}" />
-            <Editor Text="{Binding RatForm.Notes, Mode=TwoWay}" HeightRequest="100" />
-
-            <Label Text="Litters" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
-            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rat.Litters}" Spacing="6">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate>
-                        <Grid Padding="0,8" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
-                            <Grid.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnLitterTapped" CommandParameter="{Binding Id.Value}" />
-                            </Grid.GestureRecognizers>
-                            <Label Text="{Binding DateOfBirth}" Style="{StaticResource BodyText}" />
-                            <Label Grid.Column="1" Text="{Binding PairedWith}" Style="{StaticResource MutedText}" />
-                            <Label Grid.Column="2" Text="{Binding OffspringCount}" Style="{StaticResource MutedText}" />
+                    <VerticalStackLayout x:Name="OwnerSection" Spacing="6">
+                        <Label Text="Owner" Style="{StaticResource FormLabel}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Label x:Name="OwnerLabel"
+                                   Style="{StaticResource DetailValue}"
+                                   VerticalOptions="Center" />
+                            <Button x:Name="RemoveOwnerButton"
+                                    Grid.Column="1"
+                                    Text="&#xE872;"
+                                    Style="{StaticResource DangerIconButton}"
+                                    SemanticProperties.Description="Remove owner"
+                                    Clicked="OnRemoveOwnerClicked" />
                         </Grid>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
+                        <HorizontalStackLayout Spacing="6">
+                            <Button Text="Find"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Padding="10,6"
+                                    FontSize="13"
+                                    ContentLayout="Left,4"
+                                    Clicked="OnFindOwnerClicked">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE8B6;" Size="16" Color="{StaticResource PrimaryDark}" />
+                                </Button.ImageSource>
+                            </Button>
+                            <Button Text="Add"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Padding="10,6"
+                                    FontSize="13"
+                                    ContentLayout="Left,4"
+                                    Clicked="OnAddOwnerClicked">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
+                                </Button.ImageSource>
+                            </Button>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
 
-            <Button x:Name="NewLitterButton" Text="Create litter" Clicked="OnNewLitterClicked" HorizontalOptions="Start" />
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Date of birth" Style="{StaticResource FormLabel}" />
+                        <native:NullableDateField Date="{Binding RatForm.DateOfBirth, Mode=TwoWay}" />
+                    </VerticalStackLayout>
+
+                    <HorizontalStackLayout Spacing="8">
+                        <CheckBox IsChecked="{Binding RatForm.Dead, Mode=TwoWay}"
+                                  CheckedChanged="OnDeadChanged"
+                                  VerticalOptions="Center" />
+                        <Label Text="Dead" Style="{StaticResource BodyText}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <VerticalStackLayout x:Name="DeathSection" Spacing="12" IsVisible="False">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Date of death" Style="{StaticResource FormLabel}" />
+                            <native:NullableDateField Date="{Binding RatForm.DateOfDeath, Mode=TwoWay}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Cause of death" Style="{StaticResource FormLabel}" />
+                            <Picker x:Name="DeathReasonPicker" SelectedIndexChanged="OnDeathReasonChanged" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Sex" Style="{StaticResource FormLabel}" />
+                        <Picker x:Name="SexPicker" SelectedIndexChanged="OnSexChanged" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Variety" Style="{StaticResource FormLabel}" />
+                        <Entry Text="{Binding RatForm.Variety, Mode=TwoWay}" Placeholder="Variety" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Notes" Style="{StaticResource FormLabel}" />
+                        <Editor Text="{Binding RatForm.Notes, Mode=TwoWay}"
+                                HeightRequest="100"
+                                Placeholder="Notes" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <VerticalStackLayout Spacing="8">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label Text="Litters" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                    <Button x:Name="NewLitterButton"
+                            Grid.Column="1"
+                            Text="New litter"
+                            Style="{StaticResource SecondaryButton}"
+                            Padding="10,6"
+                            FontSize="13"
+                            ContentLayout="Left,4"
+                            Clicked="OnNewLitterClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
+                        </Button.ImageSource>
+                    </Button>
+                </Grid>
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding LitterSummaries}" Spacing="8">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Padding="12,10">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnLitterTapped" CommandParameter="{Binding Id}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding Title}" Style="{StaticResource ListTitle}" />
+                                        <Label Text="{Binding Subtitle}" Style="{StaticResource MutedText}" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="1"
+                                           Text="&#xE5CC;"
+                                           FontFamily="MaterialIcons"
+                                           FontSize="20"
+                                           TextColor="{StaticResource TextSecondary}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
 
             <Button Text="Delete rat"
                     Style="{StaticResource DangerButton}"
                     Clicked="OnDeleteClicked"
-                    Margin="0,16,0,0" />
+                    ContentLayout="Left,6"
+                    Margin="0,8,0,0">
+                <Button.ImageSource>
+                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE872;" Size="18" Color="White" />
+                </Button.ImageSource>
+            </Button>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

@@ -49,10 +49,10 @@ public class PedigreeAccordionViewModel : ObservableObject
             return;
         }
 
-        this.AddNode(this.root, 0, "root", true, this.rootSex);
+        this.AddNode(this.root, 0, "root", true, this.rootSex, string.Empty, false);
     }
 
-    private void AddNode(Node? value, int depth, string path, bool isRoot, Sex? nodeSex)
+    private void AddNode(Node? value, int depth, string path, bool isRoot, Sex? nodeSex, string ancestorPrefix, bool isLast)
     {
         this.expansion.Register(path, depth);
 
@@ -79,6 +79,25 @@ public class PedigreeAccordionViewModel : ObservableObject
 
         long? ratId = value?.Id is { IsAnonymous: false } id ? id.Value : null;
 
+        var connector = isRoot ? string.Empty : isLast ? "└─ " : "├─ ";
+        var treePrefix = isRoot ? string.Empty : ancestorPrefix + connector;
+        var childPrefix = ancestorPrefix + (isRoot ? string.Empty : isLast ? "   " : "│  ");
+
+        var accent = value == null
+            ? "#8E8E93"
+            : isRoot
+                ? "#08B1CF"
+                : isDoe
+                    ? "#D63384"
+                    : "#0A53BE";
+        var relationshipColour = value == null
+            ? "#6C6C70"
+            : isRoot
+                ? "#0692AA"
+                : isDoe
+                    ? "#D63384"
+                    : "#0A53BE";
+
         this.Rows.Add(new PedigreeRow
         {
             Path = path,
@@ -91,13 +110,16 @@ public class PedigreeAccordionViewModel : ObservableObject
             Variety = value?.Variety,
             RelationshipLabel = relationship,
             RatId = ratId,
-            IsUnknown = value == null
+            IsUnknown = value == null,
+            TreePrefix = treePrefix,
+            AccentColour = accent,
+            RelationshipColour = relationshipColour
         });
 
         if (hasChildren && isExpanded)
         {
-            this.AddNode(value!.Sire, depth + 1, $"{path}s", false, Sex.Buck);
-            this.AddNode(value.Dam, depth + 1, $"{path}d", false, Sex.Doe);
+            this.AddNode(value!.Sire, depth + 1, $"{path}s", false, Sex.Buck, childPrefix, false);
+            this.AddNode(value.Dam, depth + 1, $"{path}d", false, Sex.Doe, childPrefix, true);
         }
     }
 }
@@ -115,7 +137,11 @@ public class PedigreeRow
     public required string RelationshipLabel { get; init; }
     public long? RatId { get; init; }
     public bool IsUnknown { get; init; }
+    public required string TreePrefix { get; init; }
+    public required string AccentColour { get; init; }
+    public required string RelationshipColour { get; init; }
 
-    public string ToggleGlyph => this.IsExpanded ? "▾" : "▸";
+    public string ToggleGlyph => this.IsExpanded ? "\ue5cf" : "\ue5cc";
     public bool HasRatLink => this.RatId != null;
+    public bool HasTreePrefix => !string.IsNullOrEmpty(this.TreePrefix);
 }

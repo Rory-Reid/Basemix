@@ -8,6 +8,7 @@ namespace Basemix.Tools.Native;
 public partial class ToolsPage : ContentPage
 {
     private ToolsViewModel? viewModel;
+    private bool refreshing;
 
     public ToolsPage()
     {
@@ -22,10 +23,11 @@ public partial class ToolsPage : ContentPage
         {
             this.viewModel = ServiceHelper.GetRequiredService<ToolsViewModel>();
             await this.viewModel.InitializeAsync();
-            this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
             ConfirmationPresenter.Attach(this, this.viewModel);
         }
 
+        this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
+        this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
         this.Refresh();
     }
 
@@ -45,19 +47,22 @@ public partial class ToolsPage : ContentPage
             return;
         }
 
+        this.refreshing = true;
         this.DbPathLabel.Text = this.viewModel.DbPath;
-        this.DangerCheckBox.IsChecked = this.viewModel.DangerZoneEnabled;
+        this.DangerSwitch.IsToggled = this.viewModel.DangerZoneEnabled;
         this.RecreateButton.IsEnabled = this.viewModel.DangerZoneEnabled;
         this.LoadButton.IsEnabled = this.viewModel.DangerZoneEnabled;
+        this.refreshing = false;
+
         this.DbModifiedLabel.IsVisible = this.viewModel.DbModified;
         var error = this.viewModel.ErrorContext.LastError;
         this.ErrorLabel.Text = error;
         this.ErrorLabel.IsVisible = !string.IsNullOrEmpty(error);
     }
 
-    private void OnDangerChanged(object? sender, CheckedChangedEventArgs e)
+    private void OnDangerToggled(object? sender, ToggledEventArgs e)
     {
-        if (this.viewModel == null)
+        if (this.viewModel == null || this.refreshing)
         {
             return;
         }

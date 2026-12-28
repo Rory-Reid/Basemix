@@ -1,0 +1,113 @@
+namespace Basemix.Shared.Native;
+
+public partial class SearchField : ContentView
+{
+    public static readonly BindableProperty TextProperty = BindableProperty.Create(
+        nameof(Text),
+        typeof(string),
+        typeof(SearchField),
+        default(string),
+        BindingMode.TwoWay,
+        propertyChanged: OnTextPropertyChanged);
+
+    public static readonly BindableProperty PlaceholderProperty = BindableProperty.Create(
+        nameof(Placeholder),
+        typeof(string),
+        typeof(SearchField),
+        "Search",
+        propertyChanged: OnPlaceholderPropertyChanged);
+
+    private CancellationTokenSource? debounce;
+    private bool syncing;
+
+    public SearchField()
+    {
+        this.InitializeComponent();
+        this.Entry.TextChanged += this.OnEntryTextChanged;
+    }
+
+    public event EventHandler? SearchRequested;
+
+    public string? Text
+    {
+        get => (string?)this.GetValue(TextProperty);
+        set => this.SetValue(TextProperty, value);
+    }
+
+    public string? Placeholder
+    {
+        get => (string?)this.GetValue(PlaceholderProperty);
+        set => this.SetValue(PlaceholderProperty, value);
+    }
+
+    private static void OnTextPropertyChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var field = (SearchField)bindable;
+        if (field.syncing)
+        {
+            return;
+        }
+
+        var text = newValue as string ?? string.Empty;
+        field.syncing = true;
+        if (field.Entry.Text != text)
+        {
+            field.Entry.Text = text;
+        }
+
+        field.ClearButton.IsVisible = !string.IsNullOrEmpty(text);
+        field.syncing = false;
+    }
+
+    private static void OnPlaceholderPropertyChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var field = (SearchField)bindable;
+        field.Entry.Placeholder = newValue as string ?? "Search";
+    }
+
+    private void OnEntryTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (this.syncing)
+        {
+            return;
+        }
+
+        this.syncing = true;
+        this.Text = e.NewTextValue ?? string.Empty;
+        this.ClearButton.IsVisible = !string.IsNullOrEmpty(e.NewTextValue);
+        this.syncing = false;
+
+        this.DebounceSearch();
+    }
+
+    private async void DebounceSearch()
+    {
+        this.debounce?.Cancel();
+        this.debounce = new CancellationTokenSource();
+        var token = this.debounce.Token;
+        try
+        {
+            await Task.Delay(250, token);
+            if (!token.IsCancellationRequested)
+            {
+                this.SearchRequested?.Invoke(this, EventArgs.Empty);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private void OnEntryCompleted(object? sender, EventArgs e)
+    {
+        this.debounce?.Cancel();
+        this.SearchRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnClearClicked(object? sender, EventArgs e)
+    {
+        this.debounce?.Cancel();
+        this.Entry.Text = string.Empty;
+        this.SearchRequested?.Invoke(this, EventArgs.Empty);
+    }
+}

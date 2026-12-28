@@ -6,7 +6,11 @@
              BackgroundColor="{StaticResource PageBg}">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Edit" Clicked="OnEditClicked" />
+        <ToolbarItem Text="Edit" Clicked="OnEditClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE3C9;" Size="22" Color="White" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
     </ContentPage.ToolbarItems>
 
     <Grid Padding="16">
@@ -18,52 +22,76 @@
                VerticalOptions="Center" />
 
         <ScrollView x:Name="Body" IsVisible="False">
-            <VerticalStackLayout Spacing="12">
-                <Label Text="{Binding Owner.Name}"
-                       FontSize="26"
-                       FontAttributes="Bold"
-                       TextColor="{StaticResource TextPrimary}" />
+            <VerticalStackLayout Spacing="14">
+                <Label x:Name="OwnerNameLabel" Style="{StaticResource PageTitle}" />
 
-                <Border Style="{StaticResource ListCard}">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Email" Style="{StaticResource FormLabel}" />
-                        <Label Text="{Binding Owner.Email}" Style="{StaticResource BodyText}" />
-                    </VerticalStackLayout>
-                </Border>
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid x:Name="EmailRow" ColumnDefinitions="110,*" ColumnSpacing="8">
+                            <Label Text="Email" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
+                            <Label x:Name="EmailValue"
+                                   Grid.Column="1"
+                                   Style="{StaticResource DetailValue}"
+                                   LineBreakMode="WordWrap" />
+                        </Grid>
 
-                <Border Style="{StaticResource ListCard}">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Phone" Style="{StaticResource FormLabel}" />
-                        <Label Text="{Binding Owner.Phone}" Style="{StaticResource BodyText}" />
-                    </VerticalStackLayout>
-                </Border>
+                        <Grid x:Name="PhoneRow" ColumnDefinitions="110,*" ColumnSpacing="8">
+                            <Label Text="Phone" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
+                            <Label x:Name="PhoneValue"
+                                   Grid.Column="1"
+                                   Style="{StaticResource DetailValue}"
+                                   LineBreakMode="WordWrap" />
+                        </Grid>
 
-                <Border Style="{StaticResource ListCard}">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Notes" Style="{StaticResource FormLabel}" />
-                        <Label Text="{Binding Owner.Notes}" Style="{StaticResource BodyText}" />
+                        <Grid x:Name="NotesRow" ColumnDefinitions="110,*" ColumnSpacing="8">
+                            <Label Text="Notes" Style="{StaticResource DetailCaption}" VerticalOptions="Start" />
+                            <Label x:Name="NotesValue"
+                                   Grid.Column="1"
+                                   Style="{StaticResource DetailValue}"
+                                   LineBreakMode="WordWrap" />
+                        </Grid>
+
+                        <Label x:Name="NoContactLabel"
+                               Text="No contact details yet."
+                               Style="{StaticResource MutedText}"
+                               IsVisible="False" />
                     </VerticalStackLayout>
                 </Border>
 
                 <Label Text="Rats"
-                       FontSize="20"
-                       FontAttributes="Bold"
-                       TextColor="{StaticResource TextPrimary}"
-                       Margin="0,8,0,0" />
+                       Style="{StaticResource SectionTitle}"
+                       Margin="0,6,0,0" />
 
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Owner.Rats}" Spacing="6">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate>
-                            <Border Style="{StaticResource ListCard}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnRatTapped"
-                                                          CommandParameter="{Binding Id.Value}" />
-                                </Border.GestureRecognizers>
-                                <Label Text="{Binding Name}" Style="{StaticResource ListTitle}" />
-                            </Border>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </VerticalStackLayout>
+                <Border x:Name="RatsCard" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Owner.Rats}" Spacing="0">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,10">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnRatTapped"
+                                                                  CommandParameter="{Binding Id.Value}" />
+                                        </Grid.GestureRecognizers>
+                                        <Label Text="{Binding Name, TargetNullValue='Unnamed rat'}"
+                                               Style="{StaticResource ListTitle}"
+                                               VerticalOptions="Center"
+                                               LineBreakMode="TailTruncation" />
+                                        <Label Grid.Column="1"
+                                               Text="&#xE5CC;"
+                                               FontFamily="MaterialIcons"
+                                               FontSize="20"
+                                               TextColor="{StaticResource TextSecondary}"
+                                               VerticalOptions="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Label x:Name="NoRatsLabel"
+                               Text="No rats recorded for this owner."
+                               Style="{StaticResource MutedText}"
+                               IsVisible="False" />
+                    </VerticalStackLayout>
+                </Border>
             </VerticalStackLayout>
         </ScrollView>
     </Grid>

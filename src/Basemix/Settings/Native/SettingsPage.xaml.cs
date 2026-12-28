@@ -55,12 +55,12 @@ public partial class SettingsPage : ContentPage
         this.RatteryNameEntry.Text = profile.RatteryName;
         this.AgeWeeksEntry.Text = profile.AgeDisplay.WeeksBeforeMonths.ToString();
         this.FooterEntry.Text = profile.Pedigree.Footer;
-        this.ShowSexCheckBox.IsChecked = profile.Pedigree.ShowSex;
+        this.ShowSexSwitch.IsToggled = profile.Pedigree.ShowSex;
         this.OrientationPicker.ItemsSource = OrientationLabels.ToList();
         this.OrientationPicker.SelectedIndex = Math.Max(0, Array.IndexOf(Orientations, profile.Pedigree.Pdf.Orientation));
         this.FontLabel.Text = $"Font family: {profile.Pedigree.Pdf.Font} (currently fixed)";
         this.PhotoMaxResEntry.Text = profile.Photo.MaxResolution.ToString();
-        this.CompressCheckBox.IsChecked = profile.Photo.CompressionEnabled;
+        this.CompressSwitch.IsToggled = profile.Photo.CompressionEnabled;
         this.MinBirthEntry.Text = profile.LitterEstimation.MinBirthDaysAfterPairing.ToString();
         this.MaxBirthEntry.Text = profile.LitterEstimation.MaxBirthDaysAfterPairing.ToString();
         this.WeaningEntry.Text = profile.LitterEstimation.MinWeaningDaysAfterBirth.ToString();
@@ -95,10 +95,10 @@ public partial class SettingsPage : ContentPage
         profile.RatteryName = this.RatteryNameEntry.Text;
         profile.AgeDisplay.WeeksBeforeMonths = weeks;
         profile.Pedigree.Footer = this.FooterEntry.Text;
-        profile.Pedigree.ShowSex = this.ShowSexCheckBox.IsChecked;
+        profile.Pedigree.ShowSex = this.ShowSexSwitch.IsToggled;
         profile.Pedigree.Pdf.Orientation = Orientations[Math.Max(0, this.OrientationPicker.SelectedIndex)];
         profile.Photo.MaxResolution = maxRes;
-        profile.Photo.CompressionEnabled = this.CompressCheckBox.IsChecked;
+        profile.Photo.CompressionEnabled = this.CompressSwitch.IsToggled;
         profile.LitterEstimation.MinBirthDaysAfterPairing = minBirth;
         profile.LitterEstimation.MaxBirthDaysAfterPairing = maxBirth;
         profile.LitterEstimation.MinWeaningDaysAfterBirth = weaning;
