@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Basemix.Lib.Pedigrees;
 using Basemix.Settings;
+using Basemix.Shared;
 using Basemix.Tests.sdk;
 using Bogus;
 using Shouldly;
@@ -12,6 +13,7 @@ public class SettingsTests : ViewModelTests<SettingsViewModel>
     private readonly Faker faker = new();
     private readonly MemoryPersistenceBackplane backplane = new();
     private MemoryProfileRepository profileRepository = null!;
+    private readonly FakeUiModeStore uiModeStore = new();
     
     [SuppressMessage("Usage", "BL0005:Component parameter should not be set outside of its component.")]
     protected override SettingsViewModel CreatePage()
@@ -21,6 +23,7 @@ public class SettingsTests : ViewModelTests<SettingsViewModel>
         return new()
         {
             Repository = this.profileRepository,
+            UiModeStore = this.uiModeStore,
             Nav = new TestNavigationManager(),
         };
     }
@@ -252,5 +255,37 @@ public class SettingsTests : ViewModelTests<SettingsViewModel>
         var savedProfile = await this.profileRepository.GetDefaultProfile();
         savedProfile.Photo.MaxResolution.ShouldBe(expectedResolution);
         savedProfile.Photo.CompressionEnabled.ShouldBe(expectedCompression);
+    }
+
+    [Fact]
+    public async Task Toggling_new_ui_requires_confirmation_and_applies_on_next_launch()
+    {
+        await this.Page.InitializeAsync();
+
+        this.Page.RequestToggleUi();
+
+        this.Page.PendingConfirmation.ShouldNotBeNull();
+        this.Page.PendingConfirmation.Title.ShouldBe("Switch to the new interface?");
+        this.uiModeStore.Mode.ShouldBe(UiMode.Classic);
+
+        await this.Page.ConfirmPendingAction();
+
+        this.Page.PendingConfirmation.ShouldBeNull();
+        this.uiModeStore.Mode.ShouldBe(UiMode.Native);
+        this.Page.UsingNewUi.ShouldBeTrue();
+        this.Page.UiChangeMessage.ShouldNotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
+    public async Task Cancelling_interface_toggle_keeps_current_interface()
+    {
+        await this.Page.InitializeAsync();
+
+        this.Page.RequestToggleUi();
+        this.Page.CancelPendingAction();
+
+        this.uiModeStore.Mode.ShouldBe(UiMode.Classic);
+        this.Page.UsingNewUi.ShouldBeFalse();
+        this.Page.UiChangeMessage.ShouldBeNull();
     }
 }

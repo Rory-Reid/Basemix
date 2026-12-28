@@ -128,5 +128,23 @@ else
         <dd class="col-sm-9">
             <input required type="number" @bind="Vm.Profile.LitterEstimation.MinRehomeDaysAfterBirth"/>
         </dd>
+        </dl>
+
+    <h2>Interface</h2>
+    <dl class="row">
+        <dt class="col-sm-4">Interface</dt>
+        <dd class="col-sm-9">
+            <p>@(Vm.UsingNewUi ? "Using the new interface." : "Using the classic interface.")</p>
+            @if (!string.IsNullOrEmpty(Vm.UiChangeMessage))
+            {
+                <div class="alert alert-info" role="status">@Vm.UiChangeMessage</div>
+            }
+            <button class="btn btn-secondary" @onclick="Vm.RequestToggleUi">
+                @(Vm.UsingNewUi ? "Switch back to classic interface" : "Use new interface (experimental)")
+            </button>
+            <small class="form-text text-muted">Applies next time you open Basemix.</small>
+        </dd>
     </dl>
+
+    <ConfirmDialog Prompt="Vm.PendingConfirmation" OnConfirm="Vm.ConfirmPendingAction" OnCancel="Vm.CancelPendingAction" />
 }

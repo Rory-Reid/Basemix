@@ -5,21 +5,61 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Basemix.Settings;
 
-public class SettingsViewModel : ObservableObject, IInitializableViewModel
+public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel
 {
     public IProfileRepository Repository { get; set; } = null!;
+    public IUiModeStore UiModeStore { get; set; } = null!;
     public INavigator Nav { get; set; } = null!;
 
-    public bool SettingsLoaded { get; set; }
+    private bool settingsLoaded;
+    private Profile profile = null!;
+    private bool usingNewUi;
+    private string? uiChangeMessage;
+
+    public bool SettingsLoaded
+    {
+        get => this.settingsLoaded;
+        private set => this.SetProperty(ref this.settingsLoaded, value);
+    }
 
     public List<string> ErrorMessages { get; } = new();
     public bool ShowError => this.ErrorMessages.Any();
 
-    public Profile Profile { get; private set; } = null!;
+    public Profile Profile
+    {
+        get => this.profile;
+        private set => this.SetProperty(ref this.profile, value);
+    }
+
+    public bool UsingNewUi
+    {
+        get => this.usingNewUi;
+        private set
+        {
+            if (this.SetProperty(ref this.usingNewUi, value))
+            {
+                this.OnPropertyChanged(nameof(this.InterfaceStatus));
+                this.OnPropertyChanged(nameof(this.ToggleButtonText));
+            }
+        }
+    }
+
+    public string? UiChangeMessage
+    {
+        get => this.uiChangeMessage;
+        private set => this.SetProperty(ref this.uiChangeMessage, value);
+    }
+
+    public string InterfaceStatus => this.UsingNewUi ? "Using the new interface." : "Using the classic interface.";
+
+    public string ToggleButtonText => this.UsingNewUi
+        ? "Switch back to classic interface"
+        : "Use new interface (experimental)";
 
     public async Task InitializeAsync()
     {
         this.Profile = await this.Repository.GetDefaultProfile();
+        this.UsingNewUi = this.UiModeStore.Get() == UiMode.Native;
         this.SettingsLoaded = true;
     }
 
@@ -30,6 +70,24 @@ public class SettingsViewModel : ObservableObject, IInitializableViewModel
             await this.Repository.UpdateProfileSettings(this.Profile);
             this.Nav.Back();
         }
+    }
+
+    public void RequestToggleUi()
+    {
+        var target = this.UsingNewUi ? UiMode.Classic : UiMode.Native;
+        var targetName = target == UiMode.Native ? "the new interface" : "the classic interface";
+        this.RequestConfirmation(
+            new ConfirmationPrompt(
+                target == UiMode.Native ? "Switch to the new interface?" : "Switch back to the classic interface?",
+                $"Basemix will use {targetName} the next time you open the app. Your data is kept.",
+                "Switch"),
+            async () =>
+            {
+                this.UiModeStore.Set(target);
+                this.UsingNewUi = target == UiMode.Native;
+                this.UiChangeMessage = $"Interface changed. Close and reopen Basemix to use {targetName}.";
+                await Task.CompletedTask;
+            });
     }
 
     public bool ValidateSettings()

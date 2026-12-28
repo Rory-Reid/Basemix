@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Basemix.Owners.Native.OwnerProfilePage"
+             Title="Owner"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Edit" Clicked="OnEditClicked" />
+    </ContentPage.ToolbarItems>
+
+    <Grid Padding="16">
+        <Label x:Name="Missing"
+               Text="No owner found."
+               Style="{StaticResource MutedText}"
+               IsVisible="False"
+               HorizontalOptions="Center"
+               VerticalOptions="Center" />
+
+        <ScrollView x:Name="Body" IsVisible="False">
+            <VerticalStackLayout Spacing="12">
+                <Label Text="{Binding Owner.Name}"
+                       FontSize="26"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource TextPrimary}" />
+
+                <Border Style="{StaticResource ListCard}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Email" Style="{StaticResource FormLabel}" />
+                        <Label Text="{Binding Owner.Email}" Style="{StaticResource BodyText}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource ListCard}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Phone" Style="{StaticResource FormLabel}" />
+                        <Label Text="{Binding Owner.Phone}" Style="{StaticResource BodyText}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource ListCard}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Notes" Style="{StaticResource FormLabel}" />
+                        <Label Text="{Binding Owner.Notes}" Style="{StaticResource BodyText}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="Rats"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource TextPrimary}"
+                       Margin="0,8,0,0" />
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Owner.Rats}" Spacing="6">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource ListCard}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnRatTapped"
+                                                          CommandParameter="{Binding Id.Value}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="{Binding Name}" Style="{StaticResource ListTitle}" />
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

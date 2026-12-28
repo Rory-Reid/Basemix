@@ -10,9 +10,20 @@ public class OwnersViewModel : ObservableObject, IInitializableViewModel
     public IOwnersRepository Repository { get; set; } = null!;
     public INavigator Nav { get; set; } = null!;
 
-    public string? SearchTerm { get; set; }
+    private string? searchTerm;
+    private List<OwnerSearchResult> ownersList = new();
 
-    public List<OwnerSearchResult> OwnersList { get; private set; } = new();
+    public string? SearchTerm
+    {
+        get => this.searchTerm;
+        set => this.SetProperty(ref this.searchTerm, value);
+    }
+
+    public List<OwnerSearchResult> OwnersList
+    {
+        get => this.ownersList;
+        private set => this.SetProperty(ref this.ownersList, value);
+    }
 
     public async Task InitializeAsync() => await this.Search();
 

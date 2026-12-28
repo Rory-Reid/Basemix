@@ -78,7 +78,7 @@
         <Compile Remove="MauiProgram.cs" />
         <Compile Remove="App.xaml.cs" />
         <Compile Remove="MainPage.xaml.cs" />
-        <Compile Remove="Native\**\*.cs" />
+        <Compile Remove="**\Native\**\*.cs" />
         <Compile Remove="Services\**\*.cs" />
     </ItemGroup>
 
