@@ -1,14 +1,14 @@
-@page "/litters"
+﻿@page "/litters"
 @using Basemix.Lib
 
-<CreateHeader OnCreate="CreateLitter"/>
+<CreateHeader OnCreate="Vm.CreateLitter"/>
 
 <h1>Litters</h1>
 
 <p>Click any litter to view details.</p>
 
 <div class="form-check">
-    <input type="checkbox" class="form-check-input" id="ownedCheckbox" @bind="@Filter.LittersShowOnlyBredByMe" @bind:after="@Search">
+    <input type="checkbox" class="form-check-input" id="ownedCheckbox" @bind="@Filter.LittersShowOnlyBredByMe" @bind:after="@Vm.Search">
     <label class="form-check-label" for="ownedCheckbox">Only show bred by me</label>
 </div>
 
@@ -21,9 +21,9 @@
     </tr>
     </thead>
     <tbody>
-    @foreach (var litter in LitterList)
+    @foreach (var litter in Vm.LitterList)
     {
-        <tr @onclick="@(() => OpenLitterProfile(litter.Id))">
+        <tr @onclick="@(() => Vm.OpenLitterProfile(litter.Id))">
             <th scope="row">@(litter.DateOfBirth.ToLocalizedString())</th>
             <td>@(litter.LitterName)</td>
             <td>@litter.OffspringCount</td>

@@ -1,8 +1,8 @@
-@page "/rats/{Id:long}"
+﻿@page "/rats/{Id:long}"
 @using Basemix.Lib
 @using Basemix.Lib.Rats
 
-@if (!RatLoaded)
+@if (!Vm.RatLoaded)
 {
     <BackButton/>
     <hr/>
@@ -10,18 +10,18 @@
 }
 else
 {
-    <EditHeader OnEdit="@(() => Nav.NavigateTo($"/rats/{Id}/edit"))"/>
+    <EditHeader OnEdit="Vm.Edit"/>
 
-    <h1>@Rat.Name</h1>
+    <h1>@Vm.Rat.Name</h1>
 
-    @if (Photo != null)
+    @if (Vm.Photo != null)
     {
         <div style="margin-bottom: 1rem;">
-            <img src="@Photo.ToDataUri()" alt="@Rat.Name"
+            <img src="@Vm.Photo.ToDataUri()" alt="@Vm.Rat.Name"
                  style="width: 100%; max-width: 400px; aspect-ratio: 1; object-fit: cover; border-radius: 8px;" />
         </div>
     }
-    else if (PhotoMissing)
+    else if (Vm.PhotoMissing)
     {
         <div style="margin-bottom: 1rem;">
             <MissingPhoto/>
@@ -29,15 +29,15 @@ else
     }
 
     <dl class="row">
-        @if (Rat.OwnerId != null)
+        @if (Vm.Rat.OwnerId != null)
         {
             <dt class="col-sm-2">Owned by</dt>
             <dd class="col-sm-9">
-                <a href="/owners/@Rat.OwnerId?.Value">@(Rat.OwnerName ?? "Unnamed Owner")</a>
+                <a href="/owners/@Vm.Rat.OwnerId?.Value">@(Vm.Rat.OwnerName ?? "Unnamed Owner")</a>
                 <div><a href="/rats/@Id/updates">Owner updates</a></div>
             </dd>
         }
-        else if (!Rat.Owned)
+        else if (!Vm.Rat.Owned)
         {
             <dt class="col-sm-2">Owner updates</dt>
             <dd class="col-sm-9">
@@ -45,50 +45,50 @@ else
             </dd>
         }
         
-        @if (Rat.DateOfBirth.HasValue)
+        @if (Vm.Rat.DateOfBirth.HasValue)
         {
             <dt class="col-sm-2">Date of Birth</dt>
-            <dd class="col-sm-9">@Rat.DateOfBirth</dd>
+            <dd class="col-sm-9">@Vm.Rat.DateOfBirth</dd>
 
-            @if (!RatTooOld)
+            @if (!Vm.RatTooOld)
             {
                 <dt class="col-sm-2">Age</dt>
-                @if (RatIsSenior)
+                @if (Vm.RatIsSenior)
                 {
                     <dd class="col-sm-9">
-                        @RatAge<br/><sub>Age will not be calculated after 4 years unless date of death is set</sub>
+                        @Vm.RatAge<br/><sub>Age will not be calculated after 4 years unless date of death is set</sub>
                     </dd>
                 }
                 else
                 {
-                    <dd class="col-sm-9">@RatAge</dd>
+                    <dd class="col-sm-9">@Vm.RatAge</dd>
                 }
             }
         }
 
-        @if (Rat.DateOfDeath.HasValue)
+        @if (Vm.Rat.DateOfDeath.HasValue)
         {
             <dt class="col-sm-2">Date of Death</dt>
-            <dd class="col-sm-9">@Rat.DateOfDeath</dd>
+            <dd class="col-sm-9">@Vm.Rat.DateOfDeath</dd>
         }
         
-        @if(Rat.DeathReason != null)
+        @if(Vm.Rat.DeathReason != null)
         {
             <dt class="col-sm-2">Cause of Death</dt>
-            <dd class="col-sm-9">@Rat.DeathReason.Reason</dd>
+            <dd class="col-sm-9">@Vm.Rat.DeathReason.Reason</dd>
         }
 
         <dt class="col-sm-2">Sex</dt>
-        <dd class="col-sm-9">@Rat.Sex</dd>
+        <dd class="col-sm-9">@Vm.Rat.Sex</dd>
 
         <dt class="col-sm-2">Variety</dt>
-        <dd class="col-sm-9">@Rat.Variety</dd>
+        <dd class="col-sm-9">@Vm.Rat.Variety</dd>
 
-        @if (!string.IsNullOrEmpty(Rat.Notes))
+        @if (!string.IsNullOrEmpty(Vm.Rat.Notes))
         {
             <dt class="col-sm-2">Notes</dt>
             <dd class="col-sm-9">
-                @foreach (var line in Rat.Notes.Split("\n"))
+                @foreach (var line in Vm.Rat.Notes.Split("\n"))
                 {
                     <p>@line</p>
                 }
@@ -103,7 +103,7 @@ else
         <tr>
             <th scope="col">DoB</th>
             <th scope="col">
-                @(Rat.Sex switch
+                @(Vm.Rat.Sex switch
                 {
                     Sex.Buck => "Dam",
                     Sex.Doe => "Sire",
@@ -114,9 +114,9 @@ else
         </tr>
         </thead>
         <tbody>
-        @foreach (var litter in Rat.Litters)
+        @foreach (var litter in Vm.Rat.Litters)
         {
-            <tr @onclick="@(() => OpenLitterProfile(litter.Id))">
+            <tr @onclick="@(() => Vm.OpenLitterProfile(litter.Id))">
                 <th scope="row">@(litter.DateOfBirth.ToLocalizedString())</th>
                 <td>@(litter.PairedWith ?? "-")</td>
                 <td>@litter.OffspringCount</td>
@@ -125,38 +125,38 @@ else
         </tbody>
     </table>
 
-    <button style="margin-top: 10px;margin-bottom: 10px" class="btn btn-primary" @onclick="NewLitter">
+    <button style="margin-top: 10px;margin-bottom: 10px" class="btn btn-primary" @onclick="Vm.NewLitter">
         <span class="oi oi-plus"></span> Create litter
     </button>
 
     <h2>Pedigree</h2>
 
-    <button style="margin-top: 10px;margin-bottom: 10px" class="btn btn-primary" @onclick="@(() => ShowPdfExport = true)">Export pedigree</button>
+    <button style="margin-top: 10px;margin-bottom: 10px" class="btn btn-primary" @onclick="@(() => Vm.ShowPdfExport = true)">Export pedigree</button>
 
-    @if (ExportSuccess is true)
+    @if (Vm.ExportSuccess is true)
     {
         <div class="alert alert-success" role="alert">
             Export successful!
         </div>
     }
-    else if (ExportSuccess is false)
+    else if (Vm.ExportSuccess is false)
     {
         <div class="alert alert-danger" role="alert">
             Export failed! Check the "settings" page to find the error details and send them to Rory.
         </div>
     }
     
-    @if (!PedigreeLoaded)
+    @if (!Vm.PedigreeLoaded)
     {
         <NoPedigree/>
     }
     else
     {
-        <PedigreeAccordion Rat="Pedigree" RatSex="Rat.Sex"/>
+        <PedigreeAccordion Rat="Vm.Pedigree" RatSex="Vm.Rat.Sex"/>
     }
 }
 
-@if (ShowPdfExport)
+@if (Vm.ShowPdfExport)
 {
     <div class="modal" tabindex="-1" style="display:block" role="dialog">
         <div class="modal-dialog">
@@ -164,7 +164,7 @@ else
                 <div class="modal-header">
                     <h3 class="modal-title">Export Pedigree</h3>
                     <button type="button" class="btn btn-close"
-                            @onclick="@(() => ShowPdfExport = false)">
+                            @onclick="@(() => Vm.ShowPdfExport = false)">
                     </button>
                 </div>
 
@@ -172,26 +172,26 @@ else
                     <dl class="row">
                         <dt class="col-sm-4">Rattery Name</dt>
                         <dd class="col-sm-9">
-                            <input id="ratteryNameInput" type="text" class="form-control" @bind="PedigreeContext.RatteryName"/>
+                            <input id="ratteryNameInput" type="text" class="form-control" @bind="Vm.PedigreeContext.RatteryName"/>
                         </dd>
 
                         <dt class="col-sm-4">Litter Name</dt>
                         <dd class="col-sm-9">
-                            <input id="litterNameInput" type="text" class="form-control" @bind="LitterName"/>
+                            <input id="litterNameInput" type="text" class="form-control" @bind="Vm.LitterName"/>
                         </dd>
 
                         <dt class="col-sm-4">Footer Text</dt>
                         <dd class="col-sm-9">
-                            <input id="footerTextInput" type="text" class="form-control" @bind="PedigreeContext.FooterText"/>
+                            <input id="footerTextInput" type="text" class="form-control" @bind="Vm.PedigreeContext.FooterText"/>
                         </dd>
 
                         <dt class="col-sm-4">Show Sex</dt>
                         <dd class="col-sm-9">
-                            <input type="checkbox" class="form-check-input" id="showSexCheckbox" @bind="@PedigreeContext.ShowSex"/>
+                            <input type="checkbox" class="form-check-input" id="showSexCheckbox" @bind="@Vm.PedigreeContext.ShowSex"/>
                         </dd>
                     </dl>
 
-                    <button class="btn btn-primary" @onclick="ExportPedigree">Export</button>
+                    <button class="btn btn-primary" @onclick="Vm.ExportPedigree">Export</button>
                 </div>
             </div>
         </div>

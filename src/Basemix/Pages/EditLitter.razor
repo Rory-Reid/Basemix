@@ -1,10 +1,10 @@
-@page "/litters/{Id:long}/edit"
+﻿@page "/litters/{Id:long}/edit"
 @using Microsoft.AspNetCore.Components
 @using Basemix.Lib.Rats
 @using System.Runtime.CompilerServices
 @using Basemix.Lib
 
-@if (!LitterLoaded)
+@if (!Vm.LitterLoaded)
 {
     <BackButton />
     <hr />
@@ -12,73 +12,73 @@
 }
 else
 {
-    <SaveHeader OnSave="Save" />
+    <SaveHeader OnSave="Vm.Save" />
 
-    <h1>@("Editing " + LitterName())</h1>
+    <h1>@("Editing " + Vm.LitterName())</h1>
     <dl class="row">
         <dt class="col-sm-2">Name</dt>
         <dd class="col-sm-9">
-            <input required class="form-control" @bind="Litter.Name"/>
+            <input required class="form-control" @bind="Vm.Litter.Name"/>
         </dd>
         
         <dt class="col-sm-2">Bred by me</dt>
         <dd class="col-sm-9">
-            <input required type="checkbox" @bind="Litter.BredByMe"/>
+            <input required type="checkbox" @bind="Vm.Litter.BredByMe"/>
         </dd>
         
         <dt class="col-sm-2">Dam</dt>
         <dd class="col-sm-9">
-            @if (this.HasDam)
+            @if (Vm.HasDam)
             {
                 <div>
-                    <a href="/rats/@Litter.DamId?.Value/edit">@(Litter.DamName ?? "Unnamed Dam")</a>
-                    <button class="btn btn-danger" @onclick="@(() => RequestRemoveParent(Sex.Doe))">
+                    <a href="/rats/@Vm.Litter.DamId?.Value/edit">@(Vm.Litter.DamName ?? "Unnamed Dam")</a>
+                    <button class="btn btn-danger" @onclick="@(() => Vm.RequestRemoveParent(Sex.Doe))">
                         <span class="oi oi-circle-x"></span> Remove Dam
                     </button>
                 </div>
             }
             else
             {
-                <AddOrSearchButtons OnAdd="@(() => AddParent(Sex.Doe))" OnSearch="OpenDamSearch"/>
+                <AddOrSearchButtons OnAdd="@(() => Vm.AddParent(Sex.Doe))" OnSearch="Vm.OpenDamSearch"/>
             }
         </dd>
 
 
         <dt class="col-sm-2">Sire</dt>
         <dd class="col-sm-9">
-            @if (this.HasSire)
+            @if (Vm.HasSire)
             {
                 <div>
-                    <a href="/rats/@this.Litter.SireId?.Value/edit">@(this.Litter.SireName ?? "Unnamed Sire")</a>
-                    <button class="btn btn-danger" @onclick="@(() => this.RequestRemoveParent(Sex.Buck))">
+                    <a href="/rats/@Vm.Litter.SireId?.Value/edit">@(Vm.Litter.SireName ?? "Unnamed Sire")</a>
+                    <button class="btn btn-danger" @onclick="@(() => Vm.RequestRemoveParent(Sex.Buck))">
                         <span class="oi oi-circle-x"></span> Remove Sire
                     </button>
                 </div>
             }
             else
             {
-                <AddOrSearchButtons OnAdd="@(() => AddParent(Sex.Buck))" OnSearch="OpenSireSearch"/>
+                <AddOrSearchButtons OnAdd="@(() => Vm.AddParent(Sex.Buck))" OnSearch="Vm.OpenSireSearch"/>
             }
         </dd>
 
         <dt class="col-sm-2">Date of Pairing</dt>
         <dd class="col-sm-9">
-            <input required class="form-control" type="date" id="dateOfPairingInput" @bind="this.Litter.DateOfPairing"/>
+            <input required class="form-control" type="date" id="dateOfPairingInput" @bind="Vm.Litter.DateOfPairing"/>
         </dd>
 
         <dt class="col-sm-2">Date of Birth</dt>
         <dd class="col-sm-9">
-            <input required class="form-control" type="date" id="dateOfBirthInput" @bind="this.Litter.DateOfBirth"/>
+            <input required class="form-control" type="date" id="dateOfBirthInput" @bind="Vm.Litter.DateOfBirth"/>
         </dd>
 
         <dt class="col-sm-2">Stillborn</dt>
         <dd class="col-sm-9">
-            <input required class="form-control" type="number" min="0" id="stillbornInput" @bind="Litter.Stillborn"/>
+            <input required class="form-control" type="number" min="0" id="stillbornInput" @bind="Vm.Litter.Stillborn"/>
         </dd>
 
         <dt class="col-sm-2">Notes</dt>
         <dd class="col-sm-9">
-            <textarea style="box-sizing: border-box;width: 100%" wrap="hard" id="notesInput" rows="5" @bind="Litter.Notes"></textarea>
+            <textarea style="box-sizing: border-box;width: 100%" wrap="hard" id="notesInput" rows="5" @bind="Vm.Litter.Notes"></textarea>
         </dd>
     </dl>
 
@@ -92,12 +92,12 @@ else
         </tr>
         </thead>
         <tbody>
-        @foreach (var rat in this.Litter.Offspring)
+        @foreach (var rat in Vm.Litter.Offspring)
         {
-            <tr @onclick="@(() => this.EditOffspring(rat.Id))">
+            <tr @onclick="@(() => Vm.EditOffspring(rat.Id))">
                 <td>@rat.Name</td>
                 <td>
-                    <button class="btn btn-danger" @onclick="(() => this.RequestRemoveOffspring(rat))" @onclick:stopPropagation="true">
+                    <button class="btn btn-danger" @onclick="(() => Vm.RequestRemoveOffspring(rat))" @onclick:stopPropagation="true">
                         <span class="oi oi-circle-x"></span> Remove from litter
                     </button>
                 </td>
@@ -106,14 +106,14 @@ else
         </tbody>
     </table>
 
-    <AddOrSearchButtons OnAdd="AddOffspring" OnSearch="OpenOffspringSearch" />
+    <AddOrSearchButtons OnAdd="Vm.AddOffspring" OnSearch="Vm.OpenOffspringSearch" />
 
-    <SaveDeleteFooter OnDelete="RequestDeleteLitter" OnSave="Save"/>
+    <SaveDeleteFooter OnDelete="Vm.RequestDeleteLitter" OnSave="Vm.Save"/>
 
-    <ConfirmDialog Prompt="PendingConfirmation" OnConfirm="ConfirmPendingAction" OnCancel="CancelPendingAction"/>
+    <ConfirmDialog Prompt="Vm.PendingConfirmation" OnConfirm="Vm.ConfirmPendingAction" OnCancel="Vm.CancelPendingAction"/>
 }
 
-@if (ShowRatSearch)
+@if (Vm.ShowRatSearch)
 {
 <div class="modal" tabindex="-1" style="display:block" role="dialog">
     <div class="modal-dialog">
@@ -121,15 +121,15 @@ else
             <div class="modal-header">
                 <h3 class="modal-title">Find a rat</h3>
                 <button type="button" class="btn btn-close"
-                        @onclick="@(() => ShowRatSearch = false)">
+                        @onclick="@(() => Vm.ShowRatSearch = false)">
                 </button>
             </div>
             
             <div class="modal-body">
                 <div class="input-group mb-3">
-                    <input id="ratSearchInput" type="text" class="form-control" @bind="RatSearchTerm" placeholder="Search for a rat here"/>
+                    <input id="ratSearchInput" type="text" class="form-control" @bind="Vm.RatSearchTerm" placeholder="Search for a rat here"/>
                     <div class="input-group-append">
-                        <button class="btn btn-primary" @onclick="Search">
+                        <button class="btn btn-primary" @onclick="Vm.Search">
                             <span class="oi oi-magnifying-glass"></span>
                         </button>
                     </div>
@@ -144,9 +144,9 @@ else
                     </tr>
                     </thead>
                     <tbody>
-                    @foreach (var rat in RatSearchResults)
+                    @foreach (var rat in Vm.RatSearchResults)
                     {
-                        <tr @onclick="@(() => SetResult(rat))">
+                        <tr @onclick="@(() => Vm.SetResult(rat))">
                             <th scope="row">@(rat.Name ?? "Unnamed")</th>
                             <td>@(rat.Sex.ToString() ?? "-")</td>
                             <td>@(rat.DateOfBirth.ToLocalizedString() ?? "-")</td>

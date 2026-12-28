@@ -1,0 +1,227 @@
+using System.IO.Compression;
+using Basemix.Db;
+using Basemix.Lib;
+using Basemix.Lib.Persistence;
+using Basemix.Shared;
+
+namespace Basemix.Tools;
+
+public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDisposable
+{
+    public GetDataDirectory GetDataDirectory { get; set; } = null!;
+    public GetDatabasePath GetDatabasePath { get; set; } = null!;
+    public Migrator Migrator { get; set; } = null!;
+    public MediaMigrator MediaMigrator { get; set; } = null!;
+    public ErrorContext ErrorContext { get; set; } = null!;
+    public IFileService FileService { get; set; } = null!;
+    public INavigator Nav { get; set; } = null!;
+
+    private readonly CancellationTokenSource cts = new();
+
+    public bool DangerZoneEnabled { get; set; }
+    public string DbPath { get; private set; } = "ERROR";
+    public string DbDir { get; private set; } = "ERROR";
+    public bool DbModified { get; private set; }
+
+    public Task InitializeAsync()
+    {
+        this.DbPath = this.GetDatabasePath();
+        this.DbDir = this.GetDataDirectory();
+        return Task.CompletedTask;
+    }
+
+    public void OpenImport()
+    {
+        this.Nav.NavigateTo("/import/ratrecords");
+    }
+
+    public void RequestRecreateDatabase()
+    {
+        if (!File.Exists(this.DbPath) || !this.DangerZoneEnabled)
+        {
+            return;
+        }
+
+        this.RequestConfirmation(
+            new ConfirmationPrompt(
+                "Delete and re-create database?",
+                "This will permanently delete your database, including all rats, litters, owners and settings, " +
+                "and create a new empty database. Any photos stored alongside it will also be deleted. " +
+                "This cannot be undone. Export a backup first if you might need your data.",
+                "Delete database"),
+            this.RecreateDatabase);
+    }
+
+    private Task RecreateDatabase()
+    {
+        var mediaDbPath = BasemixData.GetDbFilePath(BasemixData.MediaDbName);
+
+        File.Delete(this.DbPath);
+        if (File.Exists(mediaDbPath))
+        {
+            File.Delete(mediaDbPath);
+        }
+
+        this.Migrator.Start();
+        this.MediaMigrator.Start();
+        this.DbModified = true;
+        return Task.CompletedTask;
+    }
+
+    public async Task ExportDb()
+    {
+        try
+        {
+            var mediaDbPath = BasemixData.GetDbFilePath(BasemixData.MediaDbName);
+            var tempZipPath = Path.Combine(this.FileService.CacheDirectory, "basemix-backup.zip");
+
+            if (File.Exists(tempZipPath))
+            {
+                File.Delete(tempZipPath);
+            }
+
+            using (var zip = ZipFile.Open(tempZipPath, ZipArchiveMode.Create))
+            {
+                zip.CreateEntryFromFile(this.DbPath, BasemixData.StandardDbName);
+                if (File.Exists(mediaDbPath))
+                {
+                    zip.CreateEntryFromFile(mediaDbPath, BasemixData.MediaDbName);
+                }
+            }
+
+            await this.FileService.SaveBackupAsync(tempZipPath, "basemix-backup.zip", this.cts.Token);
+        }
+        catch (Exception e)
+        {
+            this.ErrorContext.LastError = e.ToString();
+        }
+    }
+
+    public async Task LoadDb()
+    {
+        var mediaDbPath = BasemixData.GetDbFilePath(BasemixData.MediaDbName);
+        var backupDbPath = Path.Combine(this.DbDir, "backup.sqlite3");
+        var backupMediaDbPath = Path.Combine(this.DbDir, "backup-media.sqlite3");
+        try
+        {
+            var file = await this.FileService.PickBackupAsync();
+
+            if (file == null)
+            {
+                return;
+            }
+
+            var isZip = await IsValidZipFile(file.FullPath);
+            var isSqlite = !isZip && await IsValidSqliteFile(file.FullPath);
+
+            if (!isZip && !isSqlite)
+            {
+                this.ErrorContext.LastError = "The selected file is not a valid backup. Please select a .zip backup or a .sqlite database file.";
+                return;
+            }
+
+            // Back up existing databases
+            if (File.Exists(backupDbPath))
+            {
+                File.Delete(backupDbPath);
+            }
+
+            if (File.Exists(backupMediaDbPath))
+            {
+                File.Delete(backupMediaDbPath);
+            }
+
+            File.Move(this.DbPath, backupDbPath);
+            if (File.Exists(mediaDbPath))
+            {
+                File.Move(mediaDbPath, backupMediaDbPath);
+            }
+
+            if (isZip)
+            {
+                using var zip = ZipFile.OpenRead(file.FullPath);
+                var mainEntry = zip.GetEntry(BasemixData.StandardDbName);
+                if (mainEntry == null)
+                {
+                    // Restore backups since the zip doesn't contain the expected database
+                    File.Move(backupDbPath, this.DbPath);
+                    if (File.Exists(backupMediaDbPath)) File.Move(backupMediaDbPath, mediaDbPath);
+                    this.ErrorContext.LastError = $"The zip file does not contain '{BasemixData.StandardDbName}'. Please select a valid basemix backup.";
+                    return;
+                }
+
+                mainEntry.ExtractToFile(this.DbPath);
+
+                var mediaEntry = zip.GetEntry(BasemixData.MediaDbName);
+                if (mediaEntry != null)
+                {
+                    mediaEntry.ExtractToFile(mediaDbPath);
+                }
+            }
+            else
+            {
+                // Legacy single-file restore — only restores the main database
+                await using var loadedFile = File.Open(file.FullPath, FileMode.Open);
+                await using var import = File.Open(this.DbPath, FileMode.CreateNew);
+                await loadedFile.CopyToAsync(import);
+            }
+
+            this.Migrator.Start();
+            this.MediaMigrator.Start();
+            this.DbModified = true;
+        }
+        catch (Exception e)
+        {
+            this.ErrorContext.LastError = $"Loading failed - you might need to manually fix this. Your old databases have been moved to {backupDbPath} and {backupMediaDbPath}, please make copies, then rename them to `db.sqlite` and `media.sqlite` to restore. Do not click load again, it will delete your backups. \nError Details Below:\n{e}";
+        }
+    }
+
+    private static async Task<bool> IsValidZipFile(string filePath)
+    {
+        try
+        {
+            // ZIP files begin with the magic bytes PK (0x50, 0x4B)
+            var buffer = new byte[4];
+            await using var fileStream = File.OpenRead(filePath);
+            var bytesRead = await fileStream.ReadAsync(buffer, 0, 4);
+            if (bytesRead < 4)
+            {
+                return false;
+            }
+            return buffer[0] == 0x50 && buffer[1] == 0x4B && buffer[2] == 0x03 && buffer[3] == 0x04;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static async Task<bool> IsValidSqliteFile(string filePath)
+    {
+        try
+        {
+            // SQLite files begin with the magic header "SQLite format 3\0"
+            const string sqliteMagicHeader = "SQLite format 3";
+            var buffer = new byte[16];
+
+            await using var fileStream = File.OpenRead(filePath);
+            var bytesRead = await fileStream.ReadAsync(buffer, 0, 16);
+
+            if (bytesRead < 16)
+                return false;
+
+            var header = System.Text.Encoding.UTF8.GetString(buffer, 0, sqliteMagicHeader.Length);
+            return header == sqliteMagicHeader;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public void Dispose()
+    {
+        this.cts.Cancel();
+        this.cts.Dispose();
+    }
+}

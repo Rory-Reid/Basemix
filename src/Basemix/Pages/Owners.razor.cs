@@ -1,6 +1,8 @@
-using Basemix.Lib.Owners;
 using Basemix.Lib.Owners.Persistence;
+using Basemix.Owners;
+using Basemix.Shared;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace Basemix.Pages;
 
@@ -8,29 +10,17 @@ public partial class Owners
 {
     [Inject] public IOwnersRepository Repository { get; set; } = null!;
     [Inject] public NavigationManager Nav { get; set; } = null!;
+    [Inject] public IJSRuntime JsRuntime { get; set; } = null!;
 
-    public string? SearchTerm { get; set; }
+    public OwnersViewModel Vm { get; private set; } = null!;
 
-    public List<OwnerSearchResult> OwnersList { get; private set; } = new();
-    
     protected override async Task OnParametersSetAsync()
     {
-        await this.Search();
-    }
-    
-    public async Task CreateOwner()
-    {
-        var owner = await Owner.Create(this.Repository);
-        this.Nav.NavigateTo($"/owners/{owner.Id.Value}/edit");
-    }
-
-    public async Task Search()
-    {
-        this.OwnersList = await this.Repository.SearchOwner(this.SearchTerm);
-    }
-    
-    public void OpenOwnerProfile(long ownerId)
-    {
-        this.Nav.NavigateTo($"/owners/{ownerId}");
+        this.Vm = new OwnersViewModel
+        {
+            Repository = this.Repository,
+            Nav = new BlazorNavigator(this.Nav, this.JsRuntime)
+        };
+        await this.Vm.InitializeAsync();
     }
 }

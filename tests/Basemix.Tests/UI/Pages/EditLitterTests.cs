@@ -1,14 +1,14 @@
 using System.Diagnostics.CodeAnalysis;
 using Basemix.Lib.Litters;
 using Basemix.Lib.Rats;
-using Basemix.Pages;
+using Basemix.Litters;
 using Basemix.Tests.sdk;
 using Bogus;
 using Shouldly;
 
 namespace Basemix.Tests.UI.Pages;
 
-public class EditLitterTests : RazorPageTests<EditLitter>
+public class EditLitterTests : ViewModelTests<EditLitterViewModel>
 {
     private readonly Faker faker = new();
     private readonly MemoryPersistenceBackplane backplane = new();
@@ -17,18 +17,17 @@ public class EditLitterTests : RazorPageTests<EditLitter>
     private MemoryRatsRepository ratsRepository = null!;
 
     [SuppressMessage("Usage", "BL0005:Component parameter should not be set outside of its component.")]
-    protected override EditLitter CreatePage()
+    protected override EditLitterViewModel CreatePage()
     {
         this.littersRepository = new MemoryLittersRepository(this.backplane);
         this.ratsRepository = new MemoryRatsRepository(this.backplane);
         
-        return new EditLitter
+        return new EditLitterViewModel
         {
             Id = this.faker.Id(),
             Repository = this.littersRepository,
             RatsRepository = this.ratsRepository,
             Nav = this.nav,
-            JsRuntime = new NullJsRuntime()
         };
     }
 
@@ -38,7 +37,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
         var litter = this.faker.Litter(id: this.Page.Id);
         this.littersRepository.Seed(litter);
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.Litter.ShouldBeEquivalentTo(litter);
     }
@@ -48,7 +47,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
     {
         var litter = this.faker.Litter(id: this.Page.Id, damProbability: 0);
         this.littersRepository.Seed(litter);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.ShouldSatisfyAllConditions(
             page => page.HasDam.ShouldBeFalse(),
@@ -60,7 +59,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
     {
         var litter = this.faker.Litter(id: this.Page.Id, dam: new(this.faker.Id(), null));
         this.littersRepository.Seed(litter);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.ShouldSatisfyAllConditions(
             page => page.HasDam.ShouldBeTrue(),
@@ -72,7 +71,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
     {
         var litter = this.faker.Litter(id: this.Page.Id, dam: new(this.faker.Id(), this.faker.Name.FirstName()));
         this.littersRepository.Seed(litter);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.ShouldSatisfyAllConditions(
             page => page.HasDam.ShouldBeTrue(),
@@ -84,7 +83,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
     {
         var litter = this.faker.Litter(id: this.Page.Id, sireProbability: 0);
         this.littersRepository.Seed(litter);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.ShouldSatisfyAllConditions(
             page => page.HasSire.ShouldBeFalse(),
@@ -96,7 +95,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
     {
         var litter = this.faker.Litter(id: this.Page.Id, sire: new(this.faker.Id(), null));
         this.littersRepository.Seed(litter);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.ShouldSatisfyAllConditions(
             page => page.HasSire.ShouldBeTrue(),
@@ -108,7 +107,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
     {
         var litter = this.faker.Litter(id: this.Page.Id, sire: new(this.faker.Id(), this.faker.Name.FirstName()));
         this.littersRepository.Seed(litter);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.ShouldSatisfyAllConditions(
             page => page.HasSire.ShouldBeTrue(),
@@ -126,7 +125,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
             dam: new(this.faker.Id(), damName),
             sire: new(this.faker.Id(), sireName));
         this.littersRepository.Seed(litter);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.LitterName().ShouldBe(expectedLitterName);
     }
@@ -144,7 +143,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
         var expectedLitterName = $"{this.faker.Hacker.Noun()} Litter";
         litter.Name = expectedLitterName;
         this.littersRepository.Seed(litter);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.LitterName().ShouldBe(expectedLitterName);
     }
@@ -153,7 +152,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
     public async Task Add_parent_with_doe_creates_linked_dam_and_navigates_to_edit()
     {
         this.littersRepository.Seed(this.faker.BlankLitter(id: this.Page.Id));
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         await this.Page.AddParent(sex: Sex.Doe);
 
@@ -166,7 +165,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
     public async Task Add_parent_with_buck_creates_linked_sire_and_navigates_to_edit()
     {
         this.littersRepository.Seed(this.faker.BlankLitter(id: this.Page.Id));
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         await this.Page.AddParent(sex: Sex.Buck);
 
@@ -179,7 +178,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
     public async Task Add_offspring_creates_linked_rat_and_navigates_to_edit()
     {
         this.littersRepository.Seed(this.faker.BlankLitter(id: this.Page.Id));
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         await this.Page.AddOffspring();
 
@@ -194,7 +193,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
         var newLitter = this.faker.BlankLitter(id: this.Page.Id);
         newLitter.DateOfBirth = this.faker.Date.PastDateOnly();
         this.littersRepository.Seed(newLitter);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         await this.Page.AddOffspring();
 
@@ -211,7 +210,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
     public async Task Add_offspring_saves_edited_date_of_birth_on_litter()
     {
         this.littersRepository.Seed(this.faker.BlankLitter(id: this.Page.Id));
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         var newDob = this.faker.Date.PastDateOnly();
         this.Page.Litter.DateOfBirth = newDob;
@@ -310,7 +309,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
         var doe = this.faker.Rat(id: this.faker.Id(), sex: Sex.Doe);
         this.backplane.Seed(doe); // TODO replace with ratrepository.Seed
         this.littersRepository.Seed(this.faker.BlankLitter(this.Page.Id));
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.OpenDamSearch();
         this.Page.RatSearchTerm = doe.Name!;
@@ -354,7 +353,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
         var buck = this.faker.Rat(id: this.faker.Id(), sex: Sex.Buck);
         this.backplane.Seed(buck); // TODO replace with ratrepository.Seed
         this.littersRepository.Seed(this.faker.BlankLitter(this.Page.Id));
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.OpenSireSearch();
         this.Page.RatSearchTerm = buck.Name!;
@@ -414,7 +413,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
         this.littersRepository.Seed(otherLitter);
         await otherLitter.AddOffspring(this.littersRepository, ratWithLitter);
         
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.OpenOffspringSearch();
         await this.Page.Search();
@@ -432,7 +431,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
         var rat = this.faker.Rat(id: this.faker.Id());
         this.backplane.Seed(rat); // TODO replace with ratrepository.Seed
         this.littersRepository.Seed(this.faker.BlankLitter(this.Page.Id));
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.OpenOffspringSearch();
         this.Page.RatSearchTerm = rat.Name!;
@@ -454,7 +453,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
         var litter = this.faker.BlankLitter(this.Page.Id);
         litter.DateOfBirth = null;
         this.littersRepository.Seed(litter);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.OpenOffspringSearch();
         this.Page.RatSearchTerm = rat.Name!;
@@ -474,7 +473,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
         var litter = this.faker.BlankLitter(this.Page.Id);
         litter.DateOfBirth = null;
         this.littersRepository.Seed(litter);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.OpenOffspringSearch();
         this.Page.RatSearchTerm = rat.Name!;
@@ -495,7 +494,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
         var litter = this.faker.BlankLitter(this.Page.Id);
         litter.DateOfBirth = this.faker.Date.PastDateOnly();
         this.littersRepository.Seed(litter);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.OpenOffspringSearch();
         this.Page.RatSearchTerm = rat.Name!;
@@ -512,7 +511,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
     {
         var litter = this.faker.BlankLitter(id: this.Page.Id);
         this.littersRepository.Seed(litter);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         var dob = this.faker.Date.PastDateOnly();
         this.Page.Litter.DateOfBirth = dob;
@@ -526,7 +525,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
     {
         var litter = this.faker.BlankLitter(id: this.Page.Id);
         this.littersRepository.Seed(litter);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         litter.DateOfBirth = this.faker.Date.PastDateOnly();
         await this.Page.Delete();
@@ -541,7 +540,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
         var litter = this.faker.BlankLitter(id: this.Page.Id);
         litter.Name = "Spring Litter";
         this.littersRepository.Seed(litter);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RequestDeleteLitter();
 
@@ -564,7 +563,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
     {
         var litter = this.faker.BlankLitter(id: this.Page.Id);
         this.littersRepository.Seed(litter);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RequestDeleteLitter();
         this.Page.CancelPendingAction();
@@ -581,7 +580,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
         this.littersRepository.Seed(litter);
         this.backplane.Seed(rat);
         await litter.AddOffspring(this.littersRepository, rat);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RequestRemoveOffspring(new Offspring(rat.Id, rat.Name));
 
@@ -603,7 +602,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
         this.backplane.Seed(dam);
         this.littersRepository.Seed(litter);
         await litter.SetDam(this.littersRepository, dam);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RequestRemoveParent(Sex.Doe);
 
@@ -625,7 +624,7 @@ public class EditLitterTests : RazorPageTests<EditLitter>
         this.backplane.Seed(rat); // TODO replace with ratrepo seed
         await litter.AddOffspring(this.littersRepository, rat);
         
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         this.Page.Litter.Offspring.Count.ShouldBe(1);
 
         await this.Page.RemoveOffspring(new Offspring(rat.Id, rat.Name));

@@ -1,14 +1,14 @@
 using Basemix.Lib;
-using Basemix.Lib.Litters;
 using Basemix.Lib.Litters.Persistence;
-using Basemix.Lib.Media;
 using Basemix.Lib.Media.Persistence;
 using Basemix.Lib.Pedigrees;
 using Basemix.Lib.Pedigrees.Persistence;
-using Basemix.Lib.Rats;
 using Basemix.Lib.Rats.Persistence;
 using Basemix.Lib.Settings.Persistence;
+using Basemix.Rats;
+using Basemix.Shared;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace Basemix.Pages;
 
@@ -19,6 +19,7 @@ public partial class RatProfile
     [Inject] public IPedigreeRepository PedigreeRepository { get; set; } = null!;
     [Inject] public IProfileRepository ProfileRepository { get; set; } = null!;
     [Inject] public NavigationManager Nav { get; set; } = null!;
+    [Inject] public IJSRuntime JsRuntime { get; set; } = null!;
     [Inject] public PedigreeSvgGenerator SvgGenerator { get; set; } = null!;
     [Inject] public DateSpanToString DateSpanToString { get; set; } = null!;
     [Inject] public RatAgeToString RatAgeToString { get; set; } = null!;
@@ -29,192 +30,26 @@ public partial class RatProfile
 
     [Parameter] public long Id { get; set; }
 
-    public bool RatLoaded { get; private set; }
-    public bool PedigreeLoaded { get; private set; }
-    public bool ShowPdfExport { get; private set; }
+    public RatProfileViewModel Vm { get; private set; } = null!;
 
-    public Rat Rat { get; private set; } = null!;
-    public RatPhoto? Photo { get; private set; }
-    public bool PhotoMissing { get; private set; }
-    public Node Pedigree { get; private set; } = null!;
-    public PedigreeContext PedigreeContext { get; set; } = null!;
-    public int WeeksBeforeMonths { get; set; }
-
-    public string? RatAge
-    {
-        get
-        {
-            if (this.Rat.DateOfBirth == null)
-            {
-                return null;
-            }
-            
-            var ageTo = this.Rat.DateOfDeath ?? this.NowDateOnly();
-            return this.WeeksBeforeMonths > 0
-                ? this.RatAgeToString(this.Rat.DateOfBirth.Value, ageTo, this.WeeksBeforeMonths)
-                : this.DateSpanToString(this.Rat.DateOfBirth.Value, ageTo);
-        }
-    }
-
-    /// <summary>
-    /// Represents when a rat is considered senior in automatic calculations
-    /// If this is true, it calls into question if the rat is still alive.
-    /// </summary>
-    public bool RatIsSenior
-    {
-        get
-        {
-            if (this.Rat.DateOfDeath != null)
-            {
-                return false;
-            }
-
-            var ratAge = this.Rat.Age(this.NowDateOnly);
-            if (ratAge == null)
-            {
-                return false; // TODO test
-            }
-            
-            return (ratAge >= TimeSpan.FromDays(365.25 * 3)) && (ratAge <= TimeSpan.FromDays(365.25 * 4));
-        }
-    }
-
-    /// <summary>
-    /// Represents when a rat is considered too old for automatic calculations.
-    /// If this is true, it basically means we assume the rat is not actually the age
-    /// we calculate and has likely deceased.
-    /// </summary>
-    public bool RatTooOld
-    {
-        get
-        {
-            if (this.Rat.DateOfDeath != null)
-            {
-                return false;
-            }
-            
-            var ratAge = this.Rat.Age(this.NowDateOnly);
-            if (ratAge == null)
-            {
-                return false; // TODO test
-            }
-            
-            return (ratAge > TimeSpan.FromDays(365.25 * 4));
-        }
-    }
-    
     protected override async Task OnParametersSetAsync()
     {
-        var rat = await this.Repository.GetRat(this.Id);
-        if (rat == null)
+        this.Vm = new RatProfileViewModel
         {
-            return;
-        }
-
-        this.RatLoaded = true;
-        this.Rat = rat;
-
-        var profile = await this.ProfileRepository.GetDefaultProfile();
-        this.WeeksBeforeMonths = profile.AgeDisplay.WeeksBeforeMonths;
-
-        if (rat.PhotoId != null)
-        {
-            this.Photo = await this.MediaRepository.GetPhoto(rat.PhotoId);
-            this.PhotoMissing = this.Photo == null;
-        }
-
-        var pedigree = await this.PedigreeRepository.GetPedigree(this.Id);
-        if (pedigree == null)
-        {
-            return;
-        }
-
-        this.PedigreeLoaded = true;
-        this.Pedigree = pedigree;
-
-        if (!string.IsNullOrEmpty(this.Pedigree.LitterName))
-        {
-            this.LitterName = this.Pedigree.LitterName;
-        }
-        else if (!string.IsNullOrEmpty(this.Pedigree.Dam?.Name) && !string.IsNullOrEmpty(this.Pedigree.Sire?.Name))
-        {
-            this.LitterName = $"{this.Pedigree.Dam.Name} & {this.Pedigree.Sire.Name}'s litter";
-        }
-        else if (!string.IsNullOrEmpty(this.Pedigree.Dam?.Name))
-        {
-            this.LitterName = $"{this.Pedigree.Dam.Name} & Unknown Sire's litter";
-        }
-        else if (!string.IsNullOrEmpty(this.Pedigree.Sire?.Name))
-        {
-            this.LitterName = $"{this.Pedigree.Sire.Name} & Unknown Dam's litter";
-        }
-
-        this.PedigreeContext = new PedigreeContext
-        {
-            RatteryName = profile.RatteryName,
-            FooterText = profile.Pedigree.Footer,
-            ShowSex = profile.Pedigree.ShowSex,
-            Orientation = profile.Pedigree.Pdf.Orientation
+            Id = this.Id,
+            Repository = this.Repository,
+            LittersRepository = this.LittersRepository,
+            PedigreeRepository = this.PedigreeRepository,
+            ProfileRepository = this.ProfileRepository,
+            MediaRepository = this.MediaRepository,
+            SvgGenerator = this.SvgGenerator,
+            DateSpanToString = this.DateSpanToString,
+            RatAgeToString = this.RatAgeToString,
+            NowDateOnly = this.NowDateOnly,
+            ErrorContext = this.ErrorContext,
+            HtmlPrinter = this.HtmlPrinter,
+            Nav = new BlazorNavigator(this.Nav, this.JsRuntime)
         };
+        await this.Vm.InitializeAsync();
     }
-    
-    public async Task NewLitter()
-    {
-        var litter = await Litter.Create(this.LittersRepository);
-        if (this.Rat.Sex == Sex.Buck)
-        {
-            await litter.SetSire(this.LittersRepository, this.Rat);
-        }
-        else if (this.Rat.Sex == Sex.Doe)
-        {
-            await litter.SetDam(this.LittersRepository, this.Rat);
-        }
-
-        this.Nav.NavigateTo($"/litters/{litter.Id.Value}/edit");
-    }
-    
-    public void OpenLitterProfile(long litterId)
-    {
-        this.Nav.NavigateTo($"/litters/{litterId}");
-    }
-    
-    public string? LitterName { get; set; }
-    
-    public bool? ExportSuccess { get; set; }
-
-    public async Task ExportPedigree()
-    {
-        try
-        {
-            var html = this.SvgGenerator.GenerateHtml(
-                this.Pedigree,
-                this.Rat.Sex,
-                this.Rat.DateOfBirth,
-                this.PedigreeContext.RatteryName,
-                this.LitterName,
-                this.PedigreeContext.FooterText,
-                this.PedigreeContext.ShowSex,
-                this.PedigreeContext.Orientation);
-
-            await this.HtmlPrinter.PrintHtmlAsync(html, $"{this.Rat.Name}-pedigree");
-        }
-        catch (Exception e)
-        {
-            this.ShowPdfExport = false;
-            this.ExportSuccess = false;
-            this.ErrorContext.LastError = e.ToString();
-            return;
-        }
-
-        this.ShowPdfExport = false;
-        this.ExportSuccess = true;
-    }
-}
-
-public class PedigreeContext
-{
-    public string? RatteryName { get; set; }
-    public string? FooterText { get; set; }
-    public bool ShowSex { get; set; }
-    public PedigreeOrientation Orientation { get; set; } = PedigreeOrientation.LeftToRight;
 }

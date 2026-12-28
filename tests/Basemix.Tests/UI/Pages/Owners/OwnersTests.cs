@@ -1,17 +1,18 @@
 using Basemix.Lib.Owners;
+using Basemix.Owners;
 using Basemix.Tests.sdk;
 using Bogus;
 using Shouldly;
 
 namespace Basemix.Tests.UI.Pages.Owners;
 
-public class OwnersTests : RazorPageTests<Basemix.Pages.Owners>
+public class OwnersTests : ViewModelTests<OwnersViewModel>
 {
     private readonly Faker faker = new();
     private readonly MemoryOwnersRepository repository = new();
     private readonly TestNavigationManager nav = new();
     
-    protected override Basemix.Pages.Owners CreatePage() =>
+    protected override OwnersViewModel CreatePage() =>
         new()
         {
             Repository = this.repository,
@@ -23,7 +24,7 @@ public class OwnersTests : RazorPageTests<Basemix.Pages.Owners>
     {
         this.faker.Make(100, () => this.repository.CreateOwner());
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.OwnersList.Count.ShouldBe(100);
     }

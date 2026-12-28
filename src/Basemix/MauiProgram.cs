@@ -1,3 +1,5 @@
+using Basemix.Services;
+using Basemix.Shared;
 using CommunityToolkit.Maui;
 
 namespace Basemix
@@ -17,6 +19,7 @@ namespace Basemix
             builder.Services.AddBlazorWebViewDeveloperTools();
 #endif
             builder.Services.AddBasemix();
+            builder.Services.AddSingleton<IFileService, MauiFileService>();
 
             return builder.Build();
         }

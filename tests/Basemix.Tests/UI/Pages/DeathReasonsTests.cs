@@ -1,4 +1,5 @@
 using Basemix.Lib.Rats;
+using Basemix.Settings;
 using Basemix.Lib.Settings.Persistence;
 using Basemix.Tests.sdk;
 using Bogus;
@@ -6,16 +7,16 @@ using Shouldly;
 
 namespace Basemix.Tests.UI.Pages;
 
-public class DeathReasonsTests : RazorPageTests<Basemix.Pages.DeathReasons>
+public class DeathReasonsTests : ViewModelTests<DeathReasonsViewModel>
 {
     private readonly Faker faker = new();
     private readonly MemoryPersistenceBackplane backplane = new();
     private MemoryOptionsRepository repository = null!;
 
-    protected override Basemix.Pages.DeathReasons CreatePage()
+    protected override DeathReasonsViewModel CreatePage()
     {
         this.repository = new MemoryOptionsRepository(this.backplane);
-        return new()
+        return new DeathReasonsViewModel()
         {
             Repository = this.repository
         };
@@ -29,7 +30,7 @@ public class DeathReasonsTests : RazorPageTests<Basemix.Pages.DeathReasons>
         this.backplane.Seed(visible);
         this.backplane.Seed(hidden);
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.Reasons.ShouldContain(visible);
         this.Page.Reasons.ShouldNotContain(hidden);
@@ -70,7 +71,7 @@ public class DeathReasonsTests : RazorPageTests<Basemix.Pages.DeathReasons>
     {
         var existing = this.faker.DeathReason(name: "Accident");
         this.backplane.Seed(existing);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.NewReason = " accident ";
         await this.Page.AddReason();
@@ -84,7 +85,7 @@ public class DeathReasonsTests : RazorPageTests<Basemix.Pages.DeathReasons>
     {
         var existing = this.faker.DeathReason(name: "Accident", hidden: true);
         this.backplane.Seed(existing);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.NewReason = "Accident";
         await this.Page.AddReason();
@@ -99,7 +100,7 @@ public class DeathReasonsTests : RazorPageTests<Basemix.Pages.DeathReasons>
     {
         var reason = this.faker.DeathReason(name: "Old age");
         this.backplane.Seed(reason);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.BeginRename(reason);
         this.Page.EditingReason.ShouldBe(reason.Reason);
@@ -118,7 +119,7 @@ public class DeathReasonsTests : RazorPageTests<Basemix.Pages.DeathReasons>
     {
         var reason = this.faker.DeathReason(name: "Old age");
         this.backplane.Seed(reason);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.BeginRename(reason);
         this.Page.EditingReason = "Age related";
@@ -134,7 +135,7 @@ public class DeathReasonsTests : RazorPageTests<Basemix.Pages.DeathReasons>
     {
         var reason = this.faker.DeathReason(name: "Accident", isBuiltin: true);
         this.backplane.Seed(reason);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.BeginRename(reason);
 
@@ -149,7 +150,7 @@ public class DeathReasonsTests : RazorPageTests<Basemix.Pages.DeathReasons>
         var second = this.faker.DeathReason(name: "Other");
         this.backplane.Seed(first);
         this.backplane.Seed(second);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.BeginRename(first);
         this.Page.EditingReason = "other";
@@ -164,7 +165,7 @@ public class DeathReasonsTests : RazorPageTests<Basemix.Pages.DeathReasons>
     {
         var reason = this.faker.DeathReason(name: "Accident", isBuiltin: true);
         this.backplane.Seed(reason);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         await this.Page.HideReason(reason);
 
@@ -183,7 +184,7 @@ public class DeathReasonsTests : RazorPageTests<Basemix.Pages.DeathReasons>
     {
         var reason = this.faker.DeathReason(name: "Old age");
         this.backplane.Seed(reason);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         await this.Page.DeleteReason(reason);
 
@@ -197,7 +198,7 @@ public class DeathReasonsTests : RazorPageTests<Basemix.Pages.DeathReasons>
     {
         var reason = this.faker.DeathReason(name: "Old age");
         this.backplane.Seed(reason);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RequestDeleteReason(reason);
 
@@ -218,7 +219,7 @@ public class DeathReasonsTests : RazorPageTests<Basemix.Pages.DeathReasons>
     {
         var reason = this.faker.DeathReason(name: "Old age");
         this.backplane.Seed(reason);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RequestDeleteReason(reason);
         this.Page.CancelPendingAction();
@@ -232,7 +233,7 @@ public class DeathReasonsTests : RazorPageTests<Basemix.Pages.DeathReasons>
     {
         var reason = this.faker.DeathReason(name: "Accident", isBuiltin: true);
         this.backplane.Seed(reason);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RequestDeleteReason(reason);
 
@@ -245,7 +246,7 @@ public class DeathReasonsTests : RazorPageTests<Basemix.Pages.DeathReasons>
     {
         var reason = this.faker.DeathReason(name: "Accident", isBuiltin: true);
         this.backplane.Seed(reason);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         await this.Page.DeleteReason(reason);
 
@@ -261,7 +262,7 @@ public class DeathReasonsTests : RazorPageTests<Basemix.Pages.DeathReasons>
         var rat = this.faker.Rat();
         rat.DeathReason = new RatDeathReason(reason.Id, reason.Reason);
         this.backplane.Seed(rat);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         await this.Page.DeleteReason(reason);
 

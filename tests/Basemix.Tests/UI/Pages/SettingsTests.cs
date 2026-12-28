@@ -1,27 +1,27 @@
 using System.Diagnostics.CodeAnalysis;
 using Basemix.Lib.Pedigrees;
-using Basemix.Pages;
+using Basemix.Settings;
 using Basemix.Tests.sdk;
 using Bogus;
 using Shouldly;
 
 namespace Basemix.Tests.UI.Pages;
 
-public class SettingsTests : RazorPageTests<Settings>
+public class SettingsTests : ViewModelTests<SettingsViewModel>
 {
     private readonly Faker faker = new();
     private readonly MemoryPersistenceBackplane backplane = new();
     private MemoryProfileRepository profileRepository = null!;
     
     [SuppressMessage("Usage", "BL0005:Component parameter should not be set outside of its component.")]
-    protected override Settings CreatePage()
+    protected override SettingsViewModel CreatePage()
     {
         this.profileRepository = new MemoryProfileRepository(this.backplane);
 
         return new()
         {
             Repository = this.profileRepository,
-            JsRuntime = new NullJsRuntime()
+            Nav = new TestNavigationManager(),
         };
     }
 
@@ -30,7 +30,7 @@ public class SettingsTests : RazorPageTests<Settings>
     {
         var defaultProfile = await this.profileRepository.GetDefaultProfile();
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.Profile.ShouldBeEquivalentTo(defaultProfile);
     }

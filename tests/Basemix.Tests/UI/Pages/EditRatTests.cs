@@ -3,14 +3,14 @@ using Basemix.Lib;
 using Basemix.Lib.Media;
 using Basemix.Lib.Owners;
 using Basemix.Lib.Rats;
-using Basemix.Pages;
+using Basemix.Rats;
 using Basemix.Tests.sdk;
 using Bogus;
 using Shouldly;
 
 namespace Basemix.Tests.UI.Pages;
 
-public class EditRatTests : RazorPageTests<EditRat>
+public class EditRatTests : ViewModelTests<EditRatViewModel>
 {
     private readonly Faker faker = new();
     private readonly MemoryPersistenceBackplane backplane = new();
@@ -24,7 +24,7 @@ public class EditRatTests : RazorPageTests<EditRat>
     private NullPhotoPicker photoPicker = null!;
 
     [SuppressMessage("Usage", "BL0005:Component parameter should not be set outside of its component.")]
-    protected override EditRat CreatePage()
+    protected override EditRatViewModel CreatePage()
     {
         this.ratsRepository = new MemoryRatsRepository(this.backplane);
         this.littersRepository = new MemoryLittersRepository(this.backplane);
@@ -49,7 +49,6 @@ public class EditRatTests : RazorPageTests<EditRat>
             MediaRepository = this.mediaRepository,
             PhotoPicker = this.photoPicker,
             ErrorContext = new ErrorContext(),
-            JsRuntime = new NullJsRuntime(),
             Nav = this.nav
         };
     }
@@ -60,7 +59,7 @@ public class EditRatTests : RazorPageTests<EditRat>
         var rat = this.faker.Rat(id: this.Page.Id);
         this.ratsRepository.Rats[rat.Id] = rat;
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.ShouldSatisfyAllConditions(
             page => page.Rat.ShouldBe(rat),
@@ -89,7 +88,7 @@ public class EditRatTests : RazorPageTests<EditRat>
     {
         var rat = this.faker.Rat(id: this.Page.Id);
         this.ratsRepository.Rats[rat.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         var newSex = this.faker.PickNonDefault<Sex>();
         this.Page.RatForm.Name = this.faker.Lorem.Word();
@@ -113,7 +112,7 @@ public class EditRatTests : RazorPageTests<EditRat>
     {
         var rat = this.faker.Rat(id: this.Page.Id);
         this.ratsRepository.Rats[rat.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         if (nameMissing)
         {
@@ -140,7 +139,7 @@ public class EditRatTests : RazorPageTests<EditRat>
     {
         var rat = this.faker.Rat(id: this.Page.Id);
         this.ratsRepository.Rats[rat.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         var newSex = this.faker.PickNonDefault<Sex>();
         this.Page.RatForm.Name = this.faker.Lorem.Word();
@@ -162,7 +161,7 @@ public class EditRatTests : RazorPageTests<EditRat>
     {
         var rat = this.faker.Rat(id: this.Page.Id);
         this.ratsRepository.Rats[rat.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.RatForm.Sex = Sex.Doe.ToString();
         await this.Page.NewLitter();
@@ -180,7 +179,7 @@ public class EditRatTests : RazorPageTests<EditRat>
     {
         var rat = this.faker.Rat(id: this.Page.Id);
         this.ratsRepository.Rats[rat.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.RatForm.Sex = Sex.Buck.ToString();
         await this.Page.NewLitter();
@@ -197,7 +196,7 @@ public class EditRatTests : RazorPageTests<EditRat>
     {
         var rat = this.faker.Rat(id: this.Page.Id);
         this.ratsRepository.Rats[rat.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         await this.Page.DeleteRat();
         
@@ -210,7 +209,7 @@ public class EditRatTests : RazorPageTests<EditRat>
     {
         var rat = this.faker.Rat(id: this.Page.Id);
         this.ratsRepository.Rats[rat.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RequestDeleteRat();
 
@@ -233,7 +232,7 @@ public class EditRatTests : RazorPageTests<EditRat>
     {
         var rat = this.faker.Rat(id: this.Page.Id);
         this.ratsRepository.Rats[rat.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RequestDeleteRat();
         this.Page.CancelPendingAction();
@@ -258,7 +257,7 @@ public class EditRatTests : RazorPageTests<EditRat>
             StoredHeight = 100,
             Data = new byte[] { 0xFF, 0xD8, 0xFF }
         };
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RequestDeleteRat();
         await this.Page.ConfirmPendingAction();
@@ -274,7 +273,7 @@ public class EditRatTests : RazorPageTests<EditRat>
         this.backplane.Seed(owner);
         var rat = this.faker.Rat(id: this.Page.Id, owner: owner);
         this.ratsRepository.Rats[this.Page.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RequestRemoveOwner();
 
@@ -303,7 +302,7 @@ public class EditRatTests : RazorPageTests<EditRat>
             StoredHeight = 100,
             Data = new byte[] { 0xFF, 0xD8, 0xFF }
         };
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RequestDeletePhoto();
 
@@ -370,7 +369,7 @@ public class EditRatTests : RazorPageTests<EditRat>
         var owner = this.faker.Owner(this.faker.Id());
         this.ownersRepository.Seed(owner);
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.OpenOwnerSearch();
         this.Page.OwnerSearchTerm = owner.Name;
@@ -390,7 +389,7 @@ public class EditRatTests : RazorPageTests<EditRat>
         var rat = this.faker.Rat(id: this.Page.Id, owned: true);
         this.ratsRepository.Rats[rat.Id] = rat; // TODO replace with ratrepository.seed
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RatForm.Owned = false; // Edit rat
         await this.Page.AddOwner();
@@ -404,7 +403,7 @@ public class EditRatTests : RazorPageTests<EditRat>
         var rat = this.faker.Rat(id: this.Page.Id, owned: false);
         this.ratsRepository.Rats[rat.Id] = rat; // TODO replace with ratrepository.seed
         
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         await this.Page.AddOwner();
 
@@ -420,7 +419,7 @@ public class EditRatTests : RazorPageTests<EditRat>
         var rat = this.faker.Rat(id: this.Page.Id, owner: owner);
         this.ratsRepository.Rats[this.Page.Id] = rat; // TODO replace with ratrepository.seed
         
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         this.Page.Rat.ShouldSatisfyAllConditions(
             loadedRat => loadedRat.OwnerId.ShouldBe(owner.Id),
             loadedRat => loadedRat.OwnerName.ShouldBe(owner.Name),
@@ -447,7 +446,7 @@ public class EditRatTests : RazorPageTests<EditRat>
         var deathReason = this.faker.DeathReason();
         this.backplane.Seed(deathReason);
         
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.DeathReasonOptions.ShouldContain(deathReason);
     }
@@ -460,7 +459,7 @@ public class EditRatTests : RazorPageTests<EditRat>
         this.backplane.Seed(visible);
         this.backplane.Seed(hidden);
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.DeathReasonOptions.ShouldContain(visible);
         this.Page.DeathReasonOptions.ShouldNotContain(hidden);
@@ -475,7 +474,7 @@ public class EditRatTests : RazorPageTests<EditRat>
         rat.DeathReason = new RatDeathReason(hidden.Id, hidden.Reason);
         this.ratsRepository.Rats[rat.Id] = rat;
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.DeathReasonOptions.ShouldContain(hidden);
         this.Page.RatForm.DeathReasonId.ShouldBe(hidden.Id);
@@ -492,7 +491,7 @@ public class EditRatTests : RazorPageTests<EditRat>
         var rat = this.faker.Rat(id: this.Page.Id);
         this.ratsRepository.Rats[rat.Id] = rat;
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RatForm.Dead = true;
         await this.Page.SaveAndGoBack();
@@ -511,7 +510,7 @@ public class EditRatTests : RazorPageTests<EditRat>
             this.backplane.Seed(this.faker.DeathReason());
         }
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         var selectedReason = this.faker.PickRandom(this.Page.DeathReasonOptions);
         this.Page.RatForm.Dead = true;
@@ -531,7 +530,7 @@ public class EditRatTests : RazorPageTests<EditRat>
         rat.PhotoId = null;
         this.ratsRepository.Rats[rat.Id] = rat;
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.Photo.ShouldBeNull();
         this.Page.PhotoMissing.ShouldBeFalse();
@@ -554,7 +553,7 @@ public class EditRatTests : RazorPageTests<EditRat>
             Data = new byte[] { 0xFF, 0xD8, 0xFF }
         };
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.Photo.ShouldNotBeNull();
         this.Page.Photo.Id.ShouldBe(expectedPhotoId);
@@ -568,7 +567,7 @@ public class EditRatTests : RazorPageTests<EditRat>
         rat.PhotoId = MediaIds.RatProfilePhoto(rat.Id);
         this.ratsRepository.Rats[rat.Id] = rat;
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.Photo.ShouldBeNull();
         this.Page.PhotoMissing.ShouldBeTrue();
@@ -589,7 +588,7 @@ public class EditRatTests : RazorPageTests<EditRat>
     {
         var rat = this.faker.Rat(id: this.Page.Id);
         this.ratsRepository.Rats[rat.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.photoPicker.NextResult = new PhotoPickResult
         {
@@ -607,7 +606,7 @@ public class EditRatTests : RazorPageTests<EditRat>
     {
         var rat = this.faker.Rat(id: this.Page.Id);
         this.ratsRepository.Rats[rat.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.photoPicker.NextResult = new PhotoPickResult
         {
@@ -627,7 +626,7 @@ public class EditRatTests : RazorPageTests<EditRat>
     {
         var rat = this.faker.Rat(id: this.Page.Id);
         this.ratsRepository.Rats[rat.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         var profile = await this.profileRepository.GetDefaultProfile();
         profile.Photo.MaxResolution = 500;
@@ -654,7 +653,7 @@ public class EditRatTests : RazorPageTests<EditRat>
     {
         var rat = this.faker.Rat(id: this.Page.Id);
         this.ratsRepository.Rats[rat.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.photoPicker.NextResult = new PhotoPickResult
         {

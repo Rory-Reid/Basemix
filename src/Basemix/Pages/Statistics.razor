@@ -1,4 +1,4 @@
-@page "/stats"
+﻿@page "/stats"
 @using System.Globalization
 @using Basemix.Lib
 
@@ -9,7 +9,7 @@
 
 <br />
 
-@if (Stats.BredLitters.TotalBredRats > 0)
+@if (Vm.Stats.BredLitters.TotalBredRats > 0)
 {
     <h2>My litters</h2>
     
@@ -20,29 +20,29 @@
     </p>
 
     <p>
-        Total bred: @Stats.BredLitters.TotalBredRats rats (@Stats.BredLitters.TotalBucks bucks & @Stats.BredLitters.TotalDoes does)<br/>
-        Total not recorded dead: @Stats.BredLitters.TotalNotRecordedDead rats <br/>
-        @if (Stats.BredLitters.LongestLife.TotalDays > 0)
+        Total bred: @Vm.Stats.BredLitters.TotalBredRats rats (@Vm.Stats.BredLitters.TotalBucks bucks & @Vm.Stats.BredLitters.TotalDoes does)<br/>
+        Total not recorded dead: @Vm.Stats.BredLitters.TotalNotRecordedDead rats <br/>
+        @if (Vm.Stats.BredLitters.LongestLife.TotalDays > 0)
         {
-            @($"Longest life of a bred rat: {Yearify(Stats.BredLitters.LongestLife)} years ({Stats.BredLitters.LongestLife.TotalDays} days)") <br />
+            @($"Longest life of a bred rat: {Vm.Yearify(Vm.Stats.BredLitters.LongestLife)} years ({Vm.Stats.BredLitters.LongestLife.TotalDays} days)") <br />
         }
-        @if (Stats.BredLitters.AverageAge.TotalDays > 0)
+        @if (Vm.Stats.BredLitters.AverageAge.TotalDays > 0)
         {
-            @($"Average age of bred rats: {Yearify(Stats.BredLitters.AverageAge)} years ({Stats.BredLitters.AverageAge.TotalDays} days)") <br/>
+            @($"Average age of bred rats: {Vm.Yearify(Vm.Stats.BredLitters.AverageAge)} years ({Vm.Stats.BredLitters.AverageAge.TotalDays} days)") <br/>
         }
-        Average gestation period: @Stats.BredLitters.AverageGestationDays.TotalDays days <br/>
-        Total rehomed: @Stats.BredLitters.TotalRehomed rats <br/>
-        Smallest litter: @Stats.BredLitters.SmallestLitter rats <br/>
-        Biggest litter: @Stats.BredLitters.BiggestLitter rats <br/>
-        Average litter size: @Math.Round(Stats.BredLitters.AverageLitterSize, 2) rats <br/>
-        @if (Stats.BredLitters.TotalStillborn > 0)
+        Average gestation period: @Vm.Stats.BredLitters.AverageGestationDays.TotalDays days <br/>
+        Total rehomed: @Vm.Stats.BredLitters.TotalRehomed rats <br/>
+        Smallest litter: @Vm.Stats.BredLitters.SmallestLitter rats <br/>
+        Biggest litter: @Vm.Stats.BredLitters.BiggestLitter rats <br/>
+        Average litter size: @Math.Round(Vm.Stats.BredLitters.AverageLitterSize, 2) rats <br/>
+        @if (Vm.Stats.BredLitters.TotalStillborn > 0)
         {
-            @($"Total stillborn: {Stats.BredLitters.TotalStillborn}") <br/>
+            @($"Total stillborn: {Vm.Stats.BredLitters.TotalStillborn}") <br/>
         }
     </p>
 }
 
-@if (Stats.OwnedRats.Total > 0)
+@if (Vm.Stats.OwnedRats.Total > 0)
 {
     <h2>My rats</h2>
     
@@ -53,22 +53,22 @@
     </p>
     
     <p>
-        Total: @Stats.OwnedRats.Total rats (@Stats.OwnedRats.TotalBucks bucks & @Stats.OwnedRats.TotalDoes does)<br/>
-        Total not recorded dead: @Stats.OwnedRats.TotalNotRecordedDead rats <br/>
-        @if (Stats.OwnedRats.LongestLife.TotalDays > 0)
+        Total: @Vm.Stats.OwnedRats.Total rats (@Vm.Stats.OwnedRats.TotalBucks bucks & @Vm.Stats.OwnedRats.TotalDoes does)<br/>
+        Total not recorded dead: @Vm.Stats.OwnedRats.TotalNotRecordedDead rats <br/>
+        @if (Vm.Stats.OwnedRats.LongestLife.TotalDays > 0)
         {
-            @($"Longest life: {Yearify(Stats.OwnedRats.LongestLife)} years ({Stats.OwnedRats.LongestLife.TotalDays} days)") <br/>
+            @($"Longest life: {Vm.Yearify(Vm.Stats.OwnedRats.LongestLife)} years ({Vm.Stats.OwnedRats.LongestLife.TotalDays} days)") <br/>
         }
-        @if (Stats.OwnedRats.AverageAge.TotalDays > 0)
+        @if (Vm.Stats.OwnedRats.AverageAge.TotalDays > 0)
         {
-            @($"Average age: {Yearify(Stats.OwnedRats.AverageAge)} years ({Stats.OwnedRats.AverageAge.TotalDays} days)") <br/>
+            @($"Average age: {Vm.Yearify(Vm.Stats.OwnedRats.AverageAge)} years ({Vm.Stats.OwnedRats.AverageAge.TotalDays} days)") <br/>
         }
         
-        Most common variety: @Stats.OwnedRats.MostCommonVariety (@Stats.OwnedRats.MostCommonVarietyCount rats)<br/>
+        Most common variety: @Vm.Stats.OwnedRats.MostCommonVariety (@Vm.Stats.OwnedRats.MostCommonVarietyCount rats)<br/>
     </p>
 }
 
-@if (Stats.Owners.TopOwners.Count > 0)
+@if (Vm.Stats.Owners.TopOwners.Count > 0)
 {
     <h2>Owners</h2>
     <p>
@@ -80,7 +80,7 @@
 
     <p>Top owners:</p>
     <ol>
-        @foreach (var owner in Stats.Owners.TopOwners)
+        @foreach (var owner in Vm.Stats.Owners.TopOwners)
         {
             <li>@owner.Name (@owner.RatCount rats)</li>
         }
@@ -90,8 +90,8 @@
 <h2>System stats</h2>
 
 <p>
-    Total rats in database: @Stats.System.TotalRats (@Stats.System.TotalOwnedRats owned)<br/>
-    Total litters in database: @Stats.System.TotalLitters (@Stats.System.TotalBredLitters bred)<br/>
-    Total owners in database: @Stats.System.TotalOwners<br/>
-    Database created on: @Stats.System.DatabaseCreatedOn.ToLocalizedString()
+    Total rats in database: @Vm.Stats.System.TotalRats (@Vm.Stats.System.TotalOwnedRats owned)<br/>
+    Total litters in database: @Vm.Stats.System.TotalLitters (@Vm.Stats.System.TotalBredLitters bred)<br/>
+    Total owners in database: @Vm.Stats.System.TotalOwners<br/>
+    Database created on: @Vm.Stats.System.DatabaseCreatedOn.ToLocalizedString()
 </p>

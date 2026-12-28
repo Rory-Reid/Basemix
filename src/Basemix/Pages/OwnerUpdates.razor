@@ -1,7 +1,7 @@
-@page "/rats/{RatId:long}/updates"
+﻿@page "/rats/{RatId:long}/updates"
 @using Basemix.Lib
 
-@if (!RatLoaded)
+@if (!Vm.RatLoaded)
 {
     <BackButton/>
     <hr/>
@@ -12,51 +12,51 @@ else
     <BackButton/>
     <hr/>
 
-    <h1>Owner updates for @(RatName ?? "Unnamed rat")</h1>
+    <h1>Owner updates for @(Vm.RatName ?? "Unnamed rat")</h1>
 
-    @if (!string.IsNullOrEmpty(this.ErrorMessage))
+    @if (!string.IsNullOrEmpty(Vm.ErrorMessage))
     {
         <div class="alert alert-danger" role="alert">
-            @this.ErrorMessage
+            @Vm.ErrorMessage
         </div>
     }
 
-    @if (!string.IsNullOrEmpty(this.StatusMessage))
+    @if (!string.IsNullOrEmpty(Vm.StatusMessage))
     {
         <div class="alert alert-success" role="alert">
-            @this.StatusMessage
+            @Vm.StatusMessage
         </div>
     }
 
     <h2>Add an update</h2>
     <div class="mb-3">
         <label for="newUpdateDateInput" class="form-label">Date</label>
-        <input id="newUpdateDateInput" type="date" class="form-control" @bind="this.NewUpdateDate"/>
+        <input id="newUpdateDateInput" type="date" class="form-control" @bind="Vm.NewUpdateDate"/>
     </div>
     <div class="mb-3">
         <label for="newUpdateTextInput" class="form-label">Update</label>
-        <textarea id="newUpdateTextInput" class="form-control" rows="6" @bind="this.NewUpdateText"></textarea>
+        <textarea id="newUpdateTextInput" class="form-control" rows="6" @bind="Vm.NewUpdateText"></textarea>
     </div>
-    <button class="btn btn-primary" @onclick="this.AddUpdate">
+    <button class="btn btn-primary" @onclick="Vm.AddUpdate">
         <span class="oi oi-plus"></span> Add update
     </button>
 
     <h2 class="mt-4">Updates</h2>
 
-    @if (!this.Updates.Any())
+    @if (!Vm.Updates.Any())
     {
         <p class="text-muted">No updates yet.</p>
     }
     else
     {
-        @foreach (var update in this.Updates)
+        @foreach (var update in Vm.Updates)
         {
             <div class="card mb-3">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    @if (this.EditingUpdateId == update.Id)
+                    @if (Vm.EditingUpdateId == update.Id)
                     {
                         <input id="editUpdateDateInput" type="date" class="form-control form-control-sm"
-                               style="max-width: 14rem" @bind="this.EditingUpdateDate"/>
+                               style="max-width: 14rem" @bind="Vm.EditingUpdateDate"/>
                     }
                     else
                     {
@@ -64,35 +64,35 @@ else
                     }
 
                     <div class="d-inline-flex gap-1">
-                        @if (this.EditingUpdateId == update.Id)
+                        @if (Vm.EditingUpdateId == update.Id)
                         {
                             <button class="btn btn-sm btn-success" title="Save" aria-label="Save update"
-                                    @onclick="this.SaveEdit">
+                                    @onclick="Vm.SaveEdit">
                                 <span class="oi oi-check"></span><span class="d-none d-md-inline"> Save</span>
                             </button>
                             <button class="btn btn-sm btn-secondary" title="Cancel" aria-label="Cancel edit"
-                                    @onclick="this.CancelEdit">
+                                    @onclick="Vm.CancelEdit">
                                 <span class="oi oi-x"></span><span class="d-none d-md-inline"> Cancel</span>
                             </button>
                         }
                         else
                         {
                             <button class="btn btn-sm btn-primary" title="Edit update" aria-label="Edit update"
-                                    @onclick="() => this.BeginEdit(update)">
+                                    @onclick="() => Vm.BeginEdit(update)">
                                 <span class="oi oi-pencil"></span><span class="d-none d-md-inline"> Edit</span>
                             </button>
                             <button class="btn btn-sm btn-danger" title="Delete update" aria-label="Delete update"
-                                    @onclick="() => this.RequestDeleteUpdate(update)">
+                                    @onclick="() => Vm.RequestDeleteUpdate(update)">
                                 <span class="oi oi-trash"></span><span class="d-none d-md-inline"> Delete</span>
                             </button>
                         }
                     </div>
                 </div>
                 <div class="card-body">
-                    @if (this.EditingUpdateId == update.Id)
+                    @if (Vm.EditingUpdateId == update.Id)
                     {
                         <textarea id="editUpdateTextInput" class="form-control" rows="6"
-                                  @bind="this.EditingUpdateText"></textarea>
+                                  @bind="Vm.EditingUpdateText"></textarea>
                     }
                     else
                     {
@@ -103,5 +103,5 @@ else
         }
     }
 
-    <ConfirmDialog Prompt="PendingConfirmation" OnConfirm="ConfirmPendingAction" OnCancel="CancelPendingAction"/>
+    <ConfirmDialog Prompt="Vm.PendingConfirmation" OnConfirm="Vm.ConfirmPendingAction" OnCancel="Vm.CancelPendingAction"/>
 }

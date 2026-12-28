@@ -1,6 +1,6 @@
-@page "/owners/{Id:long}/edit"
+﻿@page "/owners/{Id:long}/edit"
 
-@if (!OwnerLoaded)
+@if (!Vm.OwnerLoaded)
 {
     <BackButton />
     <hr />
@@ -8,34 +8,34 @@
 }
 else
 {
-    <SaveHeader OnSave="SaveAndGoBack" />
+    <SaveHeader OnSave="Vm.SaveAndGoBack" />
     
-    <h1>Editing @Owner.Name</h1>
+    <h1>Editing @Vm.Owner.Name</h1>
     
     <dl class="row">
         <dt class="col-sm-2">Name</dt>
         <dd class="col-sm-9">
-            <input class="form-control" type="text" id="nameInput" @bind="Owner.Name" />
+            <input class="form-control" type="text" id="nameInput" @bind="Vm.Owner.Name" />
         </dd>
         
         <dt class="col-sm-2">Email</dt>
         <dd class="col-sm-9">
-            <input class="form-control" type="email" id="emailInput" @bind="Owner.Email" />
+            <input class="form-control" type="email" id="emailInput" @bind="Vm.Owner.Email" />
         </dd>
         
         <dt class="col-sm-2">Phone</dt>
         <dd class="col-sm-9">
-            <input class="form-control" type="tel" id="phoneInput" @bind="Owner.Phone"/>
+            <input class="form-control" type="tel" id="phoneInput" @bind="Vm.Owner.Phone"/>
         </dd>
         
         <dt class="col-sm-2">Notes</dt>
         <dd class="col-sm-9">
-            <textarea style="box-sizing: border-box;width: 100%" wrap="hard" id="notesInput" rows="5" @bind="Owner.Notes"></textarea>
+            <textarea style="box-sizing: border-box;width: 100%" wrap="hard" id="notesInput" rows="5" @bind="Vm.Owner.Notes"></textarea>
         </dd>
     </dl>
     
-    <SaveDeleteFooter OnDelete="RequestDelete" OnSave="SaveAndGoBack" />
+    <SaveDeleteFooter OnDelete="Vm.RequestDelete" OnSave="Vm.SaveAndGoBack" />
 
-    <ConfirmDialog Prompt="PendingConfirmation" OnConfirm="ConfirmPendingAction" OnCancel="CancelPendingAction" />
+    <ConfirmDialog Prompt="Vm.PendingConfirmation" OnConfirm="Vm.ConfirmPendingAction" OnCancel="Vm.CancelPendingAction" />
 }
 

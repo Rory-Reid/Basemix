@@ -1,19 +1,19 @@
 using System.Diagnostics.CodeAnalysis;
-using Basemix.Pages;
+using Basemix.Owners;
 using Basemix.Tests.sdk;
 using Bogus;
 using Shouldly;
 
 namespace Basemix.Tests.UI.Pages.Owners;
 
-public class OwnerProfileTests : RazorPageTests<OwnerProfile>
+public class OwnerProfileTests : ViewModelTests<OwnerProfileViewModel>
 {
     private readonly Faker faker = new();
     private readonly TestNavigationManager nav = new();
     private MemoryOwnersRepository repository = null!;
     
     [SuppressMessage("Usage", "BL0005:Component parameter should not be set outside of its component.")]
-    protected override OwnerProfile CreatePage()
+    protected override OwnerProfileViewModel CreatePage()
     {
         var backplane = new MemoryPersistenceBackplane();
         this.repository = new MemoryOwnersRepository(backplane);
@@ -31,7 +31,7 @@ public class OwnerProfileTests : RazorPageTests<OwnerProfile>
         var owner = this.faker.Owner(id: this.Page.Id);
         this.repository.Seed(owner);
         
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.Owner.ShouldBeEquivalentTo(owner);
     }
@@ -42,7 +42,7 @@ public class OwnerProfileTests : RazorPageTests<OwnerProfile>
         var owner = this.faker.Owner(id: this.Page.Id);
         this.repository.Seed(owner);
         
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.OwnerLoaded.ShouldBeTrue();
     }

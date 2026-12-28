@@ -1,4 +1,5 @@
 using Basemix.Components;
+using Basemix.Shared;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;

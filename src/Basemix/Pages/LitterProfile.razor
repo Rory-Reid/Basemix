@@ -1,8 +1,8 @@
-@page "/litters/{Id:long}"
+﻿@page "/litters/{Id:long}"
 @using Basemix.Lib.Rats
 @using Basemix.Lib
 
-@if (!LitterLoaded)
+@if (!Vm.LitterLoaded)
 {
     <BackButton />
     <hr />
@@ -10,53 +10,53 @@
 }
 else
 {
-    <EditHeader OnEdit="@(() => Nav.NavigateTo($"/litters/{Id}/edit"))"/>
+    <EditHeader OnEdit="Vm.Edit"/>
 
-    <h1>@(LitterName())</h1>
+    <h1>@(Vm.LitterName())</h1>
 
     <dl class="row">
         <dt class="col-sm-2">Dam</dt>
         <dd class="col-sm-9">
-            @if (HasDam)
+            @if (Vm.HasDam)
             {
-                <a href="/rats/@Litter.DamId?.Value">@(Litter.DamName ?? "Unnamed Dam")</a>
+                <a href="/rats/@Vm.Litter.DamId?.Value">@(Vm.Litter.DamName ?? "Unnamed Dam")</a>
             }
             else
             {
-                <AddOrSearchButtons OnAdd="@(() => AddParent(Sex.Doe))" OnSearch="OpenDamSearch"/>
+                <AddOrSearchButtons OnAdd="@(() => Vm.AddParent(Sex.Doe))" OnSearch="Vm.OpenDamSearch"/>
             }
         </dd>
 
 
         <dt class="col-sm-2">Sire</dt>
         <dd class="col-sm-9">
-            @if (HasSire)
+            @if (Vm.HasSire)
             {
-                <a href="/rats/@Litter.SireId?.Value">@(Litter.SireName ?? "Unnamed Sire")</a>
+                <a href="/rats/@Vm.Litter.SireId?.Value">@(Vm.Litter.SireName ?? "Unnamed Sire")</a>
             }
             else
             {
-                <AddOrSearchButtons OnAdd="@(() => AddParent(Sex.Buck))" OnSearch="OpenSireSearch"/>
+                <AddOrSearchButtons OnAdd="@(() => Vm.AddParent(Sex.Buck))" OnSearch="Vm.OpenSireSearch"/>
             }
         </dd>
 
         <dt class="col-sm-2">Date of Pairing</dt>
-        <dd class="col-sm-9">@Litter.DateOfPairing.ToLocalizedString()</dd>
+        <dd class="col-sm-9">@Vm.Litter.DateOfPairing.ToLocalizedString()</dd>
         
         <dt class="col-sm-2">Date of Birth</dt>
-        <dd class="col-sm-9">@Litter.DateOfBirth.ToLocalizedString()</dd>
+        <dd class="col-sm-9">@Vm.Litter.DateOfBirth.ToLocalizedString()</dd>
         
-        @if (Litter.Stillborn > 0)
+        @if (Vm.Litter.Stillborn > 0)
         {
             <dt class="col-sm-2">Stillborn</dt>
-            <dd class="col-sm-9">@Litter.Stillborn</dd>
+            <dd class="col-sm-9">@Vm.Litter.Stillborn</dd>
         }
 
-        @if (!string.IsNullOrEmpty(Litter.Notes))
+        @if (!string.IsNullOrEmpty(Vm.Litter.Notes))
         {
             <dt class="col-sm-2">Notes</dt>
             <dd class="col-sm-9">
-                @foreach (var line in Litter.Notes.Split("\n"))
+                @foreach (var line in Vm.Litter.Notes.Split("\n"))
                 {
                     <p>@line</p>
                 }
@@ -64,34 +64,34 @@ else
         }
     </dl>
     
-    @if (Estimates.IsRelevant(Now))
+    @if (Vm.Estimates.IsRelevant(Vm.Now))
     {
         <h2>Estimates</h2>
         <dl class="row">
-            @if (Estimates.EarliestDateOfBirth.HasValue)
+            @if (Vm.Estimates.EarliestDateOfBirth.HasValue)
             {
                 <dt class="col-sm-2">Earliest Birth</dt>
-                <dd class="col-sm-9">@Estimates.EarliestDateOfBirth.ToLocalizedString()</dd>
+                <dd class="col-sm-9">@Vm.Estimates.EarliestDateOfBirth.ToLocalizedString()</dd>
             }
-            @if (Estimates.LatestDateOfBirth.HasValue)
+            @if (Vm.Estimates.LatestDateOfBirth.HasValue)
             {
                 <dt class="col-sm-2">Latest Birth</dt>
-                <dd class="col-sm-9">@Estimates.LatestDateOfBirth.ToLocalizedString()</dd>
+                <dd class="col-sm-9">@Vm.Estimates.LatestDateOfBirth.ToLocalizedString()</dd>
             }
-            @if (Estimates.EarliestFullyWeanedDate.HasValue)
+            @if (Vm.Estimates.EarliestFullyWeanedDate.HasValue)
             {
                 <dt class="col-sm-2">Weaned after</dt>
-                <dd class="col-sm-9">@Estimates.EarliestFullyWeanedDate.ToLocalizedString()</dd>
+                <dd class="col-sm-9">@Vm.Estimates.EarliestFullyWeanedDate.ToLocalizedString()</dd>
             }
-            @if (Estimates.EarliestSeparateSexesDate.HasValue)
+            @if (Vm.Estimates.EarliestSeparateSexesDate.HasValue)
             {
                 <dt class="col-sm-2">Separate sexes after</dt>
-                <dd class="col-sm-9">@Estimates.EarliestSeparateSexesDate.ToLocalizedString()</dd>
+                <dd class="col-sm-9">@Vm.Estimates.EarliestSeparateSexesDate.ToLocalizedString()</dd>
             }
-            @if (Estimates.EarliestRehomeDate.HasValue)
+            @if (Vm.Estimates.EarliestRehomeDate.HasValue)
             {
                 <dt class="col-sm-2">Rehome after</dt>
-                <dd class="col-sm-9">@Estimates.EarliestRehomeDate.ToLocalizedString()</dd>
+                <dd class="col-sm-9">@Vm.Estimates.EarliestRehomeDate.ToLocalizedString()</dd>
             }
         </dl>
     }
@@ -106,9 +106,9 @@ else
         </tr>
         </thead>
         <tbody>
-        @foreach (var rat in Litter.Offspring)
+        @foreach (var rat in Vm.Litter.Offspring)
         {
-            <tr @onclick="@(() => OpenRatProfile(rat.Id))">
+            <tr @onclick="@(() => Vm.OpenRatProfile(rat.Id))">
                 <td>@(rat.Name ?? "Unnamed")</td>
                 <td>@rat.OwnerName</td>
             </tr>
@@ -116,10 +116,10 @@ else
         </tbody>
     </table>
 
-    <AddOrSearchButtons OnAdd="AddOffspring" OnSearch="OpenOffspringSearch"/>
+    <AddOrSearchButtons OnAdd="Vm.AddOffspring" OnSearch="Vm.OpenOffspringSearch"/>
 }
 
-@if (ShowRatSearch)
+@if (Vm.ShowRatSearch)
 {
     <div class="modal" tabindex="-1" style="display:block" role="dialog">
         <div class="modal-dialog">
@@ -127,15 +127,15 @@ else
                 <div class="modal-header">
                     <h3 class="modal-title">Find a rat</h3>
                     <button type="button" class="btn btn-close"
-                            @onclick="@(() => ShowRatSearch = false)">
+                            @onclick="@(() => Vm.ShowRatSearch = false)">
                     </button>
                 </div>
 
                 <div class="modal-body">
                     <div class="input-group mb-3">
-                        <input id="ratSearchInput" type="text" class="form-control" @bind="RatSearchTerm" placeholder="Search for a rat here"/>
+                        <input id="ratSearchInput" type="text" class="form-control" @bind="Vm.RatSearchTerm" placeholder="Search for a rat here"/>
                         <div class="input-group-append">
-                            <button class="btn btn-primary" @onclick="Search">
+                            <button class="btn btn-primary" @onclick="Vm.Search">
                                 <span class="oi oi-magnifying-glass"></span>
                             </button>
                         </div>
@@ -150,9 +150,9 @@ else
                         </tr>
                         </thead>
                         <tbody>
-                        @foreach (var rat in RatSearchResults)
+                        @foreach (var rat in Vm.RatSearchResults)
                         {
-                            <tr @onclick="@(() => SetResult(rat))">
+                            <tr @onclick="@(() => Vm.SetResult(rat))">
                                 <th scope="row">@(rat.Name ?? "Unnamed")</th>
                                 <td>@(rat.Sex.ToString() ?? "-")</td>
                                 <td>@(rat.DateOfBirth.ToLocalizedString() ?? "-")</td>

@@ -1,4 +1,4 @@
-namespace Basemix.Components;
+namespace Basemix.Shared;
 
 /// <summary>
 /// A request for the user to explicitly confirm a destructive action.

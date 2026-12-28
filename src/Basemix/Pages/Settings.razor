@@ -1,7 +1,7 @@
-@page "/settings"
+﻿@page "/settings"
 @using Basemix.Lib.Pedigrees
 
-@if (!SettingsLoaded)
+@if (!Vm.SettingsLoaded)
 {
     <BackButton/>
     <hr/>
@@ -11,14 +11,14 @@
 }
 else
 {
-    <SaveHeader OnSave="SaveAndGoBack"/>
+    <SaveHeader OnSave="Vm.SaveAndGoBack"/>
 
-    @if (this.ShowError)
+    @if (Vm.ShowError)
     {
         <div class="alert alert-danger" role="alert">
             Settings are invalid and could not be saved:
             <ul>
-                @foreach(var error in this.ErrorMessages)
+                @foreach(var error in Vm.ErrorMessages)
                 {
                     <li>@error</li>
                 }
@@ -34,7 +34,7 @@ else
     <dl class="row">
         <dt class="col-sm-4">Rattery Name</dt>
         <dd class="col-sm-9">
-            <input required class="form-control" @bind="Profile.RatteryName"/>
+            <input required class="form-control" @bind="Vm.Profile.RatteryName"/>
         </dd>
     </dl>
 
@@ -53,7 +53,7 @@ else
     <dl class="row">
         <dt class="col-sm-4">Show age in weeks up to (weeks)</dt>
         <dd class="col-sm-9">
-            <input type="number" class="form-control" @bind="Profile.AgeDisplay.WeeksBeforeMonths"/>
+            <input type="number" class="form-control" @bind="Vm.Profile.AgeDisplay.WeeksBeforeMonths"/>
             <small class="form-text text-muted">
                 Rat ages up to this age are displayed in weeks and days. Set to 0 to always use months and years.
             </small>
@@ -64,17 +64,17 @@ else
     <dl class="row">
         <dt class="col-sm-4">Footer Text</dt>
         <dd class="col-sm-9">
-            <input required class="form-control" @bind="Profile.Pedigree.Footer"/>
+            <input required class="form-control" @bind="Vm.Profile.Pedigree.Footer"/>
         </dd>
         
         <dt class="col-sm-4">Show rat sex</dt>
         <dd class="col-sm-9">
-            <input required type="checkbox" @bind="Profile.Pedigree.ShowSex"/>
+            <input required type="checkbox" @bind="Vm.Profile.Pedigree.ShowSex"/>
         </dd>
         
         <dt class="col-sm-4">PDF orientation</dt>
         <dd class="col-sm-9">
-            <select id="pedigreeOrientationInput" class="form-control" @bind="Profile.Pedigree.Pdf.Orientation">
+            <select id="pedigreeOrientationInput" class="form-control" @bind="Vm.Profile.Pedigree.Pdf.Orientation">
                 <option value="@PedigreeOrientation.LeftToRight">Left to right</option>
                 <option value="@PedigreeOrientation.RightToLeft">Right to left</option>
                 <option value="@PedigreeOrientation.TopToBottom">Top to bottom</option>
@@ -87,7 +87,7 @@ else
 
         <dt class="col-sm-4">Font family</dt>
         <dd class="col-sm-9">
-            @(Profile.Pedigree.Pdf.Font)
+            @(Vm.Profile.Pedigree.Pdf.Font)
             <small class="form-text text-muted">
                 Currently fixed. More fonts will be available in future.
             </small>
@@ -98,11 +98,11 @@ else
     <dl class="row">
         <dt class="col-sm-4">Max resolution (longest edge, px)</dt>
         <dd class="col-sm-9">
-            <input required type="number" class="form-control" @bind="Profile.Photo.MaxResolution"/>
+            <input required type="number" class="form-control" @bind="Vm.Profile.Photo.MaxResolution"/>
         </dd>
         <dt class="col-sm-4">Compress photos</dt>
         <dd class="col-sm-9">
-            <input type="checkbox" class="form-check-input" @bind="Profile.Photo.CompressionEnabled"/>
+            <input type="checkbox" class="form-check-input" @bind="Vm.Profile.Photo.CompressionEnabled"/>
         </dd>
     </dl>
 
@@ -110,23 +110,23 @@ else
     <dl class="row">
         <dt class="col-sm-4">DOB days after pairing (minimum)</dt>
         <dd class="col-sm-9">
-            <input required type="number" @bind="Profile.LitterEstimation.MinBirthDaysAfterPairing"/>
+            <input required type="number" @bind="Vm.Profile.LitterEstimation.MinBirthDaysAfterPairing"/>
         </dd>
         <dt class="col-sm-4">DOB days after pairing (maximum)</dt>
         <dd class="col-sm-9">
-            <input required type="number" @bind="Profile.LitterEstimation.MaxBirthDaysAfterPairing"/>
+            <input required type="number" @bind="Vm.Profile.LitterEstimation.MaxBirthDaysAfterPairing"/>
         </dd>
         <dt class="col-sm-4">Days after birth until fully weaned</dt>
         <dd class="col-sm-9">
-            <input required type="number" @bind="Profile.LitterEstimation.MinWeaningDaysAfterBirth"/>
+            <input required type="number" @bind="Vm.Profile.LitterEstimation.MinWeaningDaysAfterBirth"/>
         </dd>
         <dt class="col-sm-4">Days after birth until sex separation</dt>
         <dd class="col-sm-9">
-            <input required type="number" @bind="Profile.LitterEstimation.MinSeparationDaysAfterBirth"/>
+            <input required type="number" @bind="Vm.Profile.LitterEstimation.MinSeparationDaysAfterBirth"/>
         </dd>
         <dt class="col-sm-4">Days after birth until rehome</dt>
         <dd class="col-sm-9">
-            <input required type="number" @bind="Profile.LitterEstimation.MinRehomeDaysAfterBirth"/>
+            <input required type="number" @bind="Vm.Profile.LitterEstimation.MinRehomeDaysAfterBirth"/>
         </dd>
     </dl>
 }

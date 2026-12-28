@@ -1,5 +1,5 @@
-using Basemix.Lib.Statistics;
 using Basemix.Lib.Statistics.Persistence;
+using Basemix.Statistics;
 using Microsoft.AspNetCore.Components;
 
 namespace Basemix.Pages;
@@ -8,13 +8,14 @@ public partial class Statistics
 {
     [Inject] public IStatisticsRepository StatisticsRepository { get; set; } = null!;
 
-    public StatisticsOverview Stats { get; set; } = new();
+    public StatisticsViewModel Vm { get; private set; } = null!;
 
     protected override async Task OnParametersSetAsync()
     {
-        this.Stats = await this.StatisticsRepository.GetStatisticsOverview();
+        this.Vm = new StatisticsViewModel
+        {
+            StatisticsRepository = this.StatisticsRepository
+        };
+        await this.Vm.InitializeAsync();
     }
-
-    public static double Yearify(TimeSpan timeSpan) =>
-        Math.Round(timeSpan.TotalDays / 365, 2);
 }
