@@ -20,8 +20,8 @@ public partial class RatsPage : ContentPage
         {
             this.viewModel = ServiceHelper.GetRequiredService<RatsViewModel>();
             this.initialisingFilter = true;
-            this.HideDeceasedCheckBox.IsChecked = this.viewModel.Filter.RatsHideDeceased;
-            this.HideUnownedCheckBox.IsChecked = this.viewModel.Filter.RatsHideUnowned;
+            this.HideDeceasedSwitch.IsToggled = this.viewModel.Filter.RatsHideDeceased;
+            this.HideUnownedSwitch.IsToggled = this.viewModel.Filter.RatsHideUnowned;
             this.initialisingFilter = false;
             this.BindingContext = this.viewModel;
         }
@@ -52,15 +52,15 @@ public partial class RatsPage : ContentPage
         }
     }
 
-    private async void OnFilterChanged(object? sender, CheckedChangedEventArgs e)
+    private async void OnFilterChanged(object? sender, ToggledEventArgs e)
     {
         if (this.viewModel == null || this.initialisingFilter)
         {
             return;
         }
 
-        this.viewModel.Filter.RatsHideDeceased = this.HideDeceasedCheckBox.IsChecked;
-        this.viewModel.Filter.RatsHideUnowned = this.HideUnownedCheckBox.IsChecked;
+        this.viewModel.Filter.RatsHideDeceased = this.HideDeceasedSwitch.IsToggled;
+        this.viewModel.Filter.RatsHideUnowned = this.HideUnownedSwitch.IsToggled;
         await this.viewModel.Search();
         this.RefreshBindings();
     }

@@ -65,6 +65,54 @@ public class PedigreeAccordionViewModelTests
     }
 
     [Fact]
+    public void Replacing_rows_raises_property_changed()
+    {
+        var vm = new PedigreeAccordionViewModel();
+        vm.Load(CreateTree(), Sex.Buck);
+        var changes = new List<string?>();
+        vm.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+
+        vm.CollapseAll();
+
+        changes.ShouldContain(nameof(PedigreeAccordionViewModel.Rows));
+        vm.Rows.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Expand_all_expands_every_generation_in_one_pass()
+    {
+        var root = new Node
+        {
+            Id = 1,
+            Name = "Subject",
+            Sire = new Node
+            {
+                Id = 2,
+                Name = "Sire",
+                Sire = new Node
+                {
+                    Id = 3,
+                    Name = "Grandsire",
+                    Sire = new Node
+                    {
+                        Id = 4,
+                        Name = "Great-grandsire",
+                        Sire = new Node { Id = 5, Name = "Great-great-grandsire" }
+                    }
+                }
+            }
+        };
+        var vm = new PedigreeAccordionViewModel();
+        vm.Load(root, Sex.Buck);
+
+        vm.ExpandAll();
+
+        vm.Rows.Select(r => r.DisplayName).ShouldContain("Great-grandsire");
+        vm.Rows.Select(r => r.DisplayName).ShouldContain("Great-great-grandsire");
+        vm.Rows.Max(r => r.Depth).ShouldBe(4);
+    }
+
+    [Fact]
     public void Expand_all_and_collapse_all_update_rows()
     {
         var vm = new PedigreeAccordionViewModel();

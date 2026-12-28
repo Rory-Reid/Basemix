@@ -5,8 +5,8 @@
              Title="Death reasons"
              BackgroundColor="{StaticResource PageBg}">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="12">
+    <Grid RowDefinitions="Auto,*">
+        <VerticalStackLayout Grid.Row="0" Padding="16,16,16,8" Spacing="12">
             <VerticalStackLayout Spacing="4">
                 <Label x:Name="ErrorMessageLabel"
                        TextColor="{StaticResource Danger}"
@@ -44,8 +44,64 @@
                             Toggled="OnShowHiddenToggled" />
                 </Grid>
             </Border>
-
-            <VerticalStackLayout x:Name="ReasonsList" Spacing="8" />
         </VerticalStackLayout>
-    </ScrollView>
+
+        <CollectionView x:Name="ReasonsCollectionView"
+                        Grid.Row="1"
+                        Margin="16,0,16,16"
+                        SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,0,8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                                <Label Text="{Binding Reason}"
+                                       FontSize="16"
+                                       TextColor="{StaticResource TextPrimary}"
+                                       LineBreakMode="TailTruncation" />
+                                <HorizontalStackLayout Spacing="6">
+                                    <Border BackgroundColor="{StaticResource AccentTint}"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 6"
+                                            Padding="6,2">
+                                        <Label Text="{Binding TypeLabel}"
+                                               FontSize="12"
+                                               TextColor="{StaticResource TextSecondary}" />
+                                    </Border>
+                                    <Border BackgroundColor="{StaticResource PageBg}"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 6"
+                                            Padding="6,2"
+                                            IsVisible="{Binding IsHidden}">
+                                        <Label Text="Hidden"
+                                               FontSize="12"
+                                               TextColor="{StaticResource TextSecondary}" />
+                                    </Border>
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                            <HorizontalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                                <Button Text="&#xE3C9;"
+                                        Style="{StaticResource IconButton}"
+                                        SemanticProperties.Description="Rename reason"
+                                        IsVisible="{Binding CanRename}"
+                                        Clicked="OnRenameClicked"
+                                        CommandParameter="{Binding .}" />
+                                <Button Text="&#xE872;"
+                                        Style="{StaticResource DangerIconButton}"
+                                        SemanticProperties.Description="Delete reason"
+                                        IsVisible="{Binding CanDelete}"
+                                        Clicked="OnDeleteClicked"
+                                        CommandParameter="{Binding .}" />
+                                <Button Text="{Binding VisibilityGlyph}"
+                                        Style="{StaticResource IconButton}"
+                                        SemanticProperties.Description="{Binding VisibilityDescription}"
+                                        Clicked="OnToggleVisibilityClicked"
+                                        CommandParameter="{Binding .}" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
 </ContentPage>

@@ -15,7 +15,7 @@ public partial class NullableDateField : ContentView
     public NullableDateField()
     {
         this.InitializeComponent();
-        this.Picker.Date = null;
+        this.Picker.Date = DateTime.Today;
         this.UpdatePresentation(null);
     }
 
@@ -35,7 +35,7 @@ public partial class NullableDateField : ContentView
 
         field.syncing = true;
         var date = newValue as DateOnly?;
-        field.Picker.Date = date?.ToDateTime(TimeOnly.MinValue);
+        field.Picker.Date = date?.ToDateTime(TimeOnly.MinValue) ?? DateTime.Today;
         field.UpdatePresentation(date);
         field.syncing = false;
     }
@@ -54,11 +54,23 @@ public partial class NullableDateField : ContentView
         this.syncing = false;
     }
 
+    private void OnPickerUnfocused(object? sender, FocusEventArgs e)
+    {
+        if (this.Date == null && this.Picker.Date is { } dateTime)
+        {
+            this.syncing = true;
+            var date = DateOnly.FromDateTime(dateTime);
+            this.Date = date;
+            this.UpdatePresentation(date);
+            this.syncing = false;
+        }
+    }
+
     private void OnClearClicked(object? sender, EventArgs e)
     {
         this.syncing = true;
         this.Date = null;
-        this.Picker.Date = null;
+        this.Picker.Date = DateTime.Today;
         this.UpdatePresentation(null);
         this.syncing = false;
     }

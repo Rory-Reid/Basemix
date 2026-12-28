@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using Basemix.Lib.Pedigrees;
 using Basemix.Lib.Rats;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,7 +12,13 @@ public class PedigreeAccordionViewModel : ObservableObject
     private Node? root;
     private Sex? rootSex;
 
-    public ObservableCollection<PedigreeRow> Rows { get; } = new();
+    private List<PedigreeRow> rows = new();
+
+    public List<PedigreeRow> Rows
+    {
+        get => this.rows;
+        private set => this.SetProperty(ref this.rows, value);
+    }
 
     public void Load(Node root, Sex? ratSex)
     {
@@ -31,8 +36,26 @@ public class PedigreeAccordionViewModel : ObservableObject
 
     public void ExpandAll()
     {
+        if (this.root != null)
+        {
+            this.RegisterAllPaths(this.root, 0, "root");
+        }
+
         this.expansion.ExpandAll();
         this.Rebuild();
+    }
+
+    private void RegisterAllPaths(Node? value, int depth, string path)
+    {
+        this.expansion.Register(path, depth);
+        var hasChildren = depth < MaxDepth && value != null && (value.Sire != null || value.Dam != null);
+        if (!hasChildren)
+        {
+            return;
+        }
+
+        this.RegisterAllPaths(value!.Sire, depth + 1, $"{path}s");
+        this.RegisterAllPaths(value.Dam, depth + 1, $"{path}d");
     }
 
     public void CollapseAll()
@@ -43,16 +66,16 @@ public class PedigreeAccordionViewModel : ObservableObject
 
     private void Rebuild()
     {
-        this.Rows.Clear();
-        if (this.root == null)
+        var rows = new List<PedigreeRow>();
+        if (this.root != null)
         {
-            return;
+            this.AddNode(rows, this.root, 0, "root", true, this.rootSex, string.Empty, false);
         }
 
-        this.AddNode(this.root, 0, "root", true, this.rootSex, string.Empty, false);
+        this.Rows = rows;
     }
 
-    private void AddNode(Node? value, int depth, string path, bool isRoot, Sex? nodeSex, string ancestorPrefix, bool isLast)
+    private void AddNode(List<PedigreeRow> rows, Node? value, int depth, string path, bool isRoot, Sex? nodeSex, string ancestorPrefix, bool isLast)
     {
         this.expansion.Register(path, depth);
 
@@ -98,7 +121,7 @@ public class PedigreeAccordionViewModel : ObservableObject
                     ? "#D63384"
                     : "#0A53BE";
 
-        this.Rows.Add(new PedigreeRow
+        rows.Add(new PedigreeRow
         {
             Path = path,
             Depth = depth,
@@ -118,8 +141,8 @@ public class PedigreeAccordionViewModel : ObservableObject
 
         if (hasChildren && isExpanded)
         {
-            this.AddNode(value!.Sire, depth + 1, $"{path}s", false, Sex.Buck, childPrefix, false);
-            this.AddNode(value.Dam, depth + 1, $"{path}d", false, Sex.Doe, childPrefix, true);
+            this.AddNode(rows, value!.Sire, depth + 1, $"{path}s", false, Sex.Buck, childPrefix, false);
+            this.AddNode(rows, value.Dam, depth + 1, $"{path}d", false, Sex.Doe, childPrefix, true);
         }
     }
 }

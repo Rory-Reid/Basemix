@@ -35,7 +35,7 @@
                     </VerticalStackLayout>
 
                     <HorizontalStackLayout Spacing="8">
-                        <CheckBox IsChecked="{Binding PedigreeContext.ShowSex, Mode=TwoWay}" VerticalOptions="Center" />
+                        <Switch IsToggled="{Binding PedigreeContext.ShowSex, Mode=TwoWay}" VerticalOptions="Center" />
                         <Label Text="Show rat sex" Style="{StaticResource BodyText}" VerticalOptions="Center" />
                     </HorizontalStackLayout>
                 </VerticalStackLayout>

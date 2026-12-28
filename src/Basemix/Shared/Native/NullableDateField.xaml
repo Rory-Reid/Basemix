@@ -22,7 +22,8 @@
                             Opacity="0.02"
                             HorizontalOptions="Fill"
                             VerticalOptions="Fill"
-                            DateSelected="OnDateSelected" />
+                            DateSelected="OnDateSelected"
+                            Unfocused="OnPickerUnfocused" />
             </Grid>
             <Button x:Name="ClearButton"
                     Grid.Column="2"

@@ -19,8 +19,8 @@
        Shell.TitleColor="White">
 
     <Shell.FlyoutContent>
-        <Grid ColumnDefinitions="*,1" BackgroundColor="{StaticResource Surface}">
-            <ScrollView Grid.Column="0">
+        <Grid BackgroundColor="{StaticResource Surface}">
+            <ScrollView>
                 <VerticalStackLayout Spacing="0">
                     <Grid BackgroundColor="{StaticResource PrimaryDark}"
                           HeightRequest="88"
@@ -75,7 +75,6 @@
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </ScrollView>
-            <BoxView Grid.Column="1" Color="{StaticResource BorderColour}" WidthRequest="1" />
         </Grid>
     </Shell.FlyoutContent>
 

@@ -169,26 +169,46 @@ namespace Basemix
         private static void ConfigureNativeControlMappings()
         {
 #if IOS || MACCATALYST
-            Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("BasemixBorderless", (handler, view) =>
+            Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("BasemixFieldChrome", (handler, view) =>
             {
-                handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
-                handler.PlatformView.BackgroundColor = UIKit.UIColor.Clear;
+                var field = handler.PlatformView;
+                field.BorderStyle = UIKit.UITextBorderStyle.None;
+                field.BackgroundColor = UIKit.UIColor.Clear;
+                if (view is Entry { ClassId: "Borderless" })
+                {
+                    return;
+                }
+
+                field.Layer.BorderWidth = 1;
+                field.Layer.BorderColor = UIKit.UIColor.FromRGB(0xD1, 0xD1, 0xD6).CGColor;
+                field.Layer.CornerRadius = 8;
+                field.LeftView = new UIKit.UIView(new CoreGraphics.CGRect(0, 0, 8, 1));
+                field.LeftViewMode = UIKit.UITextFieldViewMode.Always;
+                field.RightView = new UIKit.UIView(new CoreGraphics.CGRect(0, 0, 8, 1));
+                field.RightViewMode = UIKit.UITextFieldViewMode.Always;
             });
 
-            Microsoft.Maui.Handlers.PickerHandler.Mapper.AppendToMapping("BasemixBorderless", (handler, view) =>
+            Microsoft.Maui.Handlers.PickerHandler.Mapper.AppendToMapping("BasemixFieldChrome", (handler, view) =>
             {
                 if (handler.PlatformView is UIKit.UITextField field)
                 {
                     field.BorderStyle = UIKit.UITextBorderStyle.None;
                     field.BackgroundColor = UIKit.UIColor.Clear;
+                    field.Layer.BorderWidth = 1;
+                    field.Layer.BorderColor = UIKit.UIColor.FromRGB(0xD1, 0xD1, 0xD6).CGColor;
+                    field.Layer.CornerRadius = 8;
+                    field.LeftView = new UIKit.UIView(new CoreGraphics.CGRect(0, 0, 8, 1));
+                    field.LeftViewMode = UIKit.UITextFieldViewMode.Always;
                 }
             });
 
-            Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("BasemixBorderless", (handler, view) =>
+            Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("BasemixFieldChrome", (handler, view) =>
             {
                 handler.PlatformView.BackgroundColor = UIKit.UIColor.Clear;
-                handler.PlatformView.Layer.BorderWidth = 0;
-                handler.PlatformView.TextContainerInset = new UIKit.UIEdgeInsets(8, 0, 8, 0);
+                handler.PlatformView.Layer.BorderWidth = 1;
+                handler.PlatformView.Layer.BorderColor = UIKit.UIColor.FromRGB(0xD1, 0xD1, 0xD6).CGColor;
+                handler.PlatformView.Layer.CornerRadius = 8;
+                handler.PlatformView.TextContainerInset = new UIKit.UIEdgeInsets(8, 8, 8, 8);
             });
 
             Microsoft.Maui.Handlers.DatePickerHandler.Mapper.AppendToMapping("BasemixBorderless", (handler, view) =>

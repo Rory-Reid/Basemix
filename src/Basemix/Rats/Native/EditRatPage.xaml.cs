@@ -170,18 +170,18 @@ public partial class EditRatPage : ContentPage
 
     private void OnRemoveOwnerClicked(object? sender, EventArgs e) => this.viewModel?.RequestRemoveOwner();
 
-    private void OnOwnedChanged(object? sender, CheckedChangedEventArgs e)
+    private void OnOwnedChanged(object? sender, ToggledEventArgs e)
     {
-        if (this.viewModel == null || this.loading || sender is not CheckBox { IsChecked: var owned })
+        if (this.viewModel == null || this.loading)
         {
             return;
         }
 
-        this.viewModel.RatForm.Owned = owned;
+        this.viewModel.RatForm.Owned = e.Value;
         this.RefreshOwner();
     }
 
-    private async void OnDeadChanged(object? sender, CheckedChangedEventArgs e)
+    private async void OnDeadChanged(object? sender, ToggledEventArgs e)
     {
         if (this.viewModel == null || this.loading)
         {

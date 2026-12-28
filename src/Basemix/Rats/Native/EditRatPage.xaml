@@ -62,9 +62,9 @@
                     </VerticalStackLayout>
 
                     <HorizontalStackLayout x:Name="OwnedRow" Spacing="8">
-                        <CheckBox IsChecked="{Binding RatForm.Owned, Mode=TwoWay}"
-                                  CheckedChanged="OnOwnedChanged"
-                                  VerticalOptions="Center" />
+                        <Switch IsToggled="{Binding RatForm.Owned, Mode=TwoWay}"
+                                Toggled="OnOwnedChanged"
+                                VerticalOptions="Center" />
                         <Label Text="Owned by me" Style="{StaticResource BodyText}" VerticalOptions="Center" />
                     </HorizontalStackLayout>
 
@@ -111,9 +111,9 @@
                     </VerticalStackLayout>
 
                     <HorizontalStackLayout Spacing="8">
-                        <CheckBox IsChecked="{Binding RatForm.Dead, Mode=TwoWay}"
-                                  CheckedChanged="OnDeadChanged"
-                                  VerticalOptions="Center" />
+                        <Switch IsToggled="{Binding RatForm.Dead, Mode=TwoWay}"
+                                Toggled="OnDeadChanged"
+                                VerticalOptions="Center" />
                         <Label Text="Dead" Style="{StaticResource BodyText}" VerticalOptions="Center" />
                     </HorizontalStackLayout>
 

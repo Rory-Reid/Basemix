@@ -33,6 +33,24 @@
                             <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE7FB;" Size="18" Color="{StaticResource PrimaryDark}" />
                         </Button.ImageSource>
                     </Button>
+                    <Button Text="Discuss Basemix on the NFRS forum  ›"
+                            Style="{StaticResource SecondaryButton}"
+                            HorizontalOptions="Start"
+                            ContentLayout="Left,8"
+                            Clicked="OnNfrsThreadClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE0CA;" Size="18" Color="{StaticResource PrimaryDark}" />
+                        </Button.ImageSource>
+                    </Button>
+                    <Button Text="PM Rory on the NFRS forum  ›"
+                            Style="{StaticResource SecondaryButton}"
+                            HorizontalOptions="Start"
+                            ContentLayout="Left,8"
+                            Clicked="OnNfrsPmClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE0BE;" Size="18" Color="{StaticResource PrimaryDark}" />
+                        </Button.ImageSource>
+                    </Button>
                 </VerticalStackLayout>
             </Border>
 
