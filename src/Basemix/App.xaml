@@ -28,8 +28,19 @@
                 <Setter Property="OnColor" Value="{StaticResource Primary}" />
             </Style>
 
-            <Style TargetType="CheckBox">
-                <Setter Property="Color" Value="{StaticResource Primary}" />
+
+            <Style TargetType="Entry">
+                <Setter Property="MinimumHeightRequest" Value="44" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <Style TargetType="Picker">
+                <Setter Property="MinimumHeightRequest" Value="44" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <Style TargetType="Editor">
+                <Setter Property="MinimumHeightRequest" Value="88" />
             </Style>
 
             <!-- Text styles (no implicit overrides of native controls) -->

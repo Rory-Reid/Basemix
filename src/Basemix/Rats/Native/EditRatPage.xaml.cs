@@ -25,13 +25,8 @@ public partial class EditRatPage : ContentPage
     {
         base.OnAppearing();
 
-        if (this.viewModel != null && !this.reloadOnReturn)
-        {
-            return;
-        }
-
-        var isReload = this.viewModel != null;
-        if (!isReload)
+        var isNew = this.viewModel == null;
+        if (isNew)
         {
             this.viewModel = ServiceHelper.GetRequiredService<EditRatViewModel>();
             if (long.TryParse(this.RatId, out var id))
@@ -39,12 +34,12 @@ public partial class EditRatPage : ContentPage
                 this.viewModel.Id = id;
             }
 
-            this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
             ConfirmationPresenter.Attach(this, this.viewModel);
         }
-        else
+        else if (!this.reloadOnReturn)
         {
-            this.reloadOnReturn = false;
+            this.Subscribe();
+            return;
         }
 
         if (this.viewModel == null)
@@ -52,10 +47,19 @@ public partial class EditRatPage : ContentPage
             return;
         }
 
-        await this.viewModel.InitializeAsync();
+        this.Subscribe();
+        this.reloadOnReturn = false;
+        this.BindingContext = null;
+        await Task.Run(() => this.viewModel.InitializeAsync());
+
+        this.Body.IsVisible = this.viewModel.RatLoaded;
+        this.Missing.IsVisible = !this.viewModel.RatLoaded;
+        if (!this.viewModel.RatLoaded)
+        {
+            return;
+        }
 
         this.loading = true;
-        this.BindingContext = null;
         this.BindingContext = this.viewModel;
 
         this.SexPicker.ItemsSource = SexOptions;
@@ -76,12 +80,22 @@ public partial class EditRatPage : ContentPage
         this.DeathReasonPicker.SelectedIndex = Math.Max(0, reasonIndex);
 
         this.DeathSection.IsVisible = this.viewModel.RatForm.Dead;
-
         this.loading = false;
 
         this.RefreshPhoto();
         this.RefreshOwner();
         this.NewLitterButton.IsEnabled = !this.viewModel.DisableCreateLitter;
+    }
+
+    private void Subscribe()
+    {
+        if (this.viewModel == null)
+        {
+            return;
+        }
+
+        this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
+        this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
     }
 
     private async void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -96,7 +110,7 @@ public partial class EditRatPage : ContentPage
 
     private void RefreshPhoto()
     {
-        if (this.viewModel == null)
+        if (this.viewModel is not { RatLoaded: true })
         {
             return;
         }
@@ -112,7 +126,7 @@ public partial class EditRatPage : ContentPage
 
     private void RefreshOwner()
     {
-        if (this.viewModel == null)
+        if (this.viewModel is not { RatLoaded: true })
         {
             return;
         }
@@ -121,12 +135,13 @@ public partial class EditRatPage : ContentPage
         this.OwnedRow.IsVisible = rat.OwnerId == null;
         this.OwnerSection.IsVisible = !this.viewModel.RatForm.Owned || rat.OwnerId != null;
         this.OwnerLabel.Text = rat.OwnerId != null ? rat.OwnerName ?? "Unnamed Owner" : "No owner";
+        this.OwnerLabel.TextColor = rat.OwnerId != null ? Color.FromArgb("#0692AA") : Color.FromArgb("#1C1C1E");
         this.RemoveOwnerButton.IsVisible = rat.OwnerId != null;
     }
 
     private async void OnSaveClicked(object? sender, EventArgs e)
     {
-        if (this.viewModel != null)
+        if (this.viewModel is { RatLoaded: true })
         {
             await this.viewModel.SaveAndGoBack();
         }
@@ -170,6 +185,8 @@ public partial class EditRatPage : ContentPage
 
     private void OnRemoveOwnerClicked(object? sender, EventArgs e) => this.viewModel?.RequestRemoveOwner();
 
+    private void OnOwnerTapped(object? sender, TappedEventArgs e) => this.viewModel?.OpenOwnerEdit();
+
     private void OnOwnedChanged(object? sender, ToggledEventArgs e)
     {
         if (this.viewModel == null || this.loading)
@@ -181,7 +198,7 @@ public partial class EditRatPage : ContentPage
         this.RefreshOwner();
     }
 
-    private async void OnDeadChanged(object? sender, ToggledEventArgs e)
+    private void OnDeadChanged(object? sender, ToggledEventArgs e)
     {
         if (this.viewModel == null || this.loading)
         {
@@ -190,7 +207,6 @@ public partial class EditRatPage : ContentPage
 
         this.viewModel.RatForm.Dead = e.Value;
         this.DeathSection.IsVisible = e.Value;
-        await Task.CompletedTask;
     }
 
     private void OnDeathReasonChanged(object? sender, EventArgs e)
@@ -234,7 +250,13 @@ public partial class EditRatPage : ContentPage
         }
     }
 
-    private void OnDeleteClicked(object? sender, EventArgs e) => this.viewModel?.RequestDeleteRat();
+    private void OnDeleteClicked(object? sender, EventArgs e)
+    {
+        if (this.viewModel is { RatLoaded: true })
+        {
+            this.viewModel.RequestDeleteRat();
+        }
+    }
 
     protected override void OnDisappearing()
     {

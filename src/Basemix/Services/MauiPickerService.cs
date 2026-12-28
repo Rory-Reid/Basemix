@@ -16,15 +16,21 @@ public class MauiPickerService : IPickerService
             viewModel.Request = request;
             await viewModel.InitializeAsync();
 
-            var tcs = new TaskCompletionSource<RatSearchResult?>();
+            var tcs = new TaskCompletionSource<RatSearchResult?>(TaskCreationOptions.RunContinuationsAsynchronously);
             var page = new RatPickerPage(viewModel)
             {
                 OnPicked = result => tcs.TrySetResult(result)
             };
+            page.Disappearing += (_, _) => tcs.TrySetResult(null);
 
-            await Shell.Current.Navigation.PushModalAsync(ModalNavigation.Create(page));
+            var navigation = ModalNavigation.Create(page);
+            await Shell.Current.Navigation.PushModalAsync(navigation);
             var result = await tcs.Task;
-            await Shell.Current.Navigation.PopModalAsync();
+            if (Shell.Current.Navigation.ModalStack.Contains(navigation))
+            {
+                await Shell.Current.Navigation.PopModalAsync();
+            }
+
             return result;
         });
 
@@ -35,15 +41,21 @@ public class MauiPickerService : IPickerService
             viewModel.Request = request;
             await viewModel.InitializeAsync();
 
-            var tcs = new TaskCompletionSource<OwnerSearchResult?>();
+            var tcs = new TaskCompletionSource<OwnerSearchResult?>(TaskCreationOptions.RunContinuationsAsynchronously);
             var page = new OwnerPickerPage(viewModel)
             {
                 OnPicked = result => tcs.TrySetResult(result)
             };
+            page.Disappearing += (_, _) => tcs.TrySetResult(null);
 
-            await Shell.Current.Navigation.PushModalAsync(ModalNavigation.Create(page));
+            var navigation = ModalNavigation.Create(page);
+            await Shell.Current.Navigation.PushModalAsync(navigation);
             var result = await tcs.Task;
-            await Shell.Current.Navigation.PopModalAsync();
+            if (Shell.Current.Navigation.ModalStack.Contains(navigation))
+            {
+                await Shell.Current.Navigation.PopModalAsync();
+            }
+
             return result;
         });
 }

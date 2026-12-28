@@ -13,8 +13,16 @@
         </ToolbarItem>
     </ContentPage.ToolbarItems>
 
-    <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="14">
+    <Grid Padding="16">
+        <Label x:Name="Missing"
+               Text="No owner found."
+               Style="{StaticResource MutedText}"
+               IsVisible="False"
+               HorizontalOptions="Center"
+               VerticalOptions="Center" />
+
+        <ScrollView x:Name="Body" IsVisible="False">
+        <VerticalStackLayout Padding="0" Spacing="14">
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="12">
                     <Label Text="Contact details" Style="{StaticResource SectionHeader}" />
@@ -59,5 +67,6 @@
                 </Button.ImageSource>
             </Button>
         </VerticalStackLayout>
-    </ScrollView>
+        </ScrollView>
+    </Grid>
 </ContentPage>

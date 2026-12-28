@@ -21,11 +21,11 @@ public class MauiFileService : IFileService
                 { DevicePlatform.Android, new[] {"application/vnd.sqlite3", "application/x-sqlite3", "application/octet-stream", "application/zip"}}, // MIME type
                 { DevicePlatform.WinUI, new[] {".sqlite3", ".sqlite", ".zip"}}, // file extension
                 { DevicePlatform.macOS, new[] {"sqlite3", "sqlite", "zip"}}, // UTType values
-                { DevicePlatform.MacCatalyst, new[] {"sqlite3", "sqlite3", "public.zip-archive"}}
+                { DevicePlatform.MacCatalyst, new[] {"sqlite3", "sqlite", "public.zip-archive"}}
             })
         });
 
-        return file == null ? null : new PickedFile(file.FileName, file.FullPath);
+        return file == null ? null : new PickedFile(file.FileName, file.FullPath, () => file.OpenReadAsync());
     }
 
     public async Task<PickedFile?> PickSpreadsheetAsync()
@@ -42,7 +42,7 @@ public class MauiFileService : IFileService
             })
         });
 
-        return file == null ? null : new PickedFile(file.FileName, file.FullPath);
+        return file == null ? null : new PickedFile(file.FileName, file.FullPath, () => file.OpenReadAsync());
     }
 
     public async Task SaveBackupAsync(string sourceFilePath, string fileName, CancellationToken cancellationToken = default)

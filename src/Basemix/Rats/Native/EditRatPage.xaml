@@ -14,8 +14,16 @@
         </ToolbarItem>
     </ContentPage.ToolbarItems>
 
-    <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="16">
+    <Grid Padding="16">
+        <Label x:Name="Missing"
+               Text="No rat found."
+               Style="{StaticResource MutedText}"
+               IsVisible="False"
+               HorizontalOptions="Center"
+               VerticalOptions="Center" />
+
+        <ScrollView x:Name="Body" IsVisible="False">
+        <VerticalStackLayout Padding="0" Spacing="16">
             <VerticalStackLayout Spacing="10">
                 <Border x:Name="PhotoFrame"
                         Style="{StaticResource Card}"
@@ -73,7 +81,11 @@
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                             <Label x:Name="OwnerLabel"
                                    Style="{StaticResource DetailValue}"
-                                   VerticalOptions="Center" />
+                                   VerticalOptions="Center">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnOwnerTapped" />
+                                </Label.GestureRecognizers>
+                            </Label>
                             <Button x:Name="RemoveOwnerButton"
                                     Grid.Column="1"
                                     Text="&#xE872;"
@@ -198,5 +210,6 @@
                 </Button.ImageSource>
             </Button>
         </VerticalStackLayout>
-    </ScrollView>
+        </ScrollView>
+    </Grid>
 </ContentPage>

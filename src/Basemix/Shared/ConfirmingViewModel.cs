@@ -27,10 +27,19 @@ public abstract class ConfirmingViewModel : ObservableObject
     public async Task ConfirmPendingAction()
     {
         var action = this.pendingConfirmationAction;
-        this.CancelPendingAction();
-        if (action != null)
+        if (action == null)
+        {
+            this.CancelPendingAction();
+            return;
+        }
+
+        try
         {
             await action();
+        }
+        finally
+        {
+            this.CancelPendingAction();
         }
     }
 

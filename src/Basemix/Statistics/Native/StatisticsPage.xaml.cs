@@ -17,7 +17,7 @@ public partial class StatisticsPage : ContentPage
         base.OnAppearing();
 
         this.viewModel = ServiceHelper.GetRequiredService<StatisticsViewModel>();
-        await this.viewModel.InitializeAsync();
+        await Task.Run(() => this.viewModel.InitializeAsync());
 
         var stats = this.viewModel.Stats;
         var bred = stats.BredLitters;

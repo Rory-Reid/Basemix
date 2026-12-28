@@ -23,6 +23,7 @@
                             HorizontalOptions="Fill"
                             VerticalOptions="Fill"
                             DateSelected="OnDateSelected"
+                            Focused="OnPickerFocused"
                             Unfocused="OnPickerUnfocused" />
             </Grid>
             <Button x:Name="ClearButton"

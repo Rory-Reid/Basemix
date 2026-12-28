@@ -187,6 +187,14 @@ public class RatProfileViewModel : ObservableObject, IInitializableViewModel
         this.Nav.NavigateTo($"/litters/{litterId}");
     }
 
+    public void OpenOwnerProfile()
+    {
+        if (this.Rat?.OwnerId is { } ownerId)
+        {
+            this.Nav.NavigateTo($"/owners/{ownerId.Value}");
+        }
+    }
+
     public void OpenOwnerUpdates()
     {
         this.Nav.NavigateTo($"/rats/{this.Id}/updates");

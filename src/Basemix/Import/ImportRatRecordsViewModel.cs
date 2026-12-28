@@ -38,7 +38,7 @@ public class ImportRatRecordsViewModel : ObservableObject, IInitializableViewMod
             {
                 if (result.FileName.EndsWith("xlsx", StringComparison.OrdinalIgnoreCase))
                 {
-                    await using var stream = File.OpenRead(result.FullPath);
+                    await using var stream = await result.OpenReadAsync();
                     var parser = new Parser();
                     this.LoadedData = parser.ParseFile(stream);
                     var validator = new Validator();
@@ -55,11 +55,18 @@ public class ImportRatRecordsViewModel : ObservableObject, IInitializableViewMod
     public async Task Import()
     {
         this.Importing = true;
-        var mapper = new DataMapper();
-        var data = mapper.Map(this.LoadedData!, new RatIngestionOptions { UserOwnerName = this.OwnerName });
+        try
+        {
+            var mapper = new DataMapper();
+            var data = mapper.Map(this.LoadedData!, new RatIngestionOptions { UserOwnerName = this.OwnerName });
 
-        var importer = new Ingestor(this.LittersRepository, this.RatsRepository, this.OwnersRepository);
-        await importer.Ingest(data);
-        this.Imported = true;
+            var importer = new Ingestor(this.LittersRepository, this.RatsRepository, this.OwnersRepository);
+            await importer.Ingest(data);
+            this.Imported = true;
+        }
+        finally
+        {
+            this.Importing = false;
+        }
     }
 }

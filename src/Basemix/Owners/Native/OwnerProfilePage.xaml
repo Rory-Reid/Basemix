@@ -32,7 +32,12 @@
                             <Label x:Name="EmailValue"
                                    Grid.Column="1"
                                    Style="{StaticResource DetailValue}"
-                                   LineBreakMode="WordWrap" />
+                                   TextColor="{StaticResource PrimaryDark}"
+                                   LineBreakMode="WordWrap">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnEmailTapped" />
+                                </Label.GestureRecognizers>
+                            </Label>
                         </Grid>
 
                         <Grid x:Name="PhoneRow" ColumnDefinitions="110,*" ColumnSpacing="8">
@@ -40,7 +45,12 @@
                             <Label x:Name="PhoneValue"
                                    Grid.Column="1"
                                    Style="{StaticResource DetailValue}"
-                                   LineBreakMode="WordWrap" />
+                                   TextColor="{StaticResource PrimaryDark}"
+                                   LineBreakMode="WordWrap">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnPhoneTapped" />
+                                </Label.GestureRecognizers>
+                            </Label>
                         </Grid>
 
                         <Grid x:Name="NotesRow" ColumnDefinitions="110,*" ColumnSpacing="8">

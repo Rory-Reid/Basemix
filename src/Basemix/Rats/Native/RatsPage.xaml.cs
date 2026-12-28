@@ -27,13 +27,6 @@ public partial class RatsPage : ContentPage
         }
 
         await this.viewModel.InitializeAsync();
-        this.RefreshBindings();
-    }
-
-    private void RefreshBindings()
-    {
-        this.BindingContext = null;
-        this.BindingContext = this.viewModel;
     }
 
     private async void OnAddClicked(object? sender, EventArgs e)
@@ -62,7 +55,6 @@ public partial class RatsPage : ContentPage
         this.viewModel.Filter.RatsHideDeceased = this.HideDeceasedSwitch.IsToggled;
         this.viewModel.Filter.RatsHideUnowned = this.HideUnownedSwitch.IsToggled;
         await this.viewModel.Search();
-        this.RefreshBindings();
     }
 
     private void OnRatTapped(object? sender, TappedEventArgs e)

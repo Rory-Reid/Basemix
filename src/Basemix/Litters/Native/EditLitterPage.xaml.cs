@@ -24,7 +24,8 @@ public partial class EditLitterPage : ContentPage
     {
         base.OnAppearing();
 
-        if (this.viewModel == null)
+        var isNew = this.viewModel == null;
+        if (isNew)
         {
             this.viewModel = ServiceHelper.GetRequiredService<EditLitterViewModel>();
             if (long.TryParse(this.LitterId, out var id))
@@ -32,41 +33,52 @@ public partial class EditLitterPage : ContentPage
                 this.viewModel.Id = id;
             }
 
-            this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
             ConfirmationPresenter.Attach(this, this.viewModel);
-            await this.Load();
         }
-        else if (this.reloadOnReturn)
+        else if (!this.reloadOnReturn)
         {
-            this.reloadOnReturn = false;
-            await this.viewModel.InitializeAsync();
-            this.BindingContext = null;
-            this.BindingContext = this.viewModel;
-            this.RefreshParents();
+            this.Subscribe();
+            return;
         }
+
+        if (this.viewModel == null)
+        {
+            return;
+        }
+
+        this.Subscribe();
+        this.reloadOnReturn = false;
+        this.BindingContext = null;
+        await Task.Run(() => this.viewModel.InitializeAsync());
+
+        this.Body.IsVisible = this.viewModel.LitterLoaded;
+        this.Missing.IsVisible = !this.viewModel.LitterLoaded;
+        if (!this.viewModel.LitterLoaded)
+        {
+            return;
+        }
+
+        this.BindingContext = this.viewModel;
+        this.StillbornEntry.Text = this.viewModel.Litter.Stillborn.ToString();
+        this.RefreshParents();
     }
 
-    private async Task Load()
+    private void Subscribe()
     {
         if (this.viewModel == null)
         {
             return;
         }
 
-        await this.viewModel.InitializeAsync();
-        this.BindingContext = this.viewModel;
-
-        var litter = this.viewModel.Litter;
-        this.StillbornEntry.Text = litter.Stillborn.ToString();
-
-        this.RefreshParents();
+        this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
+        this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
     }
 
-    private async void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ConfirmingViewModel.PendingConfirmation) && this.viewModel?.PendingConfirmation == null)
+        if (e.PropertyName == nameof(ConfirmingViewModel.PendingConfirmation) &&
+            this.viewModel is { PendingConfirmation: null, LitterLoaded: true })
         {
-            await Task.Yield();
             this.BindingContext = null;
             this.BindingContext = this.viewModel;
             this.RefreshParents();
@@ -75,7 +87,7 @@ public partial class EditLitterPage : ContentPage
 
     private void RefreshParents()
     {
-        if (this.viewModel == null)
+        if (this.viewModel is not { LitterLoaded: true })
         {
             return;
         }
@@ -96,17 +108,19 @@ public partial class EditLitterPage : ContentPage
 
     private void OnDamLabelTapped(object? sender, TappedEventArgs e)
     {
-        if (this.viewModel?.Litter.DamId != null)
+        if (this.viewModel is { LitterLoaded: true } vm && vm.Litter.DamId is { } damId)
         {
-            this.viewModel.EditRat(this.viewModel.Litter.DamId.Value);
+            this.reloadOnReturn = true;
+            vm.EditRat(damId.Value);
         }
     }
 
     private void OnSireLabelTapped(object? sender, TappedEventArgs e)
     {
-        if (this.viewModel?.Litter.SireId != null)
+        if (this.viewModel is { LitterLoaded: true } vm && vm.Litter.SireId is { } sireId)
         {
-            this.viewModel.EditRat(this.viewModel.Litter.SireId.Value);
+            this.reloadOnReturn = true;
+            vm.EditRat(sireId.Value);
         }
     }
 
@@ -116,7 +130,7 @@ public partial class EditLitterPage : ContentPage
 
     private async void OnAddDamClicked(object? sender, EventArgs e)
     {
-        if (this.viewModel != null)
+        if (this.viewModel is { LitterLoaded: true })
         {
             this.reloadOnReturn = true;
             await this.viewModel.AddParent(Sex.Doe);
@@ -125,7 +139,7 @@ public partial class EditLitterPage : ContentPage
 
     private async void OnAddSireClicked(object? sender, EventArgs e)
     {
-        if (this.viewModel != null)
+        if (this.viewModel is { LitterLoaded: true })
         {
             this.reloadOnReturn = true;
             await this.viewModel.AddParent(Sex.Buck);
@@ -183,7 +197,7 @@ public partial class EditLitterPage : ContentPage
 
     private async void OnAddOffspringClicked(object? sender, EventArgs e)
     {
-        if (this.viewModel != null)
+        if (this.viewModel is { LitterLoaded: true })
         {
             this.reloadOnReturn = true;
             await this.viewModel.AddOffspring();
@@ -209,7 +223,7 @@ public partial class EditLitterPage : ContentPage
 
     private async void OnSaveClicked(object? sender, EventArgs e)
     {
-        if (this.viewModel == null)
+        if (this.viewModel is not { LitterLoaded: true })
         {
             return;
         }
@@ -222,15 +236,20 @@ public partial class EditLitterPage : ContentPage
         await this.viewModel.Save();
     }
 
-    private void OnDeleteClicked(object? sender, EventArgs e) => this.viewModel?.RequestDeleteLitter();
+    private void OnDeleteClicked(object? sender, EventArgs e)
+    {
+        if (this.viewModel is { LitterLoaded: true })
+        {
+            this.viewModel.RequestDeleteLitter();
+        }
+    }
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-    }
-
-    protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
-    {
-        base.OnNavigatedFrom(args);
+        if (this.viewModel != null)
+        {
+            this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
+        }
     }
 }

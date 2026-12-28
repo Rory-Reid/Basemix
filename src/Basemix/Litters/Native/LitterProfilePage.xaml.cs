@@ -20,13 +20,14 @@ public partial class LitterProfilePage : ContentPage
     {
         base.OnAppearing();
 
+        this.BindingContext = null;
         this.viewModel = ServiceHelper.GetRequiredService<LitterProfileViewModel>();
         if (long.TryParse(this.LitterId, out var id))
         {
             this.viewModel.Id = id;
         }
 
-        await this.viewModel.InitializeAsync();
+        await Task.Run(() => this.viewModel.InitializeAsync());
 
         this.Missing.IsVisible = !this.viewModel.LitterLoaded;
         this.Body.IsVisible = this.viewModel.LitterLoaded;

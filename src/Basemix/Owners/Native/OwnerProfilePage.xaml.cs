@@ -18,17 +18,15 @@ public partial class OwnerProfilePage : ContentPage
     {
         base.OnAppearing();
 
-        if (this.viewModel == null)
+        this.BindingContext = null;
+        this.viewModel = ServiceHelper.GetRequiredService<OwnerProfileViewModel>();
+        if (long.TryParse(this.OwnerId, out var id))
         {
-            this.viewModel = ServiceHelper.GetRequiredService<OwnerProfileViewModel>();
-            if (long.TryParse(this.OwnerId, out var id))
-            {
-                this.viewModel.Id = id;
-            }
-
-            await this.viewModel.InitializeAsync();
-            this.BindingContext = this.viewModel;
+            this.viewModel.Id = id;
         }
+
+        await Task.Run(() => this.viewModel.InitializeAsync());
+        this.BindingContext = this.viewModel;
 
         this.Body.IsVisible = this.viewModel.OwnerLoaded;
         this.Missing.IsVisible = !this.viewModel.OwnerLoaded;
@@ -74,6 +72,24 @@ public partial class OwnerProfilePage : ContentPage
         if (e.Parameter is long ratId)
         {
             this.viewModel?.OpenRatProfile(ratId);
+        }
+    }
+
+    private async void OnEmailTapped(object? sender, TappedEventArgs e)
+    {
+        var email = this.viewModel?.Owner.Email;
+        if (!string.IsNullOrWhiteSpace(email))
+        {
+            await Launcher.Default.OpenAsync($"mailto:{email}");
+        }
+    }
+
+    private async void OnPhoneTapped(object? sender, TappedEventArgs e)
+    {
+        var phone = this.viewModel?.Owner.Phone;
+        if (!string.IsNullOrWhiteSpace(phone))
+        {
+            await Launcher.Default.OpenAsync($"tel:{phone}");
         }
     }
 }

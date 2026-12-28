@@ -16,6 +16,7 @@ namespace Basemix
         public App(Migrator migrator, MediaMigrator mediaMigrator, IUiModeStore uiModeStore, ErrorContext errorContext)
         {
             this.InitializeComponent();
+            this.UserAppTheme = AppTheme.Light;
             this.migrator = migrator;
             this.mediaMigrator = mediaMigrator;
             this.uiModeStore = uiModeStore;
@@ -28,13 +29,14 @@ namespace Basemix
             this.mediaMigrator.Start();
 
             var overrideMode = Environment.GetEnvironmentVariable(UiModeResolver.OverrideEnvVar);
-            var mode = UiModeResolver.Resolve(this.uiModeStore, overrideMode);
+            var pendingNative = Preferences.Default.Get(NativeLaunchPendingKey, false);
+            var selection = RootSelection.Resolve(this.uiModeStore, overrideMode, pendingNative);
+            var mode = selection.Mode;
 
-            if (mode == UiMode.Native && Preferences.Default.Get(NativeLaunchPendingKey, false))
+            if (selection.RevertFromFailedNativeLaunch)
             {
                 // The previous native launch didn't finish starting; revert so the app remains usable.
                 this.FallbackToClassic("The new interface failed to start, so Basemix reverted to the classic interface.");
-                mode = UiMode.Classic;
             }
 
             Page root;
@@ -63,11 +65,6 @@ namespace Basemix
             {
                 StatusBarTheme = StatusBarTheme.Dark
             };
-
-            if (mode == UiMode.Native)
-            {
-                window.Created += (_, _) => Preferences.Default.Set(NativeLaunchPendingKey, false);
-            }
 
             return window;
         }

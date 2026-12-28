@@ -168,6 +168,14 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel
         this.ShowOwnerSearch = false;
     }
 
+    public void OpenOwnerEdit()
+    {
+        if (this.Rat?.OwnerId is { } ownerId)
+        {
+            this.Nav.NavigateTo($"/owners/{ownerId.Value}/edit");
+        }
+    }
+
     public async Task SetOwnerResult(OwnerSearchResult result)
     {
         this.Rat.Owned = this.RatForm.Owned;

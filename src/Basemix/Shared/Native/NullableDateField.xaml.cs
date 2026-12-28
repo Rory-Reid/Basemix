@@ -11,6 +11,7 @@ public partial class NullableDateField : ContentView
         propertyChanged: OnDatePropertyChanged);
 
     private bool syncing;
+    private DateTime? pickerValueAtFocus;
 
     public NullableDateField()
     {
@@ -54,12 +55,19 @@ public partial class NullableDateField : ContentView
         this.syncing = false;
     }
 
+    private void OnPickerFocused(object? sender, FocusEventArgs e)
+    {
+        this.pickerValueAtFocus = this.Picker.Date;
+    }
+
     private void OnPickerUnfocused(object? sender, FocusEventArgs e)
     {
-        if (this.Date == null && this.Picker.Date is { } dateTime)
+        // Only commit a date if the user actually changed the picker value; dismissing
+        // without choosing must leave an unset field unset.
+        if (this.Date == null && this.Picker.Date is { } chosen && chosen != this.pickerValueAtFocus)
         {
             this.syncing = true;
-            var date = DateOnly.FromDateTime(dateTime);
+            var date = DateOnly.FromDateTime(chosen);
             this.Date = date;
             this.UpdatePresentation(date);
             this.syncing = false;

@@ -30,6 +30,8 @@ public partial class AppShell : Shell
         this.BindingContext = this;
 
         this.Navigated += (_, e) => this.UpdateSelection(e.Current?.Location?.OriginalString);
+        this.SizeChanged += (_, _) => this.UpdateLayoutForWidth(this.Width);
+        this.Loaded += (_, _) => this.UpdateLayoutForWidth(this.Width);
         this.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(this.FlyoutIsPresented) && this.FlyoutIsPresented)
@@ -54,7 +56,11 @@ public partial class AppShell : Shell
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
+        this.UpdateLayoutForWidth(width);
+    }
 
+    private void UpdateLayoutForWidth(double width)
+    {
         if (width <= 0)
         {
             return;
@@ -65,8 +71,17 @@ public partial class AppShell : Shell
         if (this.FlyoutBehavior != target)
         {
             this.FlyoutBehavior = target;
-            this.CloseFlyoutButton.IsVisible = !wide;
         }
+
+        this.CloseFlyoutButton.IsVisible = !wide;
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+#if ANDROID || IOS || MACCATALYST || WINDOWS
+        Preferences.Default.Set("native_launch_pending", false);
+#endif
     }
 
     private void UpdateSelection(string? location = null)

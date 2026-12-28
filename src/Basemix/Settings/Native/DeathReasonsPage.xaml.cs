@@ -75,8 +75,12 @@ public partial class DeathReasonsPage : ContentPage
 
         this.viewModel.NewReason = this.NewReasonEntry.Text;
         await this.viewModel.AddReason();
-        this.NewReasonEntry.Text = string.Empty;
-        this.NewReasonEntry.Unfocus();
+        if (string.IsNullOrEmpty(this.viewModel.ErrorMessage))
+        {
+            this.NewReasonEntry.Text = string.Empty;
+            this.NewReasonEntry.Unfocus();
+        }
+
         this.Refresh();
     }
 

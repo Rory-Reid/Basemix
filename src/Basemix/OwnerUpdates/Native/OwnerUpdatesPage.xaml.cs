@@ -33,11 +33,12 @@ public partial class OwnerUpdatesPage : ContentPage
                 this.viewModel.RatId = id;
             }
 
-            this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
             ConfirmationPresenter.Attach(this, this.viewModel);
         }
 
-        await this.viewModel.InitializeAsync();
+        this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
+        this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
+        await Task.Run(() => this.viewModel.InitializeAsync());
         this.BindingContext = null;
         this.BindingContext = this.viewModel;
         this.ApplyState();
@@ -102,7 +103,11 @@ public partial class OwnerUpdatesPage : ContentPage
             await this.viewModel.AddUpdate();
         }
 
-        this.ResetForm();
+        if (string.IsNullOrEmpty(this.viewModel.ErrorMessage))
+        {
+            this.ResetForm();
+        }
+
         this.BindingContext = null;
         this.BindingContext = this.viewModel;
         this.ApplyState();

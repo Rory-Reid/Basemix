@@ -48,7 +48,18 @@
                     <VerticalStackLayout x:Name="ProblemsSection" Spacing="6" IsVisible="False">
                         <BoxView Style="{StaticResource Divider}" />
                         <Label x:Name="ProblemsHeader" Style="{StaticResource BodyText}" />
-                        <VerticalStackLayout x:Name="ProblemsList" Spacing="4" />
+                        <VerticalStackLayout x:Name="ProblemsList"
+                                             Spacing="4"
+                                             BindableLayout.ItemsSource="{Binding ValidationResult.Problems}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <Label Text="{Binding Message, StringFormat='• {0}'}"
+                                           FontSize="13"
+                                           TextColor="{StaticResource TextSecondary}"
+                                           LineBreakMode="WordWrap" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>

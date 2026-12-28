@@ -26,8 +26,6 @@ public partial class LittersPage : ContentPage
         }
 
         await this.viewModel.InitializeAsync();
-        this.BindingContext = null;
-        this.BindingContext = this.viewModel;
     }
 
     private async void OnAddClicked(object? sender, EventArgs e)
@@ -47,8 +45,6 @@ public partial class LittersPage : ContentPage
 
         this.viewModel.Filter.LittersShowOnlyBredByMe = e.Value;
         await this.viewModel.Search();
-        this.BindingContext = null;
-        this.BindingContext = this.viewModel;
     }
 
     private void OnLitterTapped(object? sender, TappedEventArgs e)

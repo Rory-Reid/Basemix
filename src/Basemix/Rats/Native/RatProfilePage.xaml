@@ -55,7 +55,11 @@
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                             <VerticalStackLayout Spacing="2" VerticalOptions="Center">
                                 <Label Text="Owner" Style="{StaticResource DetailCaption}" />
-                                <Label x:Name="OwnerLabel" Style="{StaticResource DetailValue}" />
+                                <Label x:Name="OwnerLabel" Style="{StaticResource DetailValue}">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnOwnerTapped" />
+                                    </Label.GestureRecognizers>
+                                </Label>
                             </VerticalStackLayout>
                             <Button x:Name="OwnerUpdatesButton"
                                     Grid.Column="1"

@@ -20,13 +20,18 @@ public partial class RatProfilePage : ContentPage
     {
         base.OnAppearing();
 
-        this.viewModel = ServiceHelper.GetRequiredService<RatProfileViewModel>();
-        if (long.TryParse(this.RatId, out var id))
+        if (this.viewModel == null)
         {
-            this.viewModel.Id = id;
+            this.viewModel = ServiceHelper.GetRequiredService<RatProfileViewModel>();
+            if (long.TryParse(this.RatId, out var id))
+            {
+                this.viewModel.Id = id;
+            }
         }
 
-        await this.viewModel.InitializeAsync();
+        this.BindingContext = null;
+        await Task.Run(() => this.viewModel.InitializeAsync());
+        this.BindingContext = this.viewModel;
 
         this.Body.IsVisible = this.viewModel.RatLoaded;
         this.Missing.IsVisible = !this.viewModel.RatLoaded;
@@ -35,7 +40,6 @@ public partial class RatProfilePage : ContentPage
             return;
         }
 
-        this.BindingContext = this.viewModel;
         this.RefreshDetails();
     }
 
@@ -58,10 +62,12 @@ public partial class RatProfilePage : ContentPage
         if (rat.OwnerId != null)
         {
             this.OwnerLabel.Text = rat.OwnerName ?? "Unnamed Owner";
+            this.OwnerLabel.TextColor = Color.FromArgb("#0692AA");
         }
         else
         {
             this.OwnerLabel.Text = rat.Owned ? "Owned by me" : "Not owned";
+            this.OwnerLabel.TextColor = Color.FromArgb("#1C1C1E");
         }
 
         this.OwnerUpdatesButton.IsVisible = rat.OwnerId != null || !rat.Owned;
@@ -121,6 +127,8 @@ public partial class RatProfilePage : ContentPage
 
     private void OnOwnerUpdatesClicked(object? sender, EventArgs e) => this.viewModel?.OpenOwnerUpdates();
 
+    private void OnOwnerTapped(object? sender, TappedEventArgs e) => this.viewModel?.OpenOwnerProfile();
+
     private async void OnNewLitterClicked(object? sender, EventArgs e)
     {
         if (this.viewModel != null)
@@ -146,7 +154,6 @@ public partial class RatProfilePage : ContentPage
 
         var exportPage = new PedigreeExportPage(this.viewModel);
         await Shell.Current.Navigation.PushModalAsync(ModalNavigation.Create(exportPage));
-        this.RefreshDetails();
     }
 
     private void OnExpandAllClicked(object? sender, EventArgs e) => this.viewModel?.ExpandAllPedigree();

@@ -22,13 +22,9 @@ public partial class RatPickerPage : ContentPage
 
     private void OnRatTapped(object? sender, TappedEventArgs e)
     {
-        if (e.Parameter is long id)
+        if (e.Parameter is RatSearchResult result)
         {
-            var result = this.viewModel.Results.FirstOrDefault(r => r.Id.Value == id);
-            if (result != null)
-            {
-                this.OnPicked(result);
-            }
+            this.OnPicked(result);
         }
     }
 

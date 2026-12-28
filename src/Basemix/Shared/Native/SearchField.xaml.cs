@@ -24,6 +24,12 @@ public partial class SearchField : ContentView
     {
         this.InitializeComponent();
         this.Entry.TextChanged += this.OnEntryTextChanged;
+        this.Unloaded += (_, _) =>
+        {
+            this.debounce?.Cancel();
+            this.debounce?.Dispose();
+            this.debounce = null;
+        };
     }
 
     public event EventHandler? SearchRequested;
@@ -83,6 +89,7 @@ public partial class SearchField : ContentView
     private async void DebounceSearch()
     {
         this.debounce?.Cancel();
+        this.debounce?.Dispose();
         this.debounce = new CancellationTokenSource();
         var token = this.debounce.Token;
         try

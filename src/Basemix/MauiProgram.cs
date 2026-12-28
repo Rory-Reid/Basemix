@@ -180,7 +180,7 @@ namespace Basemix
                 }
 
                 field.Layer.BorderWidth = 1;
-                field.Layer.BorderColor = UIKit.UIColor.FromRGB(0xD1, 0xD1, 0xD6).CGColor;
+                field.Layer.BorderColor = UIKit.UIColor.FromRGB(0xC7, 0xC7, 0xCC).CGColor;
                 field.Layer.CornerRadius = 8;
                 field.LeftView = new UIKit.UIView(new CoreGraphics.CGRect(0, 0, 8, 1));
                 field.LeftViewMode = UIKit.UITextFieldViewMode.Always;
@@ -195,7 +195,7 @@ namespace Basemix
                     field.BorderStyle = UIKit.UITextBorderStyle.None;
                     field.BackgroundColor = UIKit.UIColor.Clear;
                     field.Layer.BorderWidth = 1;
-                    field.Layer.BorderColor = UIKit.UIColor.FromRGB(0xD1, 0xD1, 0xD6).CGColor;
+                    field.Layer.BorderColor = UIKit.UIColor.FromRGB(0xC7, 0xC7, 0xCC).CGColor;
                     field.Layer.CornerRadius = 8;
                     field.LeftView = new UIKit.UIView(new CoreGraphics.CGRect(0, 0, 8, 1));
                     field.LeftViewMode = UIKit.UITextFieldViewMode.Always;
@@ -206,7 +206,7 @@ namespace Basemix
             {
                 handler.PlatformView.BackgroundColor = UIKit.UIColor.Clear;
                 handler.PlatformView.Layer.BorderWidth = 1;
-                handler.PlatformView.Layer.BorderColor = UIKit.UIColor.FromRGB(0xD1, 0xD1, 0xD6).CGColor;
+                handler.PlatformView.Layer.BorderColor = UIKit.UIColor.FromRGB(0xC7, 0xC7, 0xCC).CGColor;
                 handler.PlatformView.Layer.CornerRadius = 8;
                 handler.PlatformView.TextContainerInset = new UIKit.UIEdgeInsets(8, 8, 8, 8);
             });

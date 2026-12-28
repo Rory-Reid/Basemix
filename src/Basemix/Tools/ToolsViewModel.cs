@@ -80,14 +80,15 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
                 File.Delete(tempZipPath);
             }
 
-            using (var zip = ZipFile.Open(tempZipPath, ZipArchiveMode.Create))
+            await Task.Run(() =>
             {
+                using var zip = ZipFile.Open(tempZipPath, ZipArchiveMode.Create);
                 zip.CreateEntryFromFile(this.DbPath, BasemixData.StandardDbName);
                 if (File.Exists(mediaDbPath))
                 {
                     zip.CreateEntryFromFile(mediaDbPath, BasemixData.MediaDbName);
                 }
-            }
+            });
 
             await this.FileService.SaveBackupAsync(tempZipPath, "basemix-backup.zip", this.cts.Token);
         }
@@ -139,9 +140,27 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
 
             if (isZip)
             {
-                using var zip = ZipFile.OpenRead(file.FullPath);
-                var mainEntry = zip.GetEntry(BasemixData.StandardDbName);
-                if (mainEntry == null)
+                var missingMainEntry = false;
+                await Task.Run(() =>
+                {
+                    using var zip = ZipFile.OpenRead(file.FullPath);
+                    var mainEntry = zip.GetEntry(BasemixData.StandardDbName);
+                    if (mainEntry == null)
+                    {
+                        missingMainEntry = true;
+                        return;
+                    }
+
+                    mainEntry.ExtractToFile(this.DbPath);
+
+                    var mediaEntry = zip.GetEntry(BasemixData.MediaDbName);
+                    if (mediaEntry != null)
+                    {
+                        mediaEntry.ExtractToFile(mediaDbPath);
+                    }
+                });
+
+                if (missingMainEntry)
                 {
                     // Restore backups since the zip doesn't contain the expected database
                     File.Move(backupDbPath, this.DbPath);
@@ -149,21 +168,16 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
                     this.ErrorContext.LastError = $"The zip file does not contain '{BasemixData.StandardDbName}'. Please select a valid basemix backup.";
                     return;
                 }
-
-                mainEntry.ExtractToFile(this.DbPath);
-
-                var mediaEntry = zip.GetEntry(BasemixData.MediaDbName);
-                if (mediaEntry != null)
-                {
-                    mediaEntry.ExtractToFile(mediaDbPath);
-                }
             }
             else
             {
                 // Legacy single-file restore — only restores the main database
-                await using var loadedFile = File.Open(file.FullPath, FileMode.Open);
-                await using var import = File.Open(this.DbPath, FileMode.CreateNew);
-                await loadedFile.CopyToAsync(import);
+                await Task.Run(() =>
+                {
+                    using var loadedFile = File.Open(file.FullPath, FileMode.Open);
+                    using var import = File.Open(this.DbPath, FileMode.CreateNew);
+                    loadedFile.CopyTo(import);
+                });
             }
 
             this.Migrator.Start();

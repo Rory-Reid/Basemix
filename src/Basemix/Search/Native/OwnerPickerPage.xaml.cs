@@ -22,13 +22,9 @@ public partial class OwnerPickerPage : ContentPage
 
     private void OnOwnerTapped(object? sender, TappedEventArgs e)
     {
-        if (e.Parameter is long id)
+        if (e.Parameter is OwnerSearchResult result)
         {
-            var result = this.viewModel.Results.FirstOrDefault(r => r.Id.Value == id);
-            if (result != null)
-            {
-                this.OnPicked(result);
-            }
+            this.OnPicked(result);
         }
     }
 

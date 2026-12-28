@@ -40,7 +40,7 @@
                                 BackgroundColor="Transparent"
                                 Padding="6"
                                 VerticalOptions="Center"
-                                IsVisible="False"
+                                IsVisible="True"
                                 Clicked="OnCloseFlyoutClicked" />
                     </Grid>
 

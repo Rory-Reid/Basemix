@@ -6,6 +6,10 @@
              Title="Owner updates"
              BackgroundColor="{StaticResource PageBg}">
 
+    <ContentPage.Resources>
+        <native:NullableDateDisplayConverter x:Key="DateDisplay" />
+    </ContentPage.Resources>
+
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="14">
             <Label x:Name="Missing"
@@ -90,7 +94,7 @@
                             <Border Style="{StaticResource ListCard}">
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                     <VerticalStackLayout Spacing="4">
-                                        <Label Text="{Binding Date}" Style="{StaticResource MutedText}" />
+                                        <Label Text="{Binding Date, Converter={StaticResource DateDisplay}}" Style="{StaticResource MutedText}" />
                                         <Label Text="{Binding Text}"
                                                Style="{StaticResource BodyText}"
                                                LineBreakMode="WordWrap" />
