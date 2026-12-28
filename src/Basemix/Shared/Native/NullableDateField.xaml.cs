@@ -20,7 +20,7 @@ public partial class NullableDateField : ContentView
         propertyChanged: OnDescriptionPropertyChanged);
 
     private bool syncing;
-    private DateTime? pickerValueAtFocus;
+    private bool pickerOpened;
 
     public NullableDateField()
     {
@@ -65,7 +65,7 @@ public partial class NullableDateField : ContentView
     {
         var description = string.IsNullOrWhiteSpace(this.Description) ? "Date" : this.Description;
         SemanticProperties.SetDescription(this.Picker, description);
-        SemanticProperties.SetDescription(this.TodayButton, $"Set {description.ToLowerInvariant()} to today");
+        SemanticProperties.SetDescription(this.ClearButton, $"Clear {description.ToLowerInvariant()}");
     }
 
     private void OnDateSelected(object? sender, DateChangedEventArgs e)
@@ -84,15 +84,15 @@ public partial class NullableDateField : ContentView
 
     private void OnPickerFocused(object? sender, FocusEventArgs e)
     {
-        this.pickerValueAtFocus = this.Picker.Date;
+        this.pickerOpened = true;
     }
 
     private void OnPickerUnfocused(object? sender, FocusEventArgs e)
     {
-        // Commit only when the user actually changed the picker value. Choosing "today" from an
-        // unset field is handled by the explicit Today button, so dismissing without changing
-        // still leaves the field unset.
-        if (this.Date == null && this.Picker.Date is { } chosen && chosen != this.pickerValueAtFocus)
+        // Native pickers seed an unset field with today's date. Closing the picker commits the
+        // displayed date even when the user did not move the wheel, so opening an empty field and
+        // pressing Done immediately produces today. Clear is the explicit way back to unknown.
+        if (this.pickerOpened && this.Date == null && this.Picker.Date is { } chosen)
         {
             this.syncing = true;
             var date = DateOnly.FromDateTime(chosen);
@@ -100,16 +100,8 @@ public partial class NullableDateField : ContentView
             this.UpdatePresentation(date);
             this.syncing = false;
         }
-    }
 
-    private void OnTodayClicked(object? sender, EventArgs e)
-    {
-        var today = DateOnly.FromDateTime(DateTime.Today);
-        this.syncing = true;
-        this.Date = today;
-        this.Picker.Date = today.ToDateTime(TimeOnly.MinValue);
-        this.UpdatePresentation(today);
-        this.syncing = false;
+        this.pickerOpened = false;
     }
 
     private void OnClearClicked(object? sender, EventArgs e)
@@ -117,6 +109,7 @@ public partial class NullableDateField : ContentView
         this.syncing = true;
         this.Date = null;
         this.Picker.Date = DateTime.Today;
+        this.pickerOpened = false;
         this.UpdatePresentation(null);
         this.syncing = false;
     }
@@ -125,7 +118,6 @@ public partial class NullableDateField : ContentView
     {
         this.ValueLabel.Text = DateDisplay.FormatOrFallback(date, "Select date");
         this.ValueLabel.SetDynamicResource(Label.TextColorProperty, date != null ? "TextPrimary" : "TextSecondary");
-        this.TodayButton.IsVisible = date == null;
         this.ClearButton.IsVisible = date != null;
     }
 }
