@@ -15,7 +15,15 @@
         </ToolbarItem>
     </ContentPage.ToolbarItems>
 
-    <ScrollView>
+    <Grid>
+        <ActivityIndicator IsRunning="{Binding ShowLoading}" IsVisible="{Binding ShowLoading}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+        <Label Text="Loading settings..." IsVisible="{Binding ShowLoading}"
+               Style="{StaticResource MutedText}"
+               HorizontalOptions="Center" VerticalOptions="Center"
+               Margin="0,40,0,0" />
+
+        <ScrollView IsVisible="{Binding SettingsLoaded}">
         <VerticalStackLayout Padding="16" Spacing="12">
             <Border Style="{StaticResource StatusBanner}"
                     IsVisible="{Binding ShowError}">
@@ -144,5 +152,6 @@
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>
-    </ScrollView>
+        </ScrollView>
+    </Grid>
 </ContentPage>

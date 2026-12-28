@@ -30,6 +30,7 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel, ID
     private RatForm ratForm = new();
     private RatPhoto? photo;
     private bool photoMissing;
+    private string? photoErrorMessage;
     private bool showOwnerSearch;
     private string? ownerSearchTerm;
     private ObservableCollection<OwnerSearchResult> ownerSearchResults = new();
@@ -516,8 +517,23 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel, ID
 
     public void RequestDeletePhoto() => this.RequestConfirmation(this.DeletePhotoPrompt, this.DeletePhoto);
 
+    public string? PhotoErrorMessage
+    {
+        get => this.photoErrorMessage;
+        private set
+        {
+            if (this.SetProperty(ref this.photoErrorMessage, value))
+            {
+                this.OnPropertyChanged(nameof(HasPhotoError));
+            }
+        }
+    }
+
+    public bool HasPhotoError => !string.IsNullOrEmpty(this.PhotoErrorMessage);
+
     public async Task UploadPhoto()
     {
+        this.PhotoErrorMessage = null;
         try
         {
             using var result = await this.PhotoPicker.PickPhotoAsync();
@@ -548,11 +564,13 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel, ID
         catch (Exception e)
         {
             this.ErrorContext.LastError = e.ToString();
+            this.PhotoErrorMessage = "Could not save the photo.";
         }
     }
 
     public async Task DeletePhoto()
     {
+        this.PhotoErrorMessage = null;
         try
         {
             var oldPhotoId = this.Rat.PhotoId;
@@ -572,6 +590,7 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel, ID
         catch (Exception e)
         {
             this.ErrorContext.LastError = e.ToString();
+            this.PhotoErrorMessage = "Could not remove the photo.";
         }
     }
 

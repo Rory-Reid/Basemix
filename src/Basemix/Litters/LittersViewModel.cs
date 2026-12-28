@@ -21,6 +21,8 @@ public class LittersViewModel : ObservableViewModel, IInitializableViewModel
         private set => this.SetProperty(ref this.litterList, value);
     }
 
+    private int searchGeneration;
+
     public ObservableCollection<LitterListItem> LitterItems
     {
         get => this.litterItems;
@@ -64,8 +66,14 @@ public class LittersViewModel : ObservableViewModel, IInitializableViewModel
 
     public async Task Search()
     {
-        var litters = await this.Repository.SearchLitters(
-            this.Filter.LittersShowOnlyBredByMe ? true : null);
+        var generation = Interlocked.Increment(ref this.searchGeneration);
+        var litters = await Task.Run(() => this.Repository.SearchLitters(
+            this.Filter.LittersShowOnlyBredByMe ? true : null));
+        if (generation != Volatile.Read(ref this.searchGeneration))
+        {
+            return;
+        }
+
         this.LitterList = litters;
         this.LitterItems = new ObservableCollection<LitterListItem>(
             litters.Select(litter => new LitterListItem(

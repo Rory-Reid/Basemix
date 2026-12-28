@@ -130,6 +130,22 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel,
 
     public Func<RatSearchResult, Task> SetResult { get; set; } = _ => Task.CompletedTask;
 
+
+    private string? errorMessage;
+
+    public string? ErrorMessage
+    {
+        get => this.errorMessage;
+        private set
+        {
+            if (this.SetProperty(ref this.errorMessage, value))
+            {
+                this.OnPropertyChanged(nameof(HasError));
+            }
+        }
+    }
+
+    public bool HasError => !string.IsNullOrEmpty(this.ErrorMessage);
     public string? StatusMessage
     {
         get => this.statusMessage;
@@ -203,6 +219,8 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel,
         {
             return;
         }
+
+        this.ErrorMessage = null;
 
         switch (e.PropertyName)
         {
@@ -384,6 +402,13 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel,
 
     public async Task Save()
     {
+        if (!this.LitterForm.IsStillbornValid)
+        {
+            this.ErrorMessage = "Stillborn must be a whole number of 0 or more.";
+            return;
+        }
+
+        this.ErrorMessage = null;
         await this.Litter.Save(this.Repository);
         this.Nav.Back();
     }
@@ -445,6 +470,7 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel,
         DateOnly? DateOfPairing,
         DateOnly? DateOfBirth,
         int Stillborn,
+        string? StillbornText,
         string? Notes)
     {
         public static EditLitterDraft Capture(LitterForm form) => new(
@@ -453,6 +479,7 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel,
             form.DateOfPairing,
             form.DateOfBirth,
             form.Stillborn,
+            form.StillbornText,
             form.Notes);
 
         public void ApplyTo(LitterForm form)
@@ -462,6 +489,7 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel,
             form.DateOfPairing = this.DateOfPairing;
             form.DateOfBirth = this.DateOfBirth;
             form.Stillborn = this.Stillborn;
+            form.StillbornText = this.StillbornText;
             form.Notes = this.Notes;
         }
 
@@ -484,6 +512,8 @@ public class LitterForm : ObservableViewModel
     private DateOnly? dateOfPairing;
     private DateOnly? dateOfBirth;
     private int stillborn;
+    private string? stillbornText = "0";
+    private bool syncingStillborn;
     private string? notes;
 
     public string? Name
@@ -513,8 +543,46 @@ public class LitterForm : ObservableViewModel
     public int Stillborn
     {
         get => this.stillborn;
-        set => this.SetProperty(ref this.stillborn, value);
+        set
+        {
+            if (!this.SetProperty(ref this.stillborn, value) || this.syncingStillborn)
+            {
+                return;
+            }
+
+            this.syncingStillborn = true;
+            this.StillbornText = value.ToString();
+            this.syncingStillborn = false;
+        }
     }
+
+    public string? StillbornText
+    {
+        get => this.stillbornText;
+        set
+        {
+            if (!this.SetProperty(ref this.stillbornText, value))
+            {
+                return;
+            }
+
+            if (this.syncingStillborn)
+            {
+                return;
+            }
+
+            if (int.TryParse(value, out var parsed) && parsed >= 0)
+            {
+                this.syncingStillborn = true;
+                this.Stillborn = parsed;
+                this.syncingStillborn = false;
+            }
+
+            this.OnPropertyChanged(nameof(this.IsStillbornValid));
+        }
+    }
+
+    public bool IsStillbornValid => int.TryParse(this.StillbornText, out var parsed) && parsed >= 0;
 
     public string? Notes
     {

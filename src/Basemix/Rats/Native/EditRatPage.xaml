@@ -74,6 +74,7 @@
                         <VerticalStackLayout Spacing="6">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                 <Label Text="{Binding OwnerText}"
+                                               SemanticProperties.Hint="Double tap to edit owner"
                                        Style="{StaticResource DetailValue}"
                                        VerticalOptions="Center">
                                     <Label.Triggers>
@@ -168,7 +169,9 @@
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding LitterSummaries}" Spacing="8">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{StaticResource Card}" Padding="12,10">
+                            <Border Style="{StaticResource Card}" Padding="12,10"
+                                        SemanticProperties.Description="{Binding Title}"
+                                        SemanticProperties.Hint="Double tap to open litter">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnLitterTapped" CommandParameter="{Binding Id}" />
                                 </Border.GestureRecognizers>
@@ -182,7 +185,8 @@
                                            FontFamily="MaterialIcons"
                                            FontSize="20"
                                            TextColor="{StaticResource TextSecondary}"
-                                           VerticalOptions="Center" />
+                                           VerticalOptions="Center"
+                   AutomationProperties.ExcludedWithChildren="True" />
                                 </Grid>
                             </Border>
                         </DataTemplate>

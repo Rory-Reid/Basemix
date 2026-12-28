@@ -26,6 +26,9 @@ public sealed record RatPickerItem
     public bool HasSex => !string.IsNullOrEmpty(this.SexText);
     public string? DateOfBirthText { get; }
     public bool HasDateOfBirth => !string.IsNullOrEmpty(this.DateOfBirthText);
+
+    public string AccessibleDescription => string.Join(", ",
+        new[] { this.Name, this.SexText, this.DateOfBirthText }.Where(part => !string.IsNullOrWhiteSpace(part)));
 }
 
 /// <summary>
@@ -41,4 +44,5 @@ public sealed record OwnerPickerItem
 
     public OwnerSearchResult Result { get; }
     public string Name { get; }
+    public string AccessibleDescription => this.Name;
 }

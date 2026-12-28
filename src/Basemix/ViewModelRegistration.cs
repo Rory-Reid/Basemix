@@ -69,8 +69,10 @@ public static class ViewModelRegistration
             HtmlPrinter = sp.GetRequiredService<IHtmlPrinter>(),
             Nav = sp.GetRequiredService<INavigator>()
         });
+        services.AddSingleton<OwnerUpdatesDraftStore>();
         services.AddTransient<OwnerUpdatesViewModel>(sp => new OwnerUpdatesViewModel
         {
+            DraftStore = sp.GetRequiredService<OwnerUpdatesDraftStore>(),
             UpdatesRepository = sp.GetRequiredService<IOwnerUpdatesRepository>()
         });
         services.AddTransient<LittersViewModel>(sp => new LittersViewModel

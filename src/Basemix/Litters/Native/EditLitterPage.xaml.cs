@@ -95,6 +95,9 @@ public partial class EditLitterPage : ContentPage
                 return;
             }
 
+            // Full-screen modal pickers trigger OnAppearing on Android/MacCatalyst when dismissed;
+            // suppress the automatic refresh until the picker result has been applied below.
+            using var appearanceSuppressed = this.host.SuspendAppearanceRefresh();
             var result = await this.host.GetService<IPickerService>()
                 .PickRatAsync(new RatPickerRequest("Find a dam", Sex.Doe));
             if (result != null)
@@ -112,6 +115,9 @@ public partial class EditLitterPage : ContentPage
                 return;
             }
 
+            // Full-screen modal pickers trigger OnAppearing on Android/MacCatalyst when dismissed;
+            // suppress the automatic refresh until the picker result has been applied below.
+            using var appearanceSuppressed = this.host.SuspendAppearanceRefresh();
             var result = await this.host.GetService<IPickerService>()
                 .PickRatAsync(new RatPickerRequest("Find a sire", Sex.Buck));
             if (result != null)
@@ -159,6 +165,9 @@ public partial class EditLitterPage : ContentPage
                 return;
             }
 
+            // Full-screen modal pickers trigger OnAppearing on Android/MacCatalyst when dismissed;
+            // suppress the automatic refresh until the picker result has been applied below.
+            using var appearanceSuppressed = this.host.SuspendAppearanceRefresh();
             var result = await this.host.GetService<IPickerService>()
                 .PickRatAsync(new RatPickerRequest("Find a rat", IsAssignedToLitter: false));
             if (result != null)

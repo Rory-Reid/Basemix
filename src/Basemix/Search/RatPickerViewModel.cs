@@ -42,10 +42,10 @@ public class RatPickerViewModel : ObservableViewModel, IInitializableViewModel
     public async Task Search()
     {
         var generation = Interlocked.Increment(ref this.searchGeneration);
-        var results = await this.Repository.SearchRat(
+        var results = await Task.Run(() => this.Repository.SearchRat(
             this.SearchTerm,
             sex: this.Request.Sex,
-            isAssignedToLitter: this.Request.IsAssignedToLitter);
+            isAssignedToLitter: this.Request.IsAssignedToLitter));
         if (generation != Volatile.Read(ref this.searchGeneration))
         {
             return;

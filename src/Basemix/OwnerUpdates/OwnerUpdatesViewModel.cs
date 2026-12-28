@@ -5,9 +5,10 @@ using Basemix.Shared;
 
 namespace Basemix.OwnerUpdates;
 
-public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewModel
+public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewModel, IDraftPreservingViewModel
 {
     public IOwnerUpdatesRepository UpdatesRepository { get; set; } = null!;
+    public OwnerUpdatesDraftStore? DraftStore { get; set; }
 
     public long RatId { get; set; }
 
@@ -22,6 +23,7 @@ public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewMode
     private DateOnly? editingUpdateDate;
     private string? errorMessage;
     private string? statusMessage;
+    private bool restoringDraft;
 
     public bool RatLoaded
     {
@@ -79,9 +81,14 @@ public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewMode
         get => this.newUpdateText;
         set
         {
-            if (this.SetProperty(ref this.newUpdateText, value) && !this.IsEditing)
+            if (this.SetProperty(ref this.newUpdateText, value))
             {
-                this.OnPropertyChanged(nameof(this.FormText));
+                if (!this.IsEditing)
+                {
+                    this.OnPropertyChanged(nameof(this.FormText));
+                }
+
+                this.SaveDraft();
             }
         }
     }
@@ -91,9 +98,14 @@ public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewMode
         get => this.newUpdateDate;
         set
         {
-            if (this.SetProperty(ref this.newUpdateDate, value) && !this.IsEditing)
+            if (this.SetProperty(ref this.newUpdateDate, value))
             {
-                this.OnPropertyChanged(nameof(this.FormDate));
+                if (!this.IsEditing)
+                {
+                    this.OnPropertyChanged(nameof(this.FormDate));
+                }
+
+                this.SaveDraft();
             }
         }
     }
@@ -114,6 +126,7 @@ public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewMode
             this.OnPropertyChanged(nameof(this.ShowCancelEdit));
             this.OnPropertyChanged(nameof(this.FormText));
             this.OnPropertyChanged(nameof(this.FormDate));
+            this.SaveDraft();
         }
     }
 
@@ -122,9 +135,14 @@ public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewMode
         get => this.editingUpdateText;
         set
         {
-            if (this.SetProperty(ref this.editingUpdateText, value) && this.IsEditing)
+            if (this.SetProperty(ref this.editingUpdateText, value))
             {
-                this.OnPropertyChanged(nameof(this.FormText));
+                if (this.IsEditing)
+                {
+                    this.OnPropertyChanged(nameof(this.FormText));
+                }
+
+                this.SaveDraft();
             }
         }
     }
@@ -134,9 +152,14 @@ public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewMode
         get => this.editingUpdateDate;
         set
         {
-            if (this.SetProperty(ref this.editingUpdateDate, value) && this.IsEditing)
+            if (this.SetProperty(ref this.editingUpdateDate, value))
             {
-                this.OnPropertyChanged(nameof(this.FormDate));
+                if (this.IsEditing)
+                {
+                    this.OnPropertyChanged(nameof(this.FormDate));
+                }
+
+                this.SaveDraft();
             }
         }
     }
@@ -198,7 +221,74 @@ public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewMode
         private set => this.SetProperty(ref this.statusMessage, value);
     }
 
-    public Task InitializeAsync() => this.LoadUpdates();
+    public async Task InitializeAsync()
+    {
+        await this.LoadUpdates();
+        this.RestoreDraft();
+    }
+
+    /// <summary>
+    /// Refreshes the persisted updates list while keeping any in-progress add/edit form text and
+    /// date untouched (the form state fields are not reset by <see cref="LoadUpdates"/>).
+    /// </summary>
+    public Task RefreshPreservingDraftAsync() => this.LoadUpdates();
+
+    private void RestoreDraft()
+    {
+        if (this.restoringDraft || this.DraftStore == null || !this.RatLoaded ||
+            !this.DraftStore.TryGet(this.RatId, out var draft))
+        {
+            return;
+        }
+
+        this.restoringDraft = true;
+        try
+        {
+            var editingUpdate = draft.EditingUpdateId == null
+                ? null
+                : this.Updates.FirstOrDefault(update => update.Id == draft.EditingUpdateId);
+            if (editingUpdate != null)
+            {
+                this.EditingUpdateId = editingUpdate.Id;
+                this.EditingUpdateText = draft.EditingUpdateText;
+                this.EditingUpdateDate = draft.EditingUpdateDate;
+            }
+            else
+            {
+                this.NewUpdateText = draft.NewUpdateText;
+                this.NewUpdateDate = draft.NewUpdateDate;
+            }
+        }
+        finally
+        {
+            this.restoringDraft = false;
+        }
+    }
+
+    private void SaveDraft()
+    {
+        if (this.restoringDraft || this.DraftStore == null || !this.RatLoaded)
+        {
+            return;
+        }
+
+        var draft = new OwnerUpdatesDraft(
+            this.NewUpdateText,
+            this.NewUpdateDate,
+            this.EditingUpdateId,
+            this.EditingUpdateText,
+            this.EditingUpdateDate);
+        if (string.IsNullOrEmpty(draft.NewUpdateText) && draft.NewUpdateDate == null &&
+            draft.EditingUpdateId == null && string.IsNullOrEmpty(draft.EditingUpdateText) &&
+            draft.EditingUpdateDate == null)
+        {
+            this.DraftStore.Clear(this.RatId);
+        }
+        else
+        {
+            this.DraftStore.Save(this.RatId, draft);
+        }
+    }
 
     public async Task LoadUpdates()
     {

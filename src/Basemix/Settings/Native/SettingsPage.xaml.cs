@@ -24,6 +24,11 @@ public partial class SettingsPage : ContentPage
     private async void OnSaveClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(async () =>
         {
+            if (!this.ViewModel.SettingsLoaded)
+            {
+                return;
+            }
+
             if (await this.ViewModel.SaveFormAsync())
             {
                 await this.host.Messages.ShowSuccessAsync("Settings saved.");

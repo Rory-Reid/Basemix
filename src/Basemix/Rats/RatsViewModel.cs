@@ -87,10 +87,10 @@ public class RatsViewModel : ObservableViewModel, IInitializableViewModel
     public async Task Search()
     {
         var generation = Interlocked.Increment(ref this.searchGeneration);
-        var results = await this.Repository.SearchRat(
+        var results = await Task.Run(() => this.Repository.SearchRat(
             this.SearchTerm,
             this.Filter.RatsHideDeceased ? false : null,
-            this.Filter.RatsHideUnowned ? true : null);
+            this.Filter.RatsHideUnowned ? true : null));
         if (generation != Volatile.Read(ref this.searchGeneration))
         {
             return;

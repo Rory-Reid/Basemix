@@ -168,4 +168,44 @@ public class OwnerUpdatesFormTests : ViewModelTests<OwnerUpdatesViewModel>
         this.Page.ShowNoUpdates.ShouldBeTrue();
         this.Page.ShowUpdatesContent.ShouldBeTrue();
     }
+
+    [Fact]
+    public async Task Refresh_preserving_draft_keeps_typed_form_state()
+    {
+        await this.Page.InitializeAsync();
+        this.Page.FormText = "Draft update";
+        this.Page.FormDate = new DateOnly(2026, 5, 6);
+
+        await this.Page.RefreshPreservingDraftAsync();
+
+        this.Page.RatLoaded.ShouldBeTrue();
+        this.Page.FormText.ShouldBe("Draft update");
+        this.Page.FormDate.ShouldBe(new DateOnly(2026, 5, 6));
+    }
+
+    [Fact]
+    public async Task Recreated_view_model_restores_draft_from_draft_store()
+    {
+        var store = new OwnerUpdatesDraftStore();
+        var first = new OwnerUpdatesViewModel
+        {
+            RatId = this.rat.Id,
+            UpdatesRepository = this.updatesRepository,
+            DraftStore = store
+        };
+        await first.InitializeAsync();
+        first.FormText = "Unsent draft";
+        first.FormDate = new DateOnly(2026, 7, 8);
+
+        var recreated = new OwnerUpdatesViewModel
+        {
+            RatId = this.rat.Id,
+            UpdatesRepository = this.updatesRepository,
+            DraftStore = store
+        };
+        await recreated.InitializeAsync();
+
+        recreated.FormText.ShouldBe("Unsent draft");
+        recreated.FormDate.ShouldBe(new DateOnly(2026, 7, 8));
+    }
 }

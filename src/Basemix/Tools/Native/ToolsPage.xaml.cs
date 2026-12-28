@@ -24,16 +24,14 @@ public partial class ToolsPage : ContentPage
     private async void OnExportClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(async () =>
         {
-            var previousError = this.ViewModel.ErrorContext.LastError;
             await this.ViewModel.ExportDb();
-            if (string.IsNullOrEmpty(this.ViewModel.ErrorContext.LastError) ||
-                this.ViewModel.ErrorContext.LastError == previousError)
+            if (this.ViewModel.LastOperationSucceeded == true)
             {
                 await this.host.Messages.ShowSuccessAsync("Backup exported.");
             }
-            else
+            else if (this.ViewModel.LastOperationSucceeded == false)
             {
-                await this.host.Messages.ShowErrorAsync("Could not export the backup.");
+                await this.host.Messages.ShowErrorAsync("Could not export the backup. Details have been saved under Last Application Error.");
             }
         });
 
@@ -58,12 +56,14 @@ public partial class ToolsPage : ContentPage
     private async void OnLoadClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(async () =>
         {
-            var previousError = this.ViewModel.ErrorContext.LastError;
             await this.ViewModel.LoadDb();
-            if (!string.IsNullOrEmpty(this.ViewModel.ErrorContext.LastError) &&
-                this.ViewModel.ErrorContext.LastError != previousError)
+            if (this.ViewModel.LastOperationSucceeded == true)
             {
-                await this.host.Messages.ShowErrorAsync("Could not load the database.");
+                await this.host.Messages.ShowSuccessAsync("Database loaded.");
+            }
+            else if (this.ViewModel.LastOperationSucceeded == false)
+            {
+                await this.host.Messages.ShowErrorAsync("Could not load the database. Details have been saved under Last Application Error.");
             }
         });
 }

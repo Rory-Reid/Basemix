@@ -11,7 +11,7 @@ public partial class OwnerUpdatesPage : ContentPage
     public OwnerUpdatesPage()
     {
         this.InitializeComponent();
-        this.host = new NativePageHost<OwnerUpdatesViewModel>(this, PageLoadMode.Always, viewModel =>
+        this.host = new NativePageHost<OwnerUpdatesViewModel>(this, PageLoadMode.OnReturnFromChild, viewModel =>
         {
             if (long.TryParse(this.RatId, out var id))
             {

@@ -24,6 +24,9 @@
 
         <ScrollView IsVisible="{Binding ShowLitterContent}">
         <VerticalStackLayout Padding="0" Spacing="14">
+            <Border Style="{StaticResource StatusBanner}" IsVisible="{Binding HasError}">
+                <Label Text="{Binding ErrorMessage}" Style="{StaticResource StatusBannerText}" />
+            </Border>
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Litter" Style="{StaticResource SectionHeader}" />
@@ -53,6 +56,7 @@
                         <VerticalStackLayout Spacing="6">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                 <Label Text="{Binding Display.DamText}"
+                                       SemanticProperties.Hint="Double tap to edit dam"
                                        Style="{StaticResource DetailValue}"
                                        TextColor="{StaticResource Link}"
                                        VerticalOptions="Center"
@@ -93,6 +97,7 @@
                         <VerticalStackLayout Spacing="6">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                 <Label Text="{Binding Display.SireText}"
+                                       SemanticProperties.Hint="Double tap to edit sire"
                                        Style="{StaticResource DetailValue}"
                                        TextColor="{StaticResource Link}"
                                        VerticalOptions="Center"
@@ -148,7 +153,7 @@
                     <Label Text="Details" Style="{StaticResource SectionHeader}" />
 
                     <native:FormField Label="Stillborn">
-                        <Entry Text="{Binding LitterForm.Stillborn, Mode=TwoWay}"
+                        <Entry Text="{Binding LitterForm.StillbornText, Mode=TwoWay}"
                                Keyboard="Numeric"
                                Placeholder="0" />
                     </native:FormField>
@@ -171,7 +176,9 @@
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding OffspringItems}" Spacing="0">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate>
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,4">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,4"
+                                          SemanticProperties.Description="{Binding Name}"
+                                          SemanticProperties.Hint="Double tap to open rat profile">
                                     <Grid.GestureRecognizers>
                                         <TapGestureRecognizer Tapped="OnOffspringTapped"
                                                               CommandParameter="{Binding Id}" />

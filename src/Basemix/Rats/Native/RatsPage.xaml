@@ -49,7 +49,9 @@
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Border Style="{StaticResource ListCard}" Margin="0,0,0,8">
+                    <Border Style="{StaticResource ListCard}" Margin="0,0,0,8"
+                                SemanticProperties.Description="{Binding Name}"
+                                SemanticProperties.Hint="Double tap to open rat profile">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnRatTapped"
                                                   CommandParameter="{Binding Id}" />
@@ -69,7 +71,8 @@
                                    FontFamily="MaterialIcons"
                                    FontSize="20"
                                    TextColor="{StaticResource TextSecondary}"
-                                   VerticalOptions="Center" />
+                                   VerticalOptions="Center"
+                   AutomationProperties.ExcludedWithChildren="True" />
                         </Grid>
                     </Border>
                 </DataTemplate>

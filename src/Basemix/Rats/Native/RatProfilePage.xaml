@@ -48,7 +48,8 @@
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                             <VerticalStackLayout Spacing="2" VerticalOptions="Center">
                                 <Label Text="Owner" Style="{StaticResource DetailCaption}" />
-                                <Label Text="{Binding Display.OwnerText}" Style="{StaticResource DetailValue}">
+                                <Label Text="{Binding Display.OwnerText}" Style="{StaticResource DetailValue}"
+                                       SemanticProperties.Hint="Double tap to open owner profile">
                                     <Label.Triggers>
                                         <DataTrigger TargetType="Label" Binding="{Binding Display.CanOpenOwner}" Value="True">
                                             <Setter Property="TextColor" Value="{StaticResource Link}" />
@@ -121,7 +122,9 @@
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding LitterSummaries}" Spacing="8">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate>
-                                <Border Style="{StaticResource Card}" Padding="12,10">
+                                <Border Style="{StaticResource Card}" Padding="12,10"
+                                            SemanticProperties.Description="{Binding Title}"
+                                            SemanticProperties.Hint="Double tap to open litter">
                                     <Border.GestureRecognizers>
                                         <TapGestureRecognizer Tapped="OnLitterTapped" CommandParameter="{Binding Id}" />
                                     </Border.GestureRecognizers>
@@ -135,7 +138,8 @@
                                                FontFamily="MaterialIcons"
                                                FontSize="20"
                                                TextColor="{StaticResource TextSecondary}"
-                                               VerticalOptions="Center" />
+                                               VerticalOptions="Center"
+                   AutomationProperties.ExcludedWithChildren="True" />
                                     </Grid>
                                 </Border>
                             </DataTemplate>

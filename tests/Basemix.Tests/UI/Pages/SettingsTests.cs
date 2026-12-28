@@ -288,4 +288,23 @@ public class SettingsTests : ViewModelTests<SettingsViewModel>
         this.Page.UsingNewUi.ShouldBeFalse();
         this.Page.UiChangeMessage.ShouldBeNull();
     }
+
+    [Fact]
+    public async Task Refresh_preserving_draft_reloads_profile_without_replacing_draft_form()
+    {
+        await this.Page.InitializeAsync();
+        var persisted = await this.profileRepository.GetDefaultProfile();
+        persisted.RatteryName = "Persisted Name";
+        await this.profileRepository.UpdateProfileSettings(persisted);
+
+        this.Page.Form.RatteryName = "Draft Name";
+        var formBefore = this.Page.Form;
+
+        await this.Page.RefreshPreservingDraftAsync();
+
+        this.Page.Form.ShouldBeSameAs(formBefore);
+        this.Page.Form.RatteryName.ShouldBe("Draft Name");
+        this.Page.Profile.RatteryName.ShouldBe("Persisted Name");
+        this.Page.SettingsLoaded.ShouldBeTrue();
+    }
 }

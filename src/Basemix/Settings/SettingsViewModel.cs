@@ -20,8 +20,16 @@ public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel, I
     public bool SettingsLoaded
     {
         get => this.settingsLoaded;
-        private set => this.SetProperty(ref this.settingsLoaded, value);
+        private set
+        {
+            if (this.SetProperty(ref this.settingsLoaded, value))
+            {
+                this.OnPropertyChanged(nameof(this.ShowLoading));
+            }
+        }
     }
+
+    public bool ShowLoading => !this.SettingsLoaded;
 
     public ObservableCollection<string> ErrorMessages { get; } = new();
     public bool ShowError => this.ErrorMessages.Count > 0;
@@ -84,11 +92,15 @@ public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel, I
     public async Task RefreshPreservingDraftAsync()
     {
         var draft = this.SettingsLoaded ? this.Form : null;
-        await this.InitializeAsync();
-        if (draft != null)
+        var profile = await this.Repository.GetDefaultProfile();
+        this.Profile = profile;
+        this.UsingNewUi = this.UiModeStore.Get() == UiMode.Native;
+        if (draft == null)
         {
-            this.Form = draft;
+            this.Form = SettingsForm.FromProfile(profile);
         }
+
+        this.SettingsLoaded = true;
     }
 
     public async Task<bool> SaveAsync()

@@ -64,7 +64,9 @@
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding Display.Rats}" Spacing="0">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,10">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,10"
+                                              SemanticProperties.Description="{Binding DisplayName}"
+                                              SemanticProperties.Hint="Double tap to open rat profile">
                                         <Grid.GestureRecognizers>
                                             <TapGestureRecognizer Tapped="OnRatTapped"
                                                                   CommandParameter="{Binding Id}" />
@@ -78,7 +80,8 @@
                                                FontFamily="MaterialIcons"
                                                FontSize="20"
                                                TextColor="{StaticResource TextSecondary}"
-                                               VerticalOptions="Center" />
+                                               VerticalOptions="Center"
+                   AutomationProperties.ExcludedWithChildren="True" />
                                     </Grid>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>

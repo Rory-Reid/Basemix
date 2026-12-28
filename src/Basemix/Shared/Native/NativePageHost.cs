@@ -8,7 +8,7 @@ namespace Basemix.Shared.Native;
 /// <list type="bullet">
 /// <item>Resolves one VM per page instance (parameterless constructors still work for Shell registration).</item>
 /// <item>Assigns <see cref="BindableObject.BindingContext"/> exactly once.</item>
-/// <item>Runs loading off the UI thread with a re-entrancy/superseded guard.</item>
+/// <item>Runs initial loading off the UI thread with a re-entrancy/superseded guard.</item>
 /// <item>Routes async event handlers through <see cref="RunSafeAsync"/> for a consistent error boundary.</item>
 /// </list>
 /// </summary>
@@ -19,18 +19,20 @@ public sealed class NativePageHost<TViewModel>
     private readonly PageLoadMode loadMode;
     private readonly Action<TViewModel>? configure;
     private readonly SemaphoreSlim loadGate = new(1, 1);
+    private readonly AppearanceRefreshGuard refreshGuard = new();
+    private readonly LoadGenerationTracker tracker;
     private TViewModel? viewModel;
     private ErrorContext? errorContext;
     private IUserMessageService? messages;
     private bool configured;
-    private bool hasLoaded;
-    private int loadGeneration;
 
     public NativePageHost(Page page, PageLoadMode loadMode, Action<TViewModel>? configure = null)
     {
         this.page = page;
         this.loadMode = loadMode;
         this.configure = configure;
+        this.tracker = new LoadGenerationTracker();
+        this.page.Disappearing += (_, _) => this.tracker.Supersede();
     }
 
     /// <summary>
@@ -42,7 +44,7 @@ public sealed class NativePageHost<TViewModel>
         : this(page, loadMode, configure)
     {
         this.viewModel = existingViewModel;
-        this.hasLoaded = true;
+        this.tracker = new LoadGenerationTracker(initiallyLoaded: true);
     }
 
     public TViewModel ViewModel => this.viewModel ??= ServiceHelper.GetRequiredService<TViewModel>();
@@ -53,6 +55,16 @@ public sealed class NativePageHost<TViewModel>
 
     public TService GetService<TService>() where TService : notnull =>
         ServiceHelper.GetRequiredService<TService>();
+
+    /// <summary>
+    /// Suspends automatic appearance-driven refreshes until disposed. Native platforms can fire
+    /// <c>OnAppearing</c> on the page beneath a full-screen modal (observed on Android/MacCatalyst)
+    /// while the caller is still awaiting the modal/picker result. Without this guard the edit page
+    /// would start a background reload before the caller applies the picker result, racing the
+    /// mutation. Wrap the whole modal picker flow (await picker + apply result) in this scope; if
+    /// an appearance event arrives after disposal it runs after the mutation has committed.
+    /// </summary>
+    public IDisposable SuspendAppearanceRefresh() => this.refreshGuard.Suspend();
 
     public async Task OnAppearingAsync()
     {
@@ -73,24 +85,28 @@ public sealed class NativePageHost<TViewModel>
             this.page.BindingContext = vm;
         }
 
-        var action = PageLifecyclePolicy.GetAction(this.loadMode, this.hasLoaded);
+        if (this.refreshGuard.IsSuspended)
+        {
+            return;
+        }
+
+        var action = this.tracker.GetAction(this.loadMode);
         if (action == PageLoadAction.None)
         {
             return;
         }
 
         await this.RunLoadAsync(vm, action);
-        this.hasLoaded = true;
     }
 
     private async Task RunLoadAsync(TViewModel vm, PageLoadAction action)
     {
-        var generation = Interlocked.Increment(ref this.loadGeneration);
+        var token = this.tracker.BeginLoad();
         await this.loadGate.WaitAsync();
         try
         {
             // A newer appearance superseded a queued load while this one waited for the gate.
-            if (generation != Volatile.Read(ref this.loadGeneration))
+            if (!this.tracker.IsCurrent(token))
             {
                 return;
             }
@@ -101,8 +117,13 @@ public sealed class NativePageHost<TViewModel>
             }
             else if (action == PageLoadAction.RefreshPreservingDraft && vm is IDraftPreservingViewModel draftVm)
             {
-                await Task.Run(() => draftVm.RefreshPreservingDraftAsync());
+                // Draft-preserving refreshes snapshot the live form, reload persisted data and merge
+                // the draft back. Keep this on the UI thread so the snapshot cannot miss typing that
+                // happens during a background load and notification handlers stay synchronously ordered.
+                await draftVm.RefreshPreservingDraftAsync();
             }
+
+            this.tracker.MarkLoaded(token);
         }
         finally
         {
@@ -124,11 +145,18 @@ public sealed class NativePageHost<TViewModel>
         catch (Exception e)
         {
             this.ErrorContext.LastError = e.ToString();
-            await MainThread.InvokeOnMainThreadAsync(() =>
-                PageDialogs.ShowErrorAsync(
-                    this.page,
-                    "An unexpected error occurred. Details have been saved under Tools.",
-                    "Something went wrong"));
+            try
+            {
+                await MainThread.InvokeOnMainThreadAsync(() =>
+                    PageDialogs.ShowErrorAsync(
+                        this.page,
+                        "An unexpected error occurred. Details have been saved under Tools.",
+                        "Something went wrong"));
+            }
+            catch
+            {
+                // The page may already be disappearing; never let alert presentation escape.
+            }
         }
     }
 

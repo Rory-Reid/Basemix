@@ -44,7 +44,7 @@ public class OwnersViewModel : ObservableViewModel, IInitializableViewModel
     public async Task Search()
     {
         var generation = Interlocked.Increment(ref this.searchGeneration);
-        var owners = await this.Repository.SearchOwner(this.SearchTerm);
+        var owners = await Task.Run(() => this.Repository.SearchOwner(this.SearchTerm));
         if (generation != Volatile.Read(ref this.searchGeneration))
         {
             return;

@@ -98,4 +98,61 @@ public class EditLitterDraftTests
         saved.Notes.ShouldBe("New notes");
         nav.BackCount.ShouldBe(1);
     }
+
+    [Fact]
+    public async Task Invalid_stillborn_text_blocks_save_and_reports_error()
+    {
+        var backplane = new MemoryPersistenceBackplane();
+        var littersRepository = new MemoryLittersRepository(backplane);
+        var ratsRepository = new MemoryRatsRepository(backplane);
+        var nav = new TestNavigationManager();
+        var litter = new Litter(new LitterIdentity(this.faker.Id())) { Stillborn = 2 };
+        littersRepository.Seed(litter);
+        var viewModel = new EditLitterViewModel
+        {
+            Id = litter.Id.Value,
+            Repository = littersRepository,
+            RatsRepository = ratsRepository,
+            Nav = nav
+        };
+        await viewModel.InitializeAsync();
+
+        viewModel.LitterForm.StillbornText = "not a number";
+
+        viewModel.LitterForm.IsStillbornValid.ShouldBeFalse();
+        await viewModel.Save();
+
+        viewModel.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
+        viewModel.HasError.ShouldBeTrue();
+        nav.BackCount.ShouldBe(0);
+        littersRepository.Litters[litter.Id].Stillborn.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task Valid_stillborn_text_can_be_saved()
+    {
+        var backplane = new MemoryPersistenceBackplane();
+        var littersRepository = new MemoryLittersRepository(backplane);
+        var ratsRepository = new MemoryRatsRepository(backplane);
+        var nav = new TestNavigationManager();
+        var litter = new Litter(new LitterIdentity(this.faker.Id()));
+        littersRepository.Seed(litter);
+        var viewModel = new EditLitterViewModel
+        {
+            Id = litter.Id.Value,
+            Repository = littersRepository,
+            RatsRepository = ratsRepository,
+            Nav = nav
+        };
+        await viewModel.InitializeAsync();
+
+        viewModel.LitterForm.StillbornText = "5";
+
+        viewModel.LitterForm.IsStillbornValid.ShouldBeTrue();
+        await viewModel.Save();
+
+        viewModel.HasError.ShouldBeFalse();
+        littersRepository.Litters[litter.Id].Stillborn.ShouldBe(5);
+        nav.BackCount.ShouldBe(1);
+    }
 }

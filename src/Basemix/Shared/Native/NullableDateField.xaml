@@ -5,12 +5,13 @@
              xmlns:shared="clr-namespace:Basemix.Shared"
              x:Class="Basemix.Shared.Native.NullableDateField">
     <Border Style="{StaticResource Card}" Padding="10,0" StrokeShape="RoundRectangle 10">
-        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
             <Label Grid.Column="0"
                    Text="{x:Static shared:Icons.Calendar}"
                    FontFamily="MaterialIcons"
                    FontSize="20"
                    TextColor="{StaticResource TextSecondary}"
+                   AutomationProperties.ExcludedWithChildren="True"
                    VerticalOptions="Center" />
             <Grid Grid.Column="1" MinimumHeightRequest="44">
                 <Label x:Name="ValueLabel"
@@ -20,16 +21,23 @@
                        VerticalOptions="Center"
                        Margin="4,0,0,0" />
                 <DatePicker x:Name="Picker"
-                            SemanticProperties.Description="Date"
                             Opacity="0.02"
+                            TextColor="Transparent"
                             HorizontalOptions="Fill"
                             VerticalOptions="Fill"
                             DateSelected="OnDateSelected"
                             Focused="OnPickerFocused"
                             Unfocused="OnPickerUnfocused" />
             </Grid>
+            <Button x:Name="TodayButton"
+                    Grid.Column="2"
+                    Text="Today"
+                    Style="{StaticResource CompactSecondaryButton}"
+                    SemanticProperties.Description="Set date to today"
+                    VerticalOptions="Center"
+                    Clicked="OnTodayClicked" />
             <native:IconButton x:Name="ClearButton"
-                              Grid.Column="2"
+                              Grid.Column="3"
                               Glyph="{x:Static shared:Icons.Close}"
                               Description="Clear date"
                               IconSize="18"

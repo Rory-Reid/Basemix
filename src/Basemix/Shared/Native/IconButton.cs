@@ -4,7 +4,8 @@ namespace Basemix.Shared.Native;
 
 /// <summary>
 /// Icon-only MaterialIcons button that standardizes glyph rendering, accessible description,
-/// size, danger colour and disabled opacity.
+/// size, danger colour and disabled opacity. Uses an image source rather than button text so
+/// screen readers do not also announce the raw MaterialIcons glyph codepoint.
 /// </summary>
 public class IconButton : Button
 {
@@ -36,14 +37,22 @@ public class IconButton : Button
         22d,
         propertyChanged: OnIconSizeChanged);
 
+    private readonly FontImageSource fontSource;
+
     public IconButton()
     {
-        this.FontFamily = "MaterialIcons";
+        this.fontSource = new FontImageSource
+        {
+            FontFamily = "MaterialIcons",
+            Size = 22,
+            Color = ThemeHelper.GetColor("PrimaryDark")
+        };
         this.BackgroundColor = Colors.Transparent;
         this.Padding = new Thickness(4);
         this.MinimumWidthRequest = 40;
         this.MinimumHeightRequest = 40;
         this.FontSize = 22;
+        this.ImageSource = this.fontSource;
         this.ApplyDefaultColor();
     }
 
@@ -78,10 +87,17 @@ public class IconButton : Button
         {
             this.Opacity = this.IsEnabled ? 1 : 0.4;
         }
+        else if (propertyName == FontSizeProperty.PropertyName)
+        {
+            this.fontSource.Size = this.FontSize;
+        }
     }
 
-    private static void OnGlyphChanged(BindableObject bindable, object oldValue, object newValue) =>
-        ((IconButton)bindable).Text = newValue as string ?? string.Empty;
+    private static void OnGlyphChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var button = (IconButton)bindable;
+        button.fontSource.Glyph = newValue as string ?? string.Empty;
+    }
 
     private static void OnDescriptionChanged(BindableObject bindable, object oldValue, object newValue) =>
         SemanticProperties.SetDescription((IconButton)bindable, newValue as string ?? string.Empty);
@@ -89,9 +105,12 @@ public class IconButton : Button
     private static void OnIsDangerChanged(BindableObject bindable, object oldValue, object newValue) =>
         ((IconButton)bindable).ApplyDefaultColor();
 
-    private static void OnIconSizeChanged(BindableObject bindable, object oldValue, object newValue) =>
-        ((IconButton)bindable).FontSize = newValue is double size ? size : 22;
+    private static void OnIconSizeChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var button = (IconButton)bindable;
+        button.fontSource.Size = newValue is double size ? size : 22;
+    }
 
     private void ApplyDefaultColor() =>
-        this.SetDynamicResource(TextColorProperty, this.IsDanger ? "Danger" : "PrimaryDark");
+        this.fontSource.Color = ThemeHelper.GetColor(this.IsDanger ? "Danger" : "PrimaryDark");
 }

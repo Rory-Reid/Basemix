@@ -31,7 +31,8 @@
                     <Border Style="{StaticResource ListCard}"
                             Padding="12,10"
                             Margin="0,0,0,8"
-                            SemanticProperties.Description="{Binding Name}">
+                            SemanticProperties.Description="{Binding AccessibleDescription}"
+                            SemanticProperties.Hint="Double tap to select">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnRatTapped" CommandParameter="{Binding .}" />
                         </Border.GestureRecognizers>
@@ -54,7 +55,8 @@
                                    FontFamily="MaterialIcons"
                                    FontSize="20"
                                    TextColor="{StaticResource TextSecondary}"
-                                   VerticalOptions="Center" />
+                                   VerticalOptions="Center"
+                   AutomationProperties.ExcludedWithChildren="True" />
                         </Grid>
                     </Border>
                 </DataTemplate>

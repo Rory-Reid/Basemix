@@ -23,6 +23,7 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
     private string dbDir = "ERROR";
     private bool dbModified;
     private string? errorMessage;
+    private bool? lastOperationSucceeded;
 
     public bool DangerZoneEnabled
     {
@@ -65,6 +66,17 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
     }
 
     public bool HasError => !string.IsNullOrEmpty(this.ErrorMessage);
+
+    /// <summary>
+    /// Explicit outcome of the last export/load operation: <c>null</c> when cancelled/no-op,
+    /// <c>true</c> on success and <c>false</c> on failure. Avoids inferring outcomes by diffing
+    /// <see cref="ErrorContext.LastError"/> strings.
+    /// </summary>
+    public bool? LastOperationSucceeded
+    {
+        get => this.lastOperationSucceeded;
+        private set => this.SetProperty(ref this.lastOperationSucceeded, value);
+    }
 
     public Task InitializeAsync()
     {
@@ -119,6 +131,7 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
 
     public async Task ExportDb()
     {
+        this.LastOperationSucceeded = null;
         try
         {
             var mediaDbPath = BasemixData.GetDbFilePath(BasemixData.MediaDbName);
@@ -140,9 +153,11 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
             });
 
             await this.FileService.SaveBackupAsync(tempZipPath, "basemix-backup.zip", this.cts.Token);
+            this.LastOperationSucceeded = true;
         }
         catch (Exception e)
         {
+            this.LastOperationSucceeded = false;
             this.ErrorContext.LastError = e.ToString();
         }
         finally
@@ -156,6 +171,7 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
         var mediaDbPath = BasemixData.GetDbFilePath(BasemixData.MediaDbName);
         var backupDbPath = Path.Combine(this.DbDir, "backup.sqlite3");
         var backupMediaDbPath = Path.Combine(this.DbDir, "backup-media.sqlite3");
+        this.LastOperationSucceeded = null;
         try
         {
             var file = await this.FileService.PickBackupAsync();
@@ -170,6 +186,7 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
 
             if (!isZip && !isSqlite)
             {
+                this.LastOperationSucceeded = false;
                 this.ErrorContext.LastError = "The selected file is not a valid backup. Please select a .zip backup or a .sqlite database file.";
                 return;
             }
@@ -218,6 +235,7 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
                     // Restore backups since the zip doesn't contain the expected database
                     File.Move(backupDbPath, this.DbPath);
                     if (File.Exists(backupMediaDbPath)) File.Move(backupMediaDbPath, mediaDbPath);
+                    this.LastOperationSucceeded = false;
                     this.ErrorContext.LastError = $"The zip file does not contain '{BasemixData.StandardDbName}'. Please select a valid basemix backup.";
                     return;
                 }
@@ -236,9 +254,11 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
             this.Migrator.Start();
             this.MediaMigrator.Start();
             this.DbModified = true;
+            this.LastOperationSucceeded = true;
         }
         catch (Exception e)
         {
+            this.LastOperationSucceeded = false;
             this.ErrorContext.LastError = $"Loading failed - you might need to manually fix this. Your old databases have been moved to {backupDbPath} and {backupMediaDbPath}, please make copies, then rename them to `db.sqlite` and `media.sqlite` to restore. Do not click load again, it will delete your backups. \nError Details Below:\n{e}";
         }
         finally

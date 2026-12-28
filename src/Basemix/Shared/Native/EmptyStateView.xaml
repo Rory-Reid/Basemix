@@ -13,7 +13,8 @@
                FontFamily="MaterialIcons"
                FontSize="40"
                TextColor="{StaticResource TextSecondary}"
-               HorizontalOptions="Center" />
+               HorizontalOptions="Center"
+                   AutomationProperties.ExcludedWithChildren="True" />
         <Label x:Name="TitleLabel"
                FontSize="19"
                FontAttributes="Bold"

@@ -145,11 +145,15 @@ public partial class DetailRow : ContentView
             var recognizer = new TapGestureRecognizer();
             recognizer.Tapped += this.OnValueTapped;
             this.ValueLabel.GestureRecognizers.Add(recognizer);
+            SemanticProperties.SetHint(this.ValueLabel, string.IsNullOrWhiteSpace(this.Caption)
+                ? "Double tap to open"
+                : $"Double tap to open {this.Caption.ToLowerInvariant()}");
             this.tapAttached = true;
         }
         else if (!this.IsValueTappable && this.tapAttached)
         {
             this.ValueLabel.GestureRecognizers.Clear();
+            SemanticProperties.SetHint(this.ValueLabel, null);
             this.tapAttached = false;
         }
     }

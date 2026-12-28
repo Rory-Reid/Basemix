@@ -42,12 +42,10 @@ public partial class EditRatPage : ContentPage
     private async void OnPhotoClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(async () =>
         {
-            var previousError = this.ViewModel.ErrorContext.LastError;
             await this.ViewModel.UploadPhoto();
-            if (!string.IsNullOrEmpty(this.ViewModel.ErrorContext.LastError) &&
-                this.ViewModel.ErrorContext.LastError != previousError)
+            if (this.ViewModel.HasPhotoError)
             {
-                await this.host.Messages.ShowErrorAsync("Could not save the photo.");
+                await this.host.Messages.ShowErrorAsync(this.ViewModel.PhotoErrorMessage!);
             }
         });
 
@@ -56,12 +54,10 @@ public partial class EditRatPage : ContentPage
         {
             if (this.ViewModel.RatLoaded && await this.ConfirmAsync(this.ViewModel.DeletePhotoPrompt))
             {
-                var previousError = this.ViewModel.ErrorContext.LastError;
                 await this.ViewModel.DeletePhoto();
-                if (!string.IsNullOrEmpty(this.ViewModel.ErrorContext.LastError) &&
-                    this.ViewModel.ErrorContext.LastError != previousError)
+                if (this.ViewModel.HasPhotoError)
                 {
-                    await this.host.Messages.ShowErrorAsync("Could not remove the photo.");
+                    await this.host.Messages.ShowErrorAsync(this.ViewModel.PhotoErrorMessage!);
                 }
             }
         });
@@ -69,6 +65,9 @@ public partial class EditRatPage : ContentPage
     private async void OnFindOwnerClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(async () =>
         {
+            // Full-screen modal pickers trigger OnAppearing on Android/MacCatalyst when dismissed;
+            // suppress the automatic refresh until the picker result has been applied below.
+            using var appearanceSuppressed = this.host.SuspendAppearanceRefresh();
             var picker = this.host.GetService<IPickerService>();
             var result = await picker.PickOwnerAsync(new OwnerPickerRequest());
             if (result != null)
