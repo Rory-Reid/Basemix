@@ -1,24 +1,49 @@
+using System.Collections.ObjectModel;
 using Basemix.Lib.Identity;
 using Basemix.Lib.Litters;
 using Basemix.Lib.Litters.Persistence;
 using Basemix.Shared;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Basemix.Litters;
 
-public class LittersViewModel : ObservableObject, IInitializableViewModel
+public class LittersViewModel : ObservableViewModel, IInitializableViewModel
 {
     public ILittersRepository Repository { get; set; } = null!;
     public INavigator Nav { get; set; } = null!;
     public FilterContext Filter { get; set; } = null!;
 
-    public List<LitterOverview> LitterList { get; private set; } = new();
+    private List<LitterOverview> litterList = new();
+    private ObservableCollection<LitterListItem> litterItems = new();
 
-    private List<LitterListItem> litterItems = new();
-    public List<LitterListItem> LitterItems
+    public List<LitterOverview> LitterList
+    {
+        get => this.litterList;
+        private set => this.SetProperty(ref this.litterList, value);
+    }
+
+    public ObservableCollection<LitterListItem> LitterItems
     {
         get => this.litterItems;
         private set => this.SetProperty(ref this.litterItems, value);
+    }
+
+    /// <summary>
+    /// Observable view of the shared filter context. Mirrors <see cref="FilterContext.LittersShowOnlyBredByMe"/>
+    /// so native switches can bind without resetting BindingContext.
+    /// </summary>
+    public bool BredByMe
+    {
+        get => this.Filter.LittersShowOnlyBredByMe;
+        set
+        {
+            if (this.Filter.LittersShowOnlyBredByMe == value)
+            {
+                return;
+            }
+
+            this.Filter.LittersShowOnlyBredByMe = value;
+            this.OnPropertyChanged();
+        }
     }
 
     public async Task InitializeAsync()
@@ -42,12 +67,11 @@ public class LittersViewModel : ObservableObject, IInitializableViewModel
         var litters = await this.Repository.SearchLitters(
             this.Filter.LittersShowOnlyBredByMe ? true : null);
         this.LitterList = litters;
-        this.LitterItems = litters
-            .Select(litter => new LitterListItem(
+        this.LitterItems = new ObservableCollection<LitterListItem>(
+            litters.Select(litter => new LitterListItem(
                 TryGetId(litter.Id),
                 litter.LitterName,
-                BuildDetails(litter)))
-            .ToList();
+                BuildDetails(litter))));
     }
 
     private static long TryGetId(LitterIdentity id)
@@ -71,4 +95,7 @@ public class LittersViewModel : ObservableObject, IInitializableViewModel
     }
 }
 
-public record LitterListItem(long Id, string Name, string Details);
+public record LitterListItem(long Id, string Name, string Details)
+{
+    public bool HasDetails => !string.IsNullOrEmpty(this.Details);
+}

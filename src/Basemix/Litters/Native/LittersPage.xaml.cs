@@ -1,57 +1,48 @@
-using Basemix.Services;
+using Basemix.Shared;
+using Basemix.Shared.Native;
 
 namespace Basemix.Litters.Native;
 
 public partial class LittersPage : ContentPage
 {
-    private LittersViewModel? viewModel;
-    private bool loadingFilter;
+    private readonly NativePageHost<LittersViewModel> host;
 
     public LittersPage()
     {
         this.InitializeComponent();
+        this.host = new NativePageHost<LittersViewModel>(this, PageLoadMode.Always);
     }
+
+    private LittersViewModel ViewModel => this.host.ViewModel;
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-
-        if (this.viewModel == null)
-        {
-            this.viewModel = ServiceHelper.GetRequiredService<LittersViewModel>();
-            this.loadingFilter = true;
-            this.BredByMeSwitch.IsToggled = this.viewModel.Filter.LittersShowOnlyBredByMe;
-            this.loadingFilter = false;
-            this.BindingContext = this.viewModel;
-        }
-
-        await this.viewModel.InitializeAsync();
+        await this.host.OnAppearingAsync();
     }
 
-    private async void OnAddClicked(object? sender, EventArgs e)
-    {
-        if (this.viewModel != null)
-        {
-            await this.viewModel.CreateLitter();
-        }
-    }
+    private async void OnAddClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(this.ViewModel.CreateLitter);
 
     private async void OnFilterChanged(object? sender, ToggledEventArgs e)
     {
-        if (this.viewModel == null || this.loadingFilter)
+        if (this.ViewModel.BredByMe == e.Value)
         {
             return;
         }
 
-        this.viewModel.Filter.LittersShowOnlyBredByMe = e.Value;
-        await this.viewModel.Search();
+        await this.host.RunSafeAsync(() =>
+        {
+            this.ViewModel.BredByMe = e.Value;
+            return this.ViewModel.Search();
+        });
     }
 
     private void OnLitterTapped(object? sender, TappedEventArgs e)
     {
         if (e.Parameter is long litterId)
         {
-            this.viewModel?.OpenLitterProfile(litterId);
+            this.ViewModel.OpenLitterProfile(litterId);
         }
     }
 }

@@ -1,5 +1,3 @@
-using CommunityToolkit.Mvvm.ComponentModel;
-
 namespace Basemix.Shared;
 
 /// <summary>
@@ -7,7 +5,7 @@ namespace Basemix.Shared;
 /// The host presents <see cref="PendingConfirmation"/> and calls <see cref="ConfirmPendingAction"/>
 /// or <see cref="CancelPendingAction"/>.
 /// </summary>
-public abstract class ConfirmingViewModel : ObservableObject
+public abstract class ConfirmingViewModel : ObservableViewModel
 {
     private ConfirmationPrompt? pendingConfirmation;
     private Func<Task>? pendingConfirmationAction;

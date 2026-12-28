@@ -15,59 +15,58 @@
     </ContentPage.ToolbarItems>
 
     <Grid Padding="16">
-        <native:EmptyStateView x:Name="Missing"
-                               Title="Owner not found"
+        <native:EmptyStateView Title="Owner not found"
                                Message="This owner may have been deleted or no longer exists."
                                ActionText="Go back"
                                ActionClicked="OnMissingBackClicked"
-                               IsVisible="False" />
+                               IsVisible="{Binding ShowOwnerNotFound}" />
 
-        <ScrollView x:Name="Body" IsVisible="False">
-        <VerticalStackLayout Padding="0" Spacing="14">
-            <Border Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="12">
-                    <Label Text="Contact details" Style="{StaticResource SectionHeader}" />
+        <ScrollView IsVisible="{Binding ShowOwnerContent}">
+            <VerticalStackLayout Padding="0" Spacing="14">
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Contact details" Style="{StaticResource SectionHeader}" />
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Name" Style="{StaticResource FormLabel}" />
-                        <Entry Text="{Binding Owner.Name, Mode=TwoWay}" Placeholder="Owner name" />
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Name" Style="{StaticResource FormLabel}" />
+                            <Entry Text="{Binding OwnerForm.Name, Mode=TwoWay}" Placeholder="Owner name" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Email" Style="{StaticResource FormLabel}" />
+                            <Entry Text="{Binding OwnerForm.Email, Mode=TwoWay}"
+                                   Keyboard="Email"
+                                   Placeholder="Email address" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Phone" Style="{StaticResource FormLabel}" />
+                            <Entry Text="{Binding OwnerForm.Phone, Mode=TwoWay}"
+                                   Keyboard="Telephone"
+                                   Placeholder="Phone number" />
+                        </VerticalStackLayout>
                     </VerticalStackLayout>
+                </Border>
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Email" Style="{StaticResource FormLabel}" />
-                        <Entry Text="{Binding Owner.Email, Mode=TwoWay}"
-                               Keyboard="Email"
-                               Placeholder="Email address" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Notes" Style="{StaticResource SectionHeader}" />
+                        <Editor Text="{Binding OwnerForm.Notes, Mode=TwoWay}"
+                                HeightRequest="120"
+                                Placeholder="Notes" />
                     </VerticalStackLayout>
+                </Border>
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Phone" Style="{StaticResource FormLabel}" />
-                        <Entry Text="{Binding Owner.Phone, Mode=TwoWay}"
-                               Keyboard="Telephone"
-                               Placeholder="Phone number" />
-                    </VerticalStackLayout>
-                </VerticalStackLayout>
-            </Border>
-
-            <Border Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="Notes" Style="{StaticResource SectionHeader}" />
-                    <Editor Text="{Binding Owner.Notes, Mode=TwoWay}"
-                            HeightRequest="120"
-                            Placeholder="Notes" />
-                </VerticalStackLayout>
-            </Border>
-
-            <Button Text="Delete owner"
-                    Style="{StaticResource DangerButton}"
-                    Clicked="OnDeleteClicked"
-                    ContentLayout="Left,6"
-                    Margin="0,8,0,0">
-                <Button.ImageSource>
-                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE872;" Size="18" Color="White" />
-                </Button.ImageSource>
-            </Button>
-        </VerticalStackLayout>
+                <Button Text="Delete owner"
+                        Style="{StaticResource DangerButton}"
+                        Clicked="OnDeleteClicked"
+                        ContentLayout="Left,6"
+                        Margin="0,8,0,0">
+                    <Button.ImageSource>
+                        <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE872;" Size="18" Color="White" />
+                    </Button.ImageSource>
+                </Button>
+            </VerticalStackLayout>
         </ScrollView>
     </Grid>
 </ContentPage>

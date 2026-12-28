@@ -1,17 +1,19 @@
+using System.Collections.ObjectModel;
 using Basemix.Lib.Owners;
 using Basemix.Lib.Owners.Persistence;
 using Basemix.Shared;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Basemix.Owners;
 
-public class OwnersViewModel : ObservableObject, IInitializableViewModel
+public class OwnersViewModel : ObservableViewModel, IInitializableViewModel
 {
     public IOwnersRepository Repository { get; set; } = null!;
     public INavigator Nav { get; set; } = null!;
 
     private string? searchTerm;
     private List<OwnerSearchResult> ownersList = new();
+    private ObservableCollection<OwnerListItem> ownerItems = new();
+    private int searchGeneration;
 
     public string? SearchTerm
     {
@@ -25,8 +27,7 @@ public class OwnersViewModel : ObservableObject, IInitializableViewModel
         private set => this.SetProperty(ref this.ownersList, value);
     }
 
-    private List<OwnerListItem> ownerItems = new();
-    public List<OwnerListItem> OwnerItems
+    public ObservableCollection<OwnerListItem> OwnerItems
     {
         get => this.ownerItems;
         private set => this.SetProperty(ref this.ownerItems, value);
@@ -42,13 +43,18 @@ public class OwnersViewModel : ObservableObject, IInitializableViewModel
 
     public async Task Search()
     {
+        var generation = Interlocked.Increment(ref this.searchGeneration);
         var owners = await this.Repository.SearchOwner(this.SearchTerm);
+        if (generation != Volatile.Read(ref this.searchGeneration))
+        {
+            return;
+        }
+
         this.OwnersList = owners;
-        this.OwnerItems = owners
-            .Select(owner => new OwnerListItem(
+        this.OwnerItems = new ObservableCollection<OwnerListItem>(
+            owners.Select(owner => new OwnerListItem(
                 owner.Id.Value,
-                string.IsNullOrWhiteSpace(owner.Name) ? "Unnamed owner" : owner.Name!.Trim()))
-            .ToList();
+                string.IsNullOrWhiteSpace(owner.Name) ? "Unnamed owner" : owner.Name!.Trim())));
     }
 
     public void OpenOwnerProfile(long ownerId)

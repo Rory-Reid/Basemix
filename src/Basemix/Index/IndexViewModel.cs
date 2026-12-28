@@ -1,12 +1,13 @@
 using System.Reflection;
 using Basemix.Shared;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Basemix.Index;
 
-public class IndexViewModel : ObservableObject, IInitializableViewModel
+public class IndexViewModel : ObservableViewModel, IInitializableViewModel
 {
     public string Version { get; } = GetVersion();
+
+    public string VersionText => $"Version {this.Version} (new interface)";
 
     public Task InitializeAsync() => Task.CompletedTask;
 

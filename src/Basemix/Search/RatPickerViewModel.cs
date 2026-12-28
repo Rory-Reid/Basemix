@@ -1,17 +1,19 @@
+using System.Collections.ObjectModel;
 using Basemix.Lib.Rats;
 using Basemix.Lib.Rats.Persistence;
 using Basemix.Shared;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Basemix.Search;
 
-public class RatPickerViewModel : ObservableObject, IInitializableViewModel
+public class RatPickerViewModel : ObservableViewModel, IInitializableViewModel
 {
     public IRatsRepository Repository { get; set; } = null!;
     public RatPickerRequest Request { get; set; } = new("Find a rat");
 
     private string? searchTerm;
     private List<RatSearchResult> results = new();
+    private ObservableCollection<RatPickerItem> resultItems = new();
+    private int searchGeneration;
 
     public string? SearchTerm
     {
@@ -25,6 +27,12 @@ public class RatPickerViewModel : ObservableObject, IInitializableViewModel
         private set => this.SetProperty(ref this.results, value);
     }
 
+    public ObservableCollection<RatPickerItem> ResultItems
+    {
+        get => this.resultItems;
+        private set => this.SetProperty(ref this.resultItems, value);
+    }
+
     public async Task InitializeAsync()
     {
         this.SearchTerm = this.Request.SearchTerm;
@@ -33,9 +41,18 @@ public class RatPickerViewModel : ObservableObject, IInitializableViewModel
 
     public async Task Search()
     {
-        this.Results = await this.Repository.SearchRat(
+        var generation = Interlocked.Increment(ref this.searchGeneration);
+        var results = await this.Repository.SearchRat(
             this.SearchTerm,
             sex: this.Request.Sex,
             isAssignedToLitter: this.Request.IsAssignedToLitter);
+        if (generation != Volatile.Read(ref this.searchGeneration))
+        {
+            return;
+        }
+
+        this.Results = results;
+        this.ResultItems = new ObservableCollection<RatPickerItem>(
+            results.Select(result => new RatPickerItem(result)));
     }
 }

@@ -8,21 +8,20 @@
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="12">
             <VerticalStackLayout Spacing="4">
-                <Label x:Name="ErrorLabel"
+                <Label Text="{Binding ErrorMessage}"
                        TextColor="{StaticResource Danger}"
                        FontSize="14"
                        FontAttributes="Bold"
-                       IsVisible="False" />
-                <Label x:Name="DbModifiedLabel"
-                       Text="The database has been modified. If anything looks off, try restarting Basemix before editing any data."
+                       IsVisible="{Binding HasError}" />
+                <Label Text="The database has been modified. If anything looks off, try restarting Basemix before editing any data."
                        Style="{StaticResource BodyText}"
-                       IsVisible="False" />
+                       IsVisible="{Binding DbModified}" />
             </VerticalStackLayout>
 
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="6">
                     <Label Text="Database location" Style="{StaticResource SectionHeader}" />
-                    <Label x:Name="DbPathLabel" Style="{StaticResource MutedText}" />
+                    <Label Text="{Binding DbPath}" Style="{StaticResource MutedText}" />
                 </VerticalStackLayout>
             </Border>
 
@@ -61,26 +60,23 @@
                         <Label Text="I know what I'm doing"
                                Style="{StaticResource BodyText}"
                                VerticalOptions="Center" />
-                        <Switch x:Name="DangerSwitch"
-                                Grid.Column="1"
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding DangerZoneEnabled, Mode=TwoWay}"
                                 OnColor="{StaticResource Danger}"
-                                VerticalOptions="Center"
-                                Toggled="OnDangerToggled" />
+                                VerticalOptions="Center" />
                     </Grid>
-                    <Button x:Name="RecreateButton"
-                            Text="Delete and re-create database"
+                    <Button Text="Delete and re-create database"
                             Style="{StaticResource DangerButton}"
-                            IsEnabled="False"
+                            IsEnabled="{Binding DangerZoneEnabled}"
                             ContentLayout="Left,8"
                             Clicked="OnRecreateClicked">
                         <Button.ImageSource>
                             <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE872;" Size="18" Color="White" />
                         </Button.ImageSource>
                     </Button>
-                    <Button x:Name="LoadButton"
-                            Text="Load database from file"
+                    <Button Text="Load database from file"
                             Style="{StaticResource SecondaryButton}"
-                            IsEnabled="False"
+                            IsEnabled="{Binding DangerZoneEnabled}"
                             ContentLayout="Left,8"
                             Clicked="OnLoadClicked">
                         <Button.ImageSource>

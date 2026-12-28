@@ -64,7 +64,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Label Text="{Binding Version, StringFormat='Version {0} (new interface)'}"
+            <Label Text="{Binding VersionText}"
                    Style="{StaticResource MutedText}"
                    HorizontalOptions="Center"
                    Margin="0,4,0,0" />

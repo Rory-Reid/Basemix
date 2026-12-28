@@ -20,12 +20,10 @@
                             Placeholder="Search for a rat here"
                             SearchRequested="OnSearchPressed" />
 
-        <CollectionView Grid.Row="1" ItemsSource="{Binding Results}" SelectionMode="None">
+        <CollectionView Grid.Row="1" ItemsSource="{Binding ResultItems}" SelectionMode="None">
             <CollectionView.EmptyView>
-                <Label Text="No rats found."
-                       Style="{StaticResource MutedText}"
-                       HorizontalOptions="Center"
-                       Margin="0,24" />
+                <native:EmptyStateView Title="No rats found"
+                                       Message="Try a different search term." />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
@@ -38,11 +36,13 @@
                                    Style="{StaticResource ListTitle}"
                                    LineBreakMode="TailTruncation" />
                             <Label Grid.Column="1"
-                                   Text="{Binding Sex}"
+                                   Text="{Binding SexText}"
+                                   IsVisible="{Binding HasSex}"
                                    Style="{StaticResource MutedText}"
                                    VerticalOptions="Center" />
                             <Label Grid.Row="1"
-                                   Text="{Binding DateOfBirth}"
+                                   Text="{Binding DateOfBirthText}"
+                                   IsVisible="{Binding HasDateOfBirth}"
                                    Style="{StaticResource MutedText}" />
                         </Grid>
                     </Border>

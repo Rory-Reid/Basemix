@@ -1,10 +1,10 @@
 using Basemix.Lib.Pedigrees;
 using Basemix.Lib.Rats;
-using CommunityToolkit.Mvvm.ComponentModel;
+using Basemix.Shared;
 
 namespace Basemix.Pedigree;
 
-public class PedigreeAccordionViewModel : ObservableObject
+public class PedigreeAccordionViewModel : ObservableViewModel
 {
     private const int MaxDepth = 4;
 
@@ -167,4 +167,5 @@ public class PedigreeRow
     public string ToggleGlyph => this.IsExpanded ? "\ue5cf" : "\ue5cc";
     public bool HasRatLink => this.RatId != null;
     public bool HasTreePrefix => !string.IsNullOrEmpty(this.TreePrefix);
+    public bool HasVariety => !string.IsNullOrWhiteSpace(this.Variety);
 }

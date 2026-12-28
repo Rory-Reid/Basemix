@@ -1,4 +1,4 @@
-using Basemix.Services;
+using Basemix.Shared;
 using Basemix.Shared.Native;
 
 namespace Basemix.Owners.Native;
@@ -6,56 +6,55 @@ namespace Basemix.Owners.Native;
 [QueryProperty(nameof(OwnerId), "id")]
 public partial class EditOwnerPage : ContentPage
 {
-    private EditOwnerViewModel? viewModel;
+    private readonly NativePageHost<EditOwnerViewModel> host;
 
     public EditOwnerPage()
     {
         this.InitializeComponent();
+        this.host = new NativePageHost<EditOwnerViewModel>(this, PageLoadMode.OnReturnFromChild, viewModel =>
+        {
+            if (long.TryParse(this.OwnerId, out var id))
+            {
+                viewModel.Id = id;
+            }
+        });
     }
 
     public string OwnerId { get; set; } = string.Empty;
 
+    private EditOwnerViewModel ViewModel => this.host.ViewModel;
+
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        await this.host.OnAppearingAsync();
+    }
 
-        if (this.viewModel == null)
+    private async void OnSaveClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(async () =>
         {
-            this.viewModel = ServiceHelper.GetRequiredService<EditOwnerViewModel>();
-            if (long.TryParse(this.OwnerId, out var id))
+            if (!this.ViewModel.OwnerLoaded)
             {
-                this.viewModel.Id = id;
+                return;
             }
 
-            await Task.Run(() => this.viewModel.InitializeAsync());
-            this.BindingContext = this.viewModel;
-        }
+            await this.ViewModel.SaveAndGoBack();
+            await this.host.Messages.ShowSuccessAsync("Owner saved.");
+        });
 
-        this.Body.IsVisible = this.viewModel.OwnerLoaded;
-        this.Missing.IsVisible = !this.viewModel.OwnerLoaded;
-    }
-
-    private async void OnSaveClicked(object? sender, EventArgs e)
-    {
-        if (this.viewModel is { OwnerLoaded: true })
+    private async void OnDeleteClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(async () =>
         {
-            await this.viewModel.SaveAndGoBack();
-        }
-    }
+            var viewModel = this.ViewModel;
+            if (!viewModel.OwnerLoaded || !await this.ConfirmAsync(viewModel.DeletePrompt))
+            {
+                return;
+            }
 
-    private async void OnDeleteClicked(object? sender, EventArgs e)
-    {
-        if (this.viewModel is { OwnerLoaded: true } vm && await this.ConfirmAsync(vm.DeletePrompt))
-        {
-            await vm.Delete();
-        }
-    }
+            await viewModel.Delete();
+            await this.host.Messages.ShowSuccessAsync("Owner deleted.");
+        });
 
-    private async void OnMissingBackClicked(object? sender, EventArgs e)
-    {
-        if (Shell.Current.Navigation.NavigationStack.Count > 1)
-        {
-            await Shell.Current.GoToAsync("..");
-        }
-    }
+    private async void OnMissingBackClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(this.host.GoBackAsync);
 }

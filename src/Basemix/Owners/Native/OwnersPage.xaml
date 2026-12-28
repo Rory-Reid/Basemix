@@ -24,10 +24,8 @@
                         ItemsSource="{Binding OwnerItems}"
                         SelectionMode="None">
             <CollectionView.EmptyView>
-                <Label Text="No owners found."
-                       Style="{StaticResource MutedText}"
-                       HorizontalOptions="Center"
-                       Margin="0,24" />
+                <native:EmptyStateView Title="No owners found"
+                                       Message="Try adjusting your search." />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate>

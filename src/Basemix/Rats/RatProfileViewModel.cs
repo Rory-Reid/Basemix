@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Basemix.Lib;
 using Basemix.Lib.Litters;
 using Basemix.Lib.Litters.Persistence;
@@ -10,11 +11,10 @@ using Basemix.Lib.Rats.Persistence;
 using Basemix.Lib.Settings.Persistence;
 using Basemix.Pedigree;
 using Basemix.Shared;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Basemix.Rats;
 
-public class RatProfileViewModel : ObservableObject, IInitializableViewModel
+public class RatProfileViewModel : ObservableViewModel, IInitializableViewModel
 {
     public IRatsRepository Repository { get; set; } = null!;
     public ILittersRepository LittersRepository { get; set; } = null!;
@@ -31,17 +31,104 @@ public class RatProfileViewModel : ObservableObject, IInitializableViewModel
 
     public long Id { get; set; }
 
-    public bool RatLoaded { get; private set; }
-    public bool PedigreeLoaded { get; private set; }
-    public bool ShowPdfExport { get; set; }
+    private bool ratLoaded;
+    private bool pedigreeLoaded;
+    private bool showPdfExport;
+    private Rat rat = null!;
+    private RatPhoto? photo;
+    private bool photoMissing;
+    private Node pedigree = null!;
+    private PedigreeContext pedigreeContext = null!;
+    private string? litterName;
+    private bool? exportSuccess;
+    private ObservableCollection<RatLitterSummary> litterSummaries = new();
+    private RatProfileDisplay display = RatProfileDisplay.Empty;
 
-    public Rat Rat { get; private set; } = null!;
-    public RatPhoto? Photo { get; private set; }
-    public bool PhotoMissing { get; private set; }
-    public Node Pedigree { get; private set; } = null!;
+    public bool RatLoaded
+    {
+        get => this.ratLoaded;
+        private set
+        {
+            if (this.SetProperty(ref this.ratLoaded, value))
+            {
+                this.OnPropertyChanged(nameof(this.ShowRatContent));
+                this.OnPropertyChanged(nameof(this.ShowRatNotFound));
+            }
+        }
+    }
+
+    public bool PedigreeLoaded
+    {
+        get => this.pedigreeLoaded;
+        private set => this.SetProperty(ref this.pedigreeLoaded, value);
+    }
+
+    public bool ShowPdfExport
+    {
+        get => this.showPdfExport;
+        set => this.SetProperty(ref this.showPdfExport, value);
+    }
+
+    public Rat Rat
+    {
+        get => this.rat;
+        private set => this.SetProperty(ref this.rat, value);
+    }
+
+    public RatPhoto? Photo
+    {
+        get => this.photo;
+        private set => this.SetProperty(ref this.photo, value);
+    }
+
+    public bool PhotoMissing
+    {
+        get => this.photoMissing;
+        private set => this.SetProperty(ref this.photoMissing, value);
+    }
+
+    public Node Pedigree
+    {
+        get => this.pedigree;
+        private set => this.SetProperty(ref this.pedigree, value);
+    }
+
     public PedigreeAccordionViewModel PedigreeTree { get; } = new();
-    public PedigreeContext PedigreeContext { get; set; } = null!;
+
+    public PedigreeContext PedigreeContext
+    {
+        get => this.pedigreeContext;
+        set => this.SetProperty(ref this.pedigreeContext, value);
+    }
+
     public int WeeksBeforeMonths { get; set; }
+
+    public string? LitterName
+    {
+        get => this.litterName;
+        set => this.SetProperty(ref this.litterName, value);
+    }
+
+    public bool? ExportSuccess
+    {
+        get => this.exportSuccess;
+        set => this.SetProperty(ref this.exportSuccess, value);
+    }
+
+    public ObservableCollection<RatLitterSummary> LitterSummaries
+    {
+        get => this.litterSummaries;
+        private set => this.SetProperty(ref this.litterSummaries, value);
+    }
+
+    public RatProfileDisplay Display
+    {
+        get => this.display;
+        private set => this.SetProperty(ref this.display, value);
+    }
+
+    public bool ShowRatContent => this.RatLoaded;
+    public bool ShowRatNotFound => !this.RatLoaded;
 
     public string? RatAge
     {
@@ -111,11 +198,20 @@ public class RatProfileViewModel : ObservableObject, IInitializableViewModel
         var rat = await this.Repository.GetRat(this.Id);
         if (rat == null)
         {
+            this.RatLoaded = false;
+            this.Rat = null!;
+            this.Photo = null;
+            this.PhotoMissing = false;
+            this.PedigreeLoaded = false;
+            this.Pedigree = null!;
+            this.LitterSummaries = new ObservableCollection<RatLitterSummary>();
+            this.LitterName = null;
+            this.UpdateDisplay();
             return;
         }
 
-        this.RatLoaded = true;
         this.Rat = rat;
+        this.RatLoaded = true;
 
         var profile = await this.ProfileRepository.GetDefaultProfile();
         this.WeeksBeforeMonths = profile.AgeDisplay.WeeksBeforeMonths;
@@ -125,32 +221,44 @@ public class RatProfileViewModel : ObservableObject, IInitializableViewModel
             this.Photo = await this.MediaRepository.GetPhoto(rat.PhotoId);
             this.PhotoMissing = this.Photo == null;
         }
+        else
+        {
+            this.Photo = null;
+            this.PhotoMissing = false;
+        }
 
+        this.LitterSummaries = new ObservableCollection<RatLitterSummary>(
+            rat.Litters.Select(litter => new RatLitterSummary(litter)));
+
+        this.LitterName = null;
         var pedigree = await this.PedigreeRepository.GetPedigree(this.Id);
         if (pedigree == null)
         {
-            return;
+            this.PedigreeLoaded = false;
+            this.Pedigree = null!;
         }
+        else
+        {
+            this.PedigreeLoaded = true;
+            this.Pedigree = pedigree;
+            this.PedigreeTree.Load(this.Pedigree, this.Rat.Sex);
 
-        this.PedigreeLoaded = true;
-        this.Pedigree = pedigree;
-        this.PedigreeTree.Load(this.Pedigree, this.Rat.Sex);
-
-        if (!string.IsNullOrEmpty(this.Pedigree.LitterName))
-        {
-            this.LitterName = this.Pedigree.LitterName;
-        }
-        else if (!string.IsNullOrEmpty(this.Pedigree.Dam?.Name) && !string.IsNullOrEmpty(this.Pedigree.Sire?.Name))
-        {
-            this.LitterName = $"{this.Pedigree.Dam.Name} & {this.Pedigree.Sire.Name}'s litter";
-        }
-        else if (!string.IsNullOrEmpty(this.Pedigree.Dam?.Name))
-        {
-            this.LitterName = $"{this.Pedigree.Dam.Name} & Unknown Sire's litter";
-        }
-        else if (!string.IsNullOrEmpty(this.Pedigree.Sire?.Name))
-        {
-            this.LitterName = $"{this.Pedigree.Sire.Name} & Unknown Dam's litter";
+            if (!string.IsNullOrEmpty(this.Pedigree.LitterName))
+            {
+                this.LitterName = this.Pedigree.LitterName;
+            }
+            else if (!string.IsNullOrEmpty(this.Pedigree.Dam?.Name) && !string.IsNullOrEmpty(this.Pedigree.Sire?.Name))
+            {
+                this.LitterName = $"{this.Pedigree.Dam.Name} & {this.Pedigree.Sire.Name}'s litter";
+            }
+            else if (!string.IsNullOrEmpty(this.Pedigree.Dam?.Name))
+            {
+                this.LitterName = $"{this.Pedigree.Dam.Name} & Unknown Sire's litter";
+            }
+            else if (!string.IsNullOrEmpty(this.Pedigree.Sire?.Name))
+            {
+                this.LitterName = $"{this.Pedigree.Sire.Name} & Unknown Dam's litter";
+            }
         }
 
         this.PedigreeContext = new PedigreeContext
@@ -160,6 +268,27 @@ public class RatProfileViewModel : ObservableObject, IInitializableViewModel
             ShowSex = profile.Pedigree.ShowSex,
             Orientation = profile.Pedigree.Pdf.Orientation
         };
+
+        this.UpdateDisplay();
+    }
+
+    private void UpdateDisplay()
+    {
+        if (!this.RatLoaded || this.Rat == null)
+        {
+            this.Display = RatProfileDisplay.Empty;
+            return;
+        }
+
+        this.Display = RatProfileDisplay.Create(
+            this.Rat,
+            this.Photo != null,
+            this.PhotoMissing,
+            this.RatAge,
+            this.RatIsSenior,
+            this.RatTooOld,
+            this.PedigreeLoaded,
+            this.LitterSummaries.Count);
     }
 
     public void Edit()
@@ -211,15 +340,6 @@ public class RatProfileViewModel : ObservableObject, IInitializableViewModel
 
     public void CollapseAllPedigree() => this.PedigreeTree.CollapseAll();
 
-    public string? LitterName { get; set; }
-
-    public bool? ExportSuccess { get; set; }
-
-    public List<RatLitterSummary> LitterSummaries =>
-        this.RatLoaded && this.Rat != null
-            ? this.Rat.Litters.Select(litter => new RatLitterSummary(litter)).ToList()
-            : new List<RatLitterSummary>();
-
     public async Task ExportPedigree()
     {
         try
@@ -269,10 +389,34 @@ public class RatLitterSummary
     public string Subtitle { get; }
 }
 
-public class PedigreeContext
+public class PedigreeContext : ObservableViewModel
 {
-    public string? RatteryName { get; set; }
-    public string? FooterText { get; set; }
-    public bool ShowSex { get; set; }
-    public PedigreeOrientation Orientation { get; set; } = PedigreeOrientation.LeftToRight;
+    private string? ratteryName;
+    private string? footerText;
+    private bool showSex;
+    private PedigreeOrientation orientation = PedigreeOrientation.LeftToRight;
+
+    public string? RatteryName
+    {
+        get => this.ratteryName;
+        set => this.SetProperty(ref this.ratteryName, value);
+    }
+
+    public string? FooterText
+    {
+        get => this.footerText;
+        set => this.SetProperty(ref this.footerText, value);
+    }
+
+    public bool ShowSex
+    {
+        get => this.showSex;
+        set => this.SetProperty(ref this.showSex, value);
+    }
+
+    public PedigreeOrientation Orientation
+    {
+        get => this.orientation;
+        set => this.SetProperty(ref this.orientation, value);
+    }
 }

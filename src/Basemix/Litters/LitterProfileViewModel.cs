@@ -1,14 +1,14 @@
+using System.Collections.ObjectModel;
 using Basemix.Lib;
 using Basemix.Lib.Litters;
 using Basemix.Lib.Litters.Persistence;
 using Basemix.Lib.Rats;
 using Basemix.Lib.Rats.Persistence;
 using Basemix.Shared;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Basemix.Litters;
 
-public class LitterProfileViewModel : ObservableObject, IInitializableViewModel
+public class LitterProfileViewModel : ObservableViewModel, IInitializableViewModel
 {
     public ILittersRepository Repository { get; set; } = null!;
     public IRatsRepository RatsRepository { get; set; } = null!;
@@ -18,33 +18,163 @@ public class LitterProfileViewModel : ObservableObject, IInitializableViewModel
 
     public long Id { get; set; }
 
-    public bool LitterLoaded { get; private set; }
-    public Litter Litter { get; private set; } = null!;
-    public Estimation Estimates { get; private set; } = null!;
+    private bool litterLoaded;
+    private Litter litter = null!;
+    private Estimation estimates = null!;
+    private bool showRatSearch;
+    private Sex? ratSearchSex;
+    private bool? ratSearchIsAssignedToLitter;
+    private string ratSearchTerm = string.Empty;
+    private List<RatSearchResult> ratSearchResults = new();
+    private ObservableCollection<LitterOffspringItem> offspringItems = new();
+    private LitterProfileDisplay display = LitterProfileDisplay.Empty;
+    private string? statusMessage;
 
-    public bool ShowRatSearch { get; set; }
-    public Sex? RatSearchSex { get; set; }
-    public bool? RatSearchIsAssignedToLitter { get; set; }
-    public string RatSearchTerm { get; set; } = string.Empty;
-    public List<RatSearchResult> RatSearchResults { get; set; } = new();
+    public bool LitterLoaded
+    {
+        get => this.litterLoaded;
+        private set
+        {
+            if (this.SetProperty(ref this.litterLoaded, value))
+            {
+                this.NotifyParentProperties();
+            }
+        }
+    }
+
+    public Litter Litter
+    {
+        get => this.litter;
+        private set
+        {
+            if (this.SetProperty(ref this.litter, value))
+            {
+                this.NotifyParentProperties();
+            }
+        }
+    }
+
+    public Estimation Estimates
+    {
+        get => this.estimates;
+        private set => this.SetProperty(ref this.estimates, value);
+    }
+
+    public bool ShowRatSearch
+    {
+        get => this.showRatSearch;
+        set => this.SetProperty(ref this.showRatSearch, value);
+    }
+
+    public Sex? RatSearchSex
+    {
+        get => this.ratSearchSex;
+        set => this.SetProperty(ref this.ratSearchSex, value);
+    }
+
+    public bool? RatSearchIsAssignedToLitter
+    {
+        get => this.ratSearchIsAssignedToLitter;
+        set => this.SetProperty(ref this.ratSearchIsAssignedToLitter, value);
+    }
+
+    public string RatSearchTerm
+    {
+        get => this.ratSearchTerm;
+        set => this.SetProperty(ref this.ratSearchTerm, value);
+    }
+
+    public List<RatSearchResult> RatSearchResults
+    {
+        get => this.ratSearchResults;
+        set => this.SetProperty(ref this.ratSearchResults, value);
+    }
+
     public Func<RatSearchResult, Task> SetResult { get; set; } = _ => Task.CompletedTask;
 
-    public bool HasDam => this.Litter.DamId != null;
-    public bool HasDamName => !string.IsNullOrEmpty(this.Litter.DamName);
-    public bool HasSire => this.Litter.SireId != null;
-    public bool HasSireName => !string.IsNullOrEmpty(this.Litter.SireName);
+    public ObservableCollection<LitterOffspringItem> OffspringItems
+    {
+        get => this.offspringItems;
+        private set
+        {
+            if (this.SetProperty(ref this.offspringItems, value))
+            {
+                this.OnPropertyChanged(nameof(this.ShowNoOffspring));
+            }
+        }
+    }
+
+    public LitterProfileDisplay Display
+    {
+        get => this.display;
+        private set
+        {
+            if (this.SetProperty(ref this.display, value))
+            {
+                this.OnPropertyChanged(nameof(this.ShowLitterContent));
+                this.OnPropertyChanged(nameof(this.ShowLitterNotFound));
+                this.OnPropertyChanged(nameof(this.ShowNoOffspring));
+            }
+        }
+    }
+
+    public string? StatusMessage
+    {
+        get => this.statusMessage;
+        private set => this.SetProperty(ref this.statusMessage, value);
+    }
+
+    public bool ShowLitterContent => this.Display.ShowContent;
+    public bool ShowLitterNotFound => this.Display.ShowNotFound;
+    public bool ShowNoOffspring => this.OffspringItems.Count == 0;
+
+    public bool HasDam => this.LitterLoaded && this.Litter?.DamId != null;
+    public bool HasDamName => !string.IsNullOrEmpty(this.Litter?.DamName);
+    public bool HasSire => this.LitterLoaded && this.Litter?.SireId != null;
+    public bool HasSireName => !string.IsNullOrEmpty(this.Litter?.SireName);
 
     public async Task InitializeAsync()
     {
         var storedLitter = await this.Repository.GetLitter(this.Id);
         if (storedLitter == null)
         {
+            this.LitterLoaded = false;
+            this.Litter = null!;
+            this.Estimates = null!;
+            this.OffspringItems = new ObservableCollection<LitterOffspringItem>();
+            this.Display = LitterProfileDisplay.NotFound;
             return;
         }
 
-        this.LitterLoaded = true;
         this.Litter = storedLitter;
+        this.LitterLoaded = true;
         this.Estimates = await this.Estimator.EstimateFor(this.Litter);
+        this.RefreshPresentation();
+    }
+
+    private void RefreshPresentation()
+    {
+        if (!this.LitterLoaded || this.Litter == null)
+        {
+            this.OffspringItems = new ObservableCollection<LitterOffspringItem>();
+            this.Display = LitterProfileDisplay.NotFound;
+            return;
+        }
+
+        var items = this.Litter.Offspring.Select(offspring => new LitterOffspringItem(offspring)).ToList();
+        this.OffspringItems = new ObservableCollection<LitterOffspringItem>(items);
+        var estimates = this.Estimates ?? new Estimation();
+        var showEstimates = this.Now is not null && estimates.IsRelevant(this.Now);
+        this.Display = LitterProfileDisplay.Create(this.Litter, estimates, showEstimates, items.Count);
+        this.NotifyParentProperties();
+    }
+
+    private void NotifyParentProperties()
+    {
+        this.OnPropertyChanged(nameof(this.HasDam));
+        this.OnPropertyChanged(nameof(this.HasDamName));
+        this.OnPropertyChanged(nameof(this.HasSire));
+        this.OnPropertyChanged(nameof(this.HasSireName));
     }
 
     public void OpenRatProfile(long ratId)
@@ -57,7 +187,7 @@ public class LitterProfileViewModel : ObservableObject, IInitializableViewModel
         this.Nav.NavigateTo($"/litters/{this.Id}/edit");
     }
 
-    public string LitterName() => LitterNames.DisplayName(this.Litter);
+    public string LitterName() => this.Litter is null ? "Anonymous litter" : LitterNames.DisplayName(this.Litter);
 
     public async Task AddParent(Sex sex)
     {
@@ -72,6 +202,7 @@ public class LitterProfileViewModel : ObservableObject, IInitializableViewModel
             _ => throw new ArgumentOutOfRangeException(nameof(sex))
         });
 
+        this.RefreshPresentation();
         this.Nav.NavigateTo($"/rats/{rat.Id.Value}/edit");
     }
 
@@ -85,12 +216,13 @@ public class LitterProfileViewModel : ObservableObject, IInitializableViewModel
         }
 
         await this.Litter.AddOffspring(this.Repository, rat);
+        this.RefreshPresentation();
         this.Nav.NavigateTo($"/rats/{rat.Id.Value}/edit");
     }
 
     public void OpenDamSearch()
     {
-        this.RatSearchResults.Clear();
+        this.RatSearchResults = new List<RatSearchResult>();
         this.RatSearchTerm = string.Empty;
         this.RatSearchSex = Sex.Doe; // TODO implement
         this.RatSearchIsAssignedToLitter = null;
@@ -105,12 +237,14 @@ public class LitterProfileViewModel : ObservableObject, IInitializableViewModel
 
     public async Task AssignDam(RatSearchResult rat)
     {
-        await this.Litter.SetDam(this.Repository, rat);
+        var result = await this.Litter.SetDam(this.Repository, rat);
+        this.StatusMessage = result == LitterAddResult.Success ? "Dam assigned." : null;
+        this.RefreshPresentation();
     }
 
     public void OpenSireSearch()
     {
-        this.RatSearchResults.Clear();
+        this.RatSearchResults = new List<RatSearchResult>();
         this.RatSearchTerm = string.Empty;
         this.RatSearchSex = Sex.Buck;
         this.RatSearchIsAssignedToLitter = null;
@@ -125,12 +259,14 @@ public class LitterProfileViewModel : ObservableObject, IInitializableViewModel
 
     public async Task AssignSire(RatSearchResult rat)
     {
-        await this.Litter.SetSire(this.Repository, rat);
+        var result = await this.Litter.SetSire(this.Repository, rat);
+        this.StatusMessage = result == LitterAddResult.Success ? "Sire assigned." : null;
+        this.RefreshPresentation();
     }
 
     public void OpenOffspringSearch()
     {
-        this.RatSearchResults.Clear();
+        this.RatSearchResults = new List<RatSearchResult>();
         this.RatSearchTerm = string.Empty;
         this.RatSearchSex = null;
         this.RatSearchIsAssignedToLitter = false;
@@ -146,10 +282,15 @@ public class LitterProfileViewModel : ObservableObject, IInitializableViewModel
     public async Task AddExistingOffspring(RatSearchResult rat)
     {
         await this.Litter.AddOffspring(this.Repository, rat);
+        this.StatusMessage = "Offspring added.";
+        this.RefreshPresentation();
     }
 
     public async Task Search()
     {
-        this.RatSearchResults = await this.RatsRepository.SearchRat(this.RatSearchTerm, sex: this.RatSearchSex, isAssignedToLitter: false);
+        this.RatSearchResults = (await this.RatsRepository.SearchRat(
+            this.RatSearchTerm,
+            sex: this.RatSearchSex,
+            isAssignedToLitter: false)).ToList();
     }
 }

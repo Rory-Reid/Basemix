@@ -1,5 +1,4 @@
-using Basemix.Lib.Settings.Persistence;
-using Basemix.Services;
+using Basemix.Settings;
 using Basemix.Shared;
 using Basemix.Shared.Native;
 
@@ -7,44 +6,20 @@ namespace Basemix.Settings.Native;
 
 public partial class DeathReasonsPage : ContentPage
 {
-    private DeathReasonsViewModel? viewModel;
-    private bool loading;
+    private readonly NativePageHost<DeathReasonsViewModel> host;
 
     public DeathReasonsPage()
     {
         this.InitializeComponent();
+        this.host = new NativePageHost<DeathReasonsViewModel>(this, PageLoadMode.Always);
     }
+
+    private DeathReasonsViewModel ViewModel => this.host.ViewModel;
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-
-        if (this.viewModel == null)
-        {
-            this.viewModel = ServiceHelper.GetRequiredService<DeathReasonsViewModel>();
-        }
-
-        this.loading = true;
-        this.ShowHiddenSwitch.IsToggled = this.viewModel.ShowHidden;
-        this.loading = false;
-        await this.viewModel.LoadReasons();
-        this.Refresh();
-    }
-
-    private void Refresh()
-    {
-        if (this.viewModel == null)
-        {
-            return;
-        }
-
-        var vm = this.viewModel;
-        this.ErrorMessageLabel.Text = vm.ErrorMessage;
-        this.ErrorMessageLabel.IsVisible = !string.IsNullOrEmpty(vm.ErrorMessage);
-
-        this.ReasonsCollectionView.ItemsSource = vm.Reasons
-            .Select(reason => new DeathReasonRow(reason))
-            .ToList();
+        await this.host.OnAppearingAsync();
     }
 
     private static DeathReasonRow? RowFromSender(object? sender) =>
@@ -52,118 +27,79 @@ public partial class DeathReasonsPage : ContentPage
 
     private async Task ShowOutcomeAsync()
     {
-        if (this.viewModel != null && string.IsNullOrEmpty(this.viewModel.ErrorMessage) &&
-            !string.IsNullOrEmpty(this.viewModel.StatusMessage))
+        if (string.IsNullOrEmpty(this.ViewModel.ErrorMessage) &&
+            !string.IsNullOrEmpty(this.ViewModel.StatusMessage))
         {
-            await ServiceHelper.GetRequiredService<IUserMessageService>().ShowSuccessAsync(this.viewModel.StatusMessage);
+            await this.host.Messages.ShowSuccessAsync(this.ViewModel.StatusMessage);
         }
     }
 
-    private async void OnAddClicked(object? sender, EventArgs e)
-    {
-        if (this.viewModel == null)
+    private async void OnAddClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(async () =>
         {
-            return;
-        }
-
-        this.viewModel.NewReason = this.NewReasonEntry.Text;
-        await this.viewModel.AddReason();
-        if (string.IsNullOrEmpty(this.viewModel.ErrorMessage))
-        {
-            this.NewReasonEntry.Text = string.Empty;
-            this.NewReasonEntry.Unfocus();
-        }
-
-        this.Refresh();
-        await this.ShowOutcomeAsync();
-    }
-
-    private async void OnRenameClicked(object? sender, EventArgs e)
-    {
-        if (this.viewModel == null || RowFromSender(sender) is not { } row)
-        {
-            return;
-        }
-
-        var newName = await this.DisplayPromptAsync(
-            "Rename death reason",
-            "Enter a new name for this custom death reason.",
-            accept: "Save",
-            cancel: "Cancel",
-            placeholder: "Death reason name",
-            maxLength: 200,
-            initialValue: row.Reason);
-
-        if (newName == null)
-        {
-            return;
-        }
-
-        this.viewModel.BeginRename(row.Source);
-        this.viewModel.EditingReason = newName;
-        await this.viewModel.SaveRename();
-        this.Refresh();
-        await this.ShowOutcomeAsync();
-    }
-
-    private async void OnDeleteClicked(object? sender, EventArgs e)
-    {
-        if (this.viewModel != null && RowFromSender(sender) is { } row &&
-            await this.ConfirmAsync(this.viewModel.DeleteReasonPrompt(row.Source)))
-        {
-            await this.viewModel.DeleteReason(row.Source);
-            this.Refresh();
+            await this.ViewModel.AddReason();
             await this.ShowOutcomeAsync();
-        }
-    }
+        });
 
-    private async void OnToggleVisibilityClicked(object? sender, EventArgs e)
-    {
-        if (this.viewModel == null || RowFromSender(sender) is not { } row)
+    private async void OnRenameClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(async () =>
         {
-            return;
-        }
+            if (RowFromSender(sender) is not { } row)
+            {
+                return;
+            }
 
-        if (row.Source.Hidden)
+            var newName = await this.DisplayPromptAsync(
+                "Rename death reason",
+                "Enter a new name for this custom death reason.",
+                accept: "Save",
+                cancel: "Cancel",
+                placeholder: "Death reason name",
+                maxLength: 200,
+                initialValue: row.Reason);
+
+            if (newName == null)
+            {
+                return;
+            }
+
+            this.ViewModel.BeginRename(row.Source);
+            this.ViewModel.EditingReason = newName;
+            await this.ViewModel.SaveRename();
+            await this.ShowOutcomeAsync();
+        });
+
+    private async void OnDeleteClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(async () =>
         {
-            await this.viewModel.RestoreReason(row.Source);
-        }
-        else
+            if (RowFromSender(sender) is { } row &&
+                await this.ConfirmAsync(this.ViewModel.DeleteReasonPrompt(row.Source)))
+            {
+                await this.ViewModel.DeleteReason(row.Source);
+                await this.ShowOutcomeAsync();
+            }
+        });
+
+    private async void OnToggleVisibilityClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(async () =>
         {
-            await this.viewModel.HideReason(row.Source);
-        }
+            if (RowFromSender(sender) is not { } row)
+            {
+                return;
+            }
 
-        this.Refresh();
-        await this.ShowOutcomeAsync();
-    }
+            if (row.Source.Hidden)
+            {
+                await this.ViewModel.RestoreReason(row.Source);
+            }
+            else
+            {
+                await this.ViewModel.HideReason(row.Source);
+            }
 
-    private async void OnShowHiddenToggled(object? sender, ToggledEventArgs e)
-    {
-        if (this.viewModel == null || this.loading)
-        {
-            return;
-        }
+            await this.ShowOutcomeAsync();
+        });
 
-        this.viewModel.ShowHidden = e.Value;
-        await this.viewModel.LoadReasons();
-        this.Refresh();
-    }
-
-}
-
-public class DeathReasonRow
-{
-    public DeathReasonRow(DeathReason source)
-    {
-        this.Source = source;
-    }
-
-    public DeathReason Source { get; }
-    public string Reason => this.Source.Reason;
-    public bool IsHidden => this.Source.Hidden;
-    public bool CanRename => !this.Source.IsBuiltin;
-    public bool CanDelete => !this.Source.IsBuiltin;
-    public string TypeLabel => this.Source.IsBuiltin ? "Built-in" : "Custom";
-    public string VisibilityGlyph => this.Source.Hidden ? "\ue8f4" : "\ue8f5";
-    public string VisibilityDescription => this.Source.Hidden ? "Restore reason" : "Hide reason";
+    private async void OnShowHiddenToggled(object? sender, ToggledEventArgs e) =>
+        await this.host.RunSafeAsync(() => this.ViewModel.SetShowHiddenAsync(e.Value));
 }

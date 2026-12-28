@@ -15,14 +15,13 @@
     </ContentPage.ToolbarItems>
 
     <Grid Padding="16">
-        <native:EmptyStateView x:Name="Missing"
-                               Title="Litter not found"
+        <native:EmptyStateView Title="Litter not found"
                                Message="This litter may have been deleted or no longer exists."
                                ActionText="Go back"
                                ActionClicked="OnMissingBackClicked"
-                               IsVisible="False" />
+                               IsVisible="{Binding ShowLitterNotFound}" />
 
-        <ScrollView x:Name="Body" IsVisible="False">
+        <ScrollView IsVisible="{Binding ShowLitterContent}">
         <VerticalStackLayout Padding="0" Spacing="14">
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="10">
@@ -30,7 +29,7 @@
 
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Name" Style="{StaticResource FormLabel}" />
-                        <Entry Text="{Binding Litter.Name, Mode=TwoWay}" Placeholder="Litter name" />
+                        <Entry Text="{Binding LitterForm.Name, Mode=TwoWay}" Placeholder="Litter name" />
                     </VerticalStackLayout>
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -38,7 +37,7 @@
                                Style="{StaticResource BodyText}"
                                VerticalOptions="Center" />
                         <Switch Grid.Column="1"
-                                IsToggled="{Binding Litter.BredByMe, Mode=TwoWay}"
+                                IsToggled="{Binding LitterForm.BredByMe, Mode=TwoWay}"
                                 HorizontalOptions="End"
                                 VerticalOptions="Center" />
                     </Grid>
@@ -52,21 +51,22 @@
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Dam" Style="{StaticResource FormLabel}" />
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <Label x:Name="DamLabel"
+                            <Label Text="{Binding Display.DamText}"
                                    Style="{StaticResource DetailValue}"
                                    TextColor="{StaticResource Primary}"
-                                   VerticalOptions="Center">
+                                   VerticalOptions="Center"
+                                   IsVisible="{Binding Display.ShowDam}">
                                 <Label.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnDamLabelTapped" />
                                 </Label.GestureRecognizers>
                             </Label>
-                            <Button x:Name="RemoveDamButton"
-                                    Grid.Column="1"
+                            <Button Grid.Column="1"
                                     Text="&#xE872;"
                                     Style="{StaticResource DangerIconButton}"
+                                    IsVisible="{Binding Display.ShowDam}"
                                     Clicked="OnRemoveDamClicked" />
                         </Grid>
-                        <HorizontalStackLayout x:Name="DamActions" Spacing="6">
+                        <HorizontalStackLayout Spacing="6" IsVisible="{Binding Display.ShowDamActions}">
                             <Button Text="Add dam"
                                     Style="{StaticResource SecondaryButton}"
                                     Padding="10,6"
@@ -95,21 +95,22 @@
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Sire" Style="{StaticResource FormLabel}" />
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <Label x:Name="SireLabel"
+                            <Label Text="{Binding Display.SireText}"
                                    Style="{StaticResource DetailValue}"
                                    TextColor="{StaticResource Primary}"
-                                   VerticalOptions="Center">
+                                   VerticalOptions="Center"
+                                   IsVisible="{Binding Display.ShowSire}">
                                 <Label.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnSireLabelTapped" />
                                 </Label.GestureRecognizers>
                             </Label>
-                            <Button x:Name="RemoveSireButton"
-                                    Grid.Column="1"
+                            <Button Grid.Column="1"
                                     Text="&#xE872;"
                                     Style="{StaticResource DangerIconButton}"
+                                    IsVisible="{Binding Display.ShowSire}"
                                     Clicked="OnRemoveSireClicked" />
                         </Grid>
-                        <HorizontalStackLayout x:Name="SireActions" Spacing="6">
+                        <HorizontalStackLayout Spacing="6" IsVisible="{Binding Display.ShowSireActions}">
                             <Button Text="Add sire"
                                     Style="{StaticResource SecondaryButton}"
                                     Padding="10,6"
@@ -141,12 +142,12 @@
 
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Date of pairing" Style="{StaticResource FormLabel}" />
-                        <native:NullableDateField Date="{Binding Litter.DateOfPairing, Mode=TwoWay}" />
+                        <native:NullableDateField Date="{Binding LitterForm.DateOfPairing, Mode=TwoWay}" />
                     </VerticalStackLayout>
 
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Date of birth" Style="{StaticResource FormLabel}" />
-                        <native:NullableDateField Date="{Binding Litter.DateOfBirth, Mode=TwoWay}" />
+                        <native:NullableDateField Date="{Binding LitterForm.DateOfBirth, Mode=TwoWay}" />
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
@@ -157,12 +158,14 @@
 
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Stillborn" Style="{StaticResource FormLabel}" />
-                        <Entry x:Name="StillbornEntry" Keyboard="Numeric" Placeholder="0" />
+                        <Entry Text="{Binding LitterForm.Stillborn, Mode=TwoWay}"
+                               Keyboard="Numeric"
+                               Placeholder="0" />
                     </VerticalStackLayout>
 
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Notes" Style="{StaticResource FormLabel}" />
-                        <Editor Text="{Binding Litter.Notes, Mode=TwoWay}"
+                        <Editor Text="{Binding LitterForm.Notes, Mode=TwoWay}"
                                 HeightRequest="100"
                                 Placeholder="Notes" />
                     </VerticalStackLayout>
@@ -173,15 +176,18 @@
 
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="6">
-                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Litter.Offspring}" Spacing="0">
+                    <native:EmptyStateView Title="No offspring yet"
+                                           Message="Add or find offspring to see them here."
+                                           IsVisible="{Binding ShowNoOffspring}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding OffspringItems}" Spacing="0">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate>
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,4">
                                     <Grid.GestureRecognizers>
                                         <TapGestureRecognizer Tapped="OnOffspringTapped"
-                                                              CommandParameter="{Binding Id.Value}" />
+                                                              CommandParameter="{Binding Id}" />
                                     </Grid.GestureRecognizers>
-                                    <Label Text="{Binding Name, TargetNullValue='Unnamed rat'}"
+                                    <Label Text="{Binding Name}"
                                            Style="{StaticResource BodyText}"
                                            VerticalOptions="Center"
                                            LineBreakMode="TailTruncation" />

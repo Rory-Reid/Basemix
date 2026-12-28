@@ -4,30 +4,82 @@ using Basemix.Shared;
 
 namespace Basemix.Owners;
 
-public class EditOwnerViewModel : ConfirmingViewModel, IInitializableViewModel
+public class EditOwnerViewModel : ConfirmingViewModel, IInitializableViewModel, IDraftPreservingViewModel
 {
     public IOwnersRepository Repository { get; set; } = null!;
     public INavigator Nav { get; set; } = null!;
 
     public long Id { get; set; }
 
-    public bool OwnerLoaded { get; private set; }
-    public Owner Owner { get; private set; } = null!;
+    private bool ownerLoaded;
+    private Owner owner = null!;
+
+    public bool OwnerLoaded
+    {
+        get => this.ownerLoaded;
+        private set
+        {
+            if (this.SetProperty(ref this.ownerLoaded, value))
+            {
+                this.OnPropertyChanged(nameof(this.ShowOwnerContent));
+                this.OnPropertyChanged(nameof(this.ShowOwnerNotFound));
+            }
+        }
+    }
+
+    public bool ShowOwnerContent => this.OwnerLoaded;
+    public bool ShowOwnerNotFound => !this.OwnerLoaded;
+
+    public Owner Owner
+    {
+        get => this.owner;
+        private set => this.SetProperty(ref this.owner, value);
+    }
+
+    /// <summary>
+    /// Observable form surface for native bindings. Wraps the loaded owner so the classic Razor
+    /// contract (<see cref="Owner"/>) and native bindings share one in-progress draft.
+    /// </summary>
+    public OwnerForm OwnerForm { get; } = new();
 
     public async Task InitializeAsync()
     {
         var owner = await this.Repository.GetOwner(this.Id);
         if (owner == null)
         {
+            this.OwnerLoaded = false;
+            this.Owner = null!;
+            this.OwnerForm.Bind(null);
             return;
         }
 
-        this.OwnerLoaded = true;
         this.Owner = owner;
+        this.OwnerLoaded = true;
+        this.OwnerForm.Bind(owner);
+    }
+
+    /// <summary>
+    /// Reloads the persisted owner after a child navigation while keeping the user's in-progress edits.
+    /// </summary>
+    public async Task RefreshPreservingDraftAsync()
+    {
+        var draft = this.OwnerLoaded ? EditOwnerDraft.Capture(this.OwnerForm) : null;
+        await this.InitializeAsync();
+        if (draft == null || !this.OwnerLoaded)
+        {
+            return;
+        }
+
+        draft.ApplyTo(this.OwnerForm);
     }
 
     public async Task SaveAndGoBack()
     {
+        if (!this.OwnerLoaded)
+        {
+            return;
+        }
+
         await this.Owner.Save(this.Repository);
         this.Nav.Back();
     }
@@ -36,7 +88,7 @@ public class EditOwnerViewModel : ConfirmingViewModel, IInitializableViewModel
     {
         get
         {
-            var name = string.IsNullOrWhiteSpace(this.Owner.Name)
+            var name = string.IsNullOrWhiteSpace(this.Owner?.Name)
                 ? "this owner"
                 : $"\"{this.Owner.Name}\"";
             return new ConfirmationPrompt(
@@ -51,7 +103,100 @@ public class EditOwnerViewModel : ConfirmingViewModel, IInitializableViewModel
 
     public async Task Delete()
     {
+        if (!this.OwnerLoaded)
+        {
+            return;
+        }
+
         await this.Repository.DeleteOwner(this.Owner.Id);
         this.Nav.NavigateTo("/owners");
+    }
+
+    private sealed record EditOwnerDraft(string? Name, string? Email, string? Phone, string? Notes)
+    {
+        public static EditOwnerDraft Capture(OwnerForm form) =>
+            new(form.Name, form.Email, form.Phone, form.Notes);
+
+        public void ApplyTo(OwnerForm form)
+        {
+            form.Name = this.Name;
+            form.Email = this.Email;
+            form.Phone = this.Phone;
+            form.Notes = this.Notes;
+        }
+    }
+}
+
+public class OwnerForm : ObservableViewModel
+{
+    private Owner? owner;
+
+    public void Bind(Owner? owner)
+    {
+        this.owner = owner;
+        this.OnPropertyChanged(nameof(this.Name));
+        this.OnPropertyChanged(nameof(this.Email));
+        this.OnPropertyChanged(nameof(this.Phone));
+        this.OnPropertyChanged(nameof(this.Notes));
+    }
+
+    public string? Name
+    {
+        get => this.owner?.Name;
+        set
+        {
+            if (this.owner == null || this.owner.Name == value)
+            {
+                return;
+            }
+
+            this.owner.Name = value;
+            this.OnPropertyChanged();
+        }
+    }
+
+    public string? Email
+    {
+        get => this.owner?.Email;
+        set
+        {
+            if (this.owner == null || this.owner.Email == value)
+            {
+                return;
+            }
+
+            this.owner.Email = value;
+            this.OnPropertyChanged();
+        }
+    }
+
+    public string? Phone
+    {
+        get => this.owner?.Phone;
+        set
+        {
+            if (this.owner == null || this.owner.Phone == value)
+            {
+                return;
+            }
+
+            this.owner.Phone = value;
+            this.OnPropertyChanged();
+        }
+    }
+
+    public string? Notes
+    {
+        get => this.owner?.Notes;
+        set
+        {
+            if (this.owner == null || this.owner.Notes == value)
+            {
+                return;
+            }
+
+            this.owner.Notes = value;
+            this.OnPropertyChanged();
+        }
     }
 }

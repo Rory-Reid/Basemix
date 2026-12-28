@@ -20,40 +20,39 @@
                             <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE5D5;" Size="18" Color="{StaticResource PrimaryDark}" />
                         </Button.ImageSource>
                     </Button>
-                    <Label x:Name="LoadErrorLabel"
+                    <Label Text="{Binding LoadError}"
                            TextColor="{StaticResource Danger}"
                            FontSize="14"
                            FontAttributes="Bold"
-                           IsVisible="False" />
+                           IsVisible="{Binding HasLoadError}" />
                 </VerticalStackLayout>
             </Border>
 
-            <Border x:Name="SummarySection" Style="{StaticResource Card}" IsVisible="False">
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasSummary}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="Loaded spreadsheet" Style="{StaticResource SectionTitle}" />
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Rats to add" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="RatsCountLabel" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1" Text="{Binding RatsCountText}" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Litters to add" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="LittersCountLabel" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1" Text="{Binding LittersCountText}" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Owners to add" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="OwnersCountLabel" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1" Text="{Binding OwnersCountText}" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
                     </Grid>
 
-                    <VerticalStackLayout x:Name="ProblemsSection" Spacing="6" IsVisible="False">
+                    <VerticalStackLayout Spacing="6" IsVisible="{Binding HasProblems}">
                         <BoxView Style="{StaticResource Divider}" />
-                        <Label x:Name="ProblemsHeader" Style="{StaticResource BodyText}" />
-                        <VerticalStackLayout x:Name="ProblemsList"
-                                             Spacing="4"
-                                             BindableLayout.ItemsSource="{Binding ValidationResult.Problems}">
+                        <Label Text="{Binding ProblemsHeaderText}" Style="{StaticResource BodyText}" />
+                        <VerticalStackLayout Spacing="4"
+                                             BindableLayout.ItemsSource="{Binding Problems}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate>
-                                    <Label Text="{Binding Message, StringFormat='• {0}'}"
+                                    <Label Text="{Binding Text}"
                                            FontSize="13"
                                            TextColor="{StaticResource TextSecondary}"
                                            LineBreakMode="WordWrap" />
@@ -64,13 +63,12 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Border x:Name="ImportSection" Style="{StaticResource Card}" IsVisible="False">
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasLoadedData}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="Import" Style="{StaticResource SectionTitle}" />
                     <Label Text="Your name (optional)" Style="{StaticResource FormLabel}" />
-                    <Entry x:Name="OwnerNameEntry" />
-                    <Button x:Name="ImportButton"
-                            Text="Import into Basemix"
+                    <Entry Text="{Binding OwnerName, Mode=TwoWay}" />
+                    <Button Text="Import into Basemix"
                             BackgroundColor="{StaticResource Primary}"
                             TextColor="White"
                             FontSize="15"
@@ -79,11 +77,21 @@
                             Padding="16,12"
                             HorizontalOptions="Start"
                             ContentLayout="Left,8"
+                            IsEnabled="{Binding CanImport}"
                             Clicked="OnImportClicked">
                         <Button.ImageSource>
                             <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE161;" Size="18" Color="White" />
                         </Button.ImageSource>
                     </Button>
+                    <HorizontalStackLayout Spacing="8" IsVisible="{Binding Importing}">
+                        <ActivityIndicator IsRunning="{Binding Importing}"
+                                           Color="{StaticResource Primary}"
+                                           WidthRequest="20"
+                                           HeightRequest="20"
+                                           VerticalOptions="Center" />
+                        <Label Text="Importing..." Style="{StaticResource BodyText}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <Label Text="Import complete." Style="{StaticResource BodyText}" IsVisible="{Binding Imported}" />
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>

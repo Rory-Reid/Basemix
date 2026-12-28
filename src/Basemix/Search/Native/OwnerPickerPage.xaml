@@ -20,12 +20,10 @@
                             Placeholder="Search for an owner here"
                             SearchRequested="OnSearchPressed" />
 
-        <CollectionView Grid.Row="1" ItemsSource="{Binding Results}" SelectionMode="None">
+        <CollectionView Grid.Row="1" ItemsSource="{Binding ResultItems}" SelectionMode="None">
             <CollectionView.EmptyView>
-                <Label Text="No owners found."
-                       Style="{StaticResource MutedText}"
-                       HorizontalOptions="Center"
-                       Margin="0,24" />
+                <native:EmptyStateView Title="No owners found"
+                                       Message="Try a different search term." />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate>

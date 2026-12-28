@@ -1,11 +1,11 @@
+using System.Collections.ObjectModel;
 using Basemix.Lib.Settings;
 using Basemix.Lib.Settings.Persistence;
 using Basemix.Shared;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Basemix.Settings;
 
-public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel
+public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel, IDraftPreservingViewModel
 {
     public IProfileRepository Repository { get; set; } = null!;
     public IUiModeStore UiModeStore { get; set; } = null!;
@@ -13,6 +13,7 @@ public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel
 
     private bool settingsLoaded;
     private Profile profile = null!;
+    private SettingsForm form = new();
     private bool usingNewUi;
     private string? uiChangeMessage;
 
@@ -22,13 +23,25 @@ public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel
         private set => this.SetProperty(ref this.settingsLoaded, value);
     }
 
-    public List<string> ErrorMessages { get; } = new();
-    public bool ShowError => this.ErrorMessages.Any();
+    public ObservableCollection<string> ErrorMessages { get; } = new();
+    public bool ShowError => this.ErrorMessages.Count > 0;
+    public string? ErrorMessage => !this.ShowError
+        ? null
+        : this.ErrorMessages.Count == 1 && this.ErrorMessages[0] == SettingsForm.InvalidNumbersMessage
+            ? SettingsForm.InvalidNumbersMessage
+            : "Settings are invalid and could not be saved:\n" +
+              string.Join('\n', this.ErrorMessages.Select(m => $"• {m}"));
 
     public Profile Profile
     {
         get => this.profile;
         private set => this.SetProperty(ref this.profile, value);
+    }
+
+    public SettingsForm Form
+    {
+        get => this.form;
+        private set => this.SetProperty(ref this.form, value);
     }
 
     public bool UsingNewUi
@@ -60,7 +73,22 @@ public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel
     {
         this.Profile = await this.Repository.GetDefaultProfile();
         this.UsingNewUi = this.UiModeStore.Get() == UiMode.Native;
+        this.Form = SettingsForm.FromProfile(this.Profile);
         this.SettingsLoaded = true;
+    }
+
+    /// <summary>
+    /// Reloads the persisted profile after returning from child pages while keeping the user's
+    /// in-progress form edits.
+    /// </summary>
+    public async Task RefreshPreservingDraftAsync()
+    {
+        var draft = this.SettingsLoaded ? this.Form : null;
+        await this.InitializeAsync();
+        if (draft != null)
+        {
+            this.Form = draft;
+        }
     }
 
     public async Task<bool> SaveAsync()
@@ -80,6 +108,26 @@ public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel
         {
             this.Nav.Back();
         }
+    }
+
+    /// <summary>
+    /// Applies the native form state to the profile, parses numeric entries and saves through the
+    /// same validation path as the classic page.
+    /// </summary>
+    public async Task<bool> SaveFormAsync()
+    {
+        if (!this.SettingsLoaded || this.Profile == null)
+        {
+            return false;
+        }
+
+        if (!this.Form.TryApplyTo(this.Profile, out var parseErrors))
+        {
+            this.SetErrorMessages(parseErrors);
+            return false;
+        }
+
+        return await this.SaveAsync();
     }
 
     public ConfirmationPrompt ToggleUiPrompt
@@ -106,6 +154,8 @@ public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel
         this.UiChangeMessage = $"Interface changed. Close and reopen Basemix to use {targetName}.";
         return Task.CompletedTask;
     }
+
+    public void OpenDeathReasons() => this.Nav.NavigateTo("/settings/death-reasons");
 
     public bool ValidateSettings()
     {
@@ -148,6 +198,24 @@ public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel
             this.ErrorMessages.Add("Rehoming should be no sooner than 6 weeks after birth.");
         }
 
+        this.NotifyErrorsChanged();
         return !this.ShowError;
+    }
+
+    private void SetErrorMessages(IEnumerable<string> errors)
+    {
+        this.ErrorMessages.Clear();
+        foreach (var error in errors)
+        {
+            this.ErrorMessages.Add(error);
+        }
+
+        this.NotifyErrorsChanged();
+    }
+
+    private void NotifyErrorsChanged()
+    {
+        this.OnPropertyChanged(nameof(this.ShowError));
+        this.OnPropertyChanged(nameof(this.ErrorMessage));
     }
 }

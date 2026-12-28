@@ -15,23 +15,22 @@
     </ContentPage.ToolbarItems>
 
     <Grid Padding="16">
-        <native:EmptyStateView x:Name="Missing"
-                               Title="Owner not found"
+        <native:EmptyStateView Title="Owner not found"
                                Message="This owner may have been deleted or no longer exists."
                                ActionText="Go back"
                                ActionClicked="OnMissingBackClicked"
-                               IsVisible="False" />
+                               IsVisible="{Binding ShowOwnerNotFound}" />
 
-        <ScrollView x:Name="Body" IsVisible="False">
-            <VerticalStackLayout Spacing="14">
-                <Label x:Name="OwnerNameLabel" Style="{StaticResource PageTitle}" />
+        <ScrollView IsVisible="{Binding ShowOwnerContent}">
+            <VerticalStackLayout Spacing="14" Padding="0,0,0,16">
+                <Label Text="{Binding Display.DisplayName}" Style="{StaticResource PageTitle}" />
 
                 <Border Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="10">
-                        <Grid x:Name="EmailRow" ColumnDefinitions="110,*" ColumnSpacing="8">
+                        <Grid ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowEmailRow}">
                             <Label Text="Email" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label x:Name="EmailValue"
-                                   Grid.Column="1"
+                            <Label Grid.Column="1"
+                                   Text="{Binding Display.Email}"
                                    Style="{StaticResource DetailValue}"
                                    TextColor="{StaticResource PrimaryDark}"
                                    LineBreakMode="WordWrap">
@@ -41,10 +40,10 @@
                             </Label>
                         </Grid>
 
-                        <Grid x:Name="PhoneRow" ColumnDefinitions="110,*" ColumnSpacing="8">
+                        <Grid ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowPhoneRow}">
                             <Label Text="Phone" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label x:Name="PhoneValue"
-                                   Grid.Column="1"
+                            <Label Grid.Column="1"
+                                   Text="{Binding Display.Phone}"
                                    Style="{StaticResource DetailValue}"
                                    TextColor="{StaticResource PrimaryDark}"
                                    LineBreakMode="WordWrap">
@@ -54,18 +53,17 @@
                             </Label>
                         </Grid>
 
-                        <Grid x:Name="NotesRow" ColumnDefinitions="110,*" ColumnSpacing="8">
+                        <Grid ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowNotesRow}">
                             <Label Text="Notes" Style="{StaticResource DetailCaption}" VerticalOptions="Start" />
-                            <Label x:Name="NotesValue"
-                                   Grid.Column="1"
+                            <Label Grid.Column="1"
+                                   Text="{Binding Display.Notes}"
                                    Style="{StaticResource DetailValue}"
                                    LineBreakMode="WordWrap" />
                         </Grid>
 
-                        <Label x:Name="NoContactLabel"
-                               Text="No contact details yet."
+                        <Label Text="No contact details yet."
                                Style="{StaticResource MutedText}"
-                               IsVisible="False" />
+                               IsVisible="{Binding Display.ShowNoContact}" />
                     </VerticalStackLayout>
                 </Border>
 
@@ -73,17 +71,17 @@
                        Style="{StaticResource SectionTitle}"
                        Margin="0,6,0,0" />
 
-                <Border x:Name="RatsCard" Style="{StaticResource Card}">
+                <Border Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="4">
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Owner.Rats}" Spacing="0">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Display.Rats}" Spacing="0">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate>
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,10">
                                         <Grid.GestureRecognizers>
                                             <TapGestureRecognizer Tapped="OnRatTapped"
-                                                                  CommandParameter="{Binding Id.Value}" />
+                                                                  CommandParameter="{Binding Id}" />
                                         </Grid.GestureRecognizers>
-                                        <Label Text="{Binding Name, TargetNullValue='Unnamed rat'}"
+                                        <Label Text="{Binding DisplayName}"
                                                Style="{StaticResource ListTitle}"
                                                VerticalOptions="Center"
                                                LineBreakMode="TailTruncation" />
@@ -97,10 +95,9 @@
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
-                        <Label x:Name="NoRatsLabel"
-                               Text="No rats recorded for this owner."
-                               Style="{StaticResource MutedText}"
-                               IsVisible="False" />
+                        <native:EmptyStateView Title="No rats"
+                                               Message="No rats are recorded for this owner."
+                                               IsVisible="{Binding Display.ShowNoRats}" />
                     </VerticalStackLayout>
                 </Border>
             </VerticalStackLayout>

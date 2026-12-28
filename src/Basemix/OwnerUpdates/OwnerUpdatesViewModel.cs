@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Basemix.Lib;
 using Basemix.Lib.OwnerUpdates;
 using Basemix.Lib.OwnerUpdates.Persistence;
@@ -11,19 +12,192 @@ public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewMode
 
     public long RatId { get; set; }
 
-    public bool RatLoaded { get; private set; }
-    public string? RatName { get; private set; }
-    public List<OwnerUpdate> Updates { get; private set; } = new();
+    private bool ratLoaded;
+    private string? ratName;
+    private List<OwnerUpdate> updates = new();
+    private ObservableCollection<OwnerUpdateListItem> updateItems = new();
+    private string? newUpdateText;
+    private DateOnly? newUpdateDate;
+    private OwnerUpdateIdentity? editingUpdateId;
+    private string? editingUpdateText;
+    private DateOnly? editingUpdateDate;
+    private string? errorMessage;
+    private string? statusMessage;
 
-    public string? NewUpdateText { get; set; }
-    public DateOnly? NewUpdateDate { get; set; }
+    public bool RatLoaded
+    {
+        get => this.ratLoaded;
+        private set
+        {
+            if (this.SetProperty(ref this.ratLoaded, value))
+            {
+                this.OnPropertyChanged(nameof(this.ShowUpdatesContent));
+                this.OnPropertyChanged(nameof(this.ShowRatNotFound));
+            }
+        }
+    }
 
-    public OwnerUpdateIdentity? EditingUpdateId { get; private set; }
-    public string? EditingUpdateText { get; set; }
-    public DateOnly? EditingUpdateDate { get; set; }
+    public bool ShowUpdatesContent => this.RatLoaded;
+    public bool ShowRatNotFound => !this.RatLoaded;
 
-    public string? ErrorMessage { get; private set; }
-    public string? StatusMessage { get; private set; }
+    public string? RatName
+    {
+        get => this.ratName;
+        private set
+        {
+            if (this.SetProperty(ref this.ratName, value))
+            {
+                this.OnPropertyChanged(nameof(this.RatDisplayName));
+            }
+        }
+    }
+
+    public string RatDisplayName =>
+        string.IsNullOrWhiteSpace(this.RatName) ? "Unnamed rat" : this.RatName.Trim();
+
+    public List<OwnerUpdate> Updates
+    {
+        get => this.updates;
+        private set => this.SetProperty(ref this.updates, value);
+    }
+
+    public ObservableCollection<OwnerUpdateListItem> UpdateItems
+    {
+        get => this.updateItems;
+        private set
+        {
+            if (this.SetProperty(ref this.updateItems, value))
+            {
+                this.OnPropertyChanged(nameof(this.ShowNoUpdates));
+            }
+        }
+    }
+
+    public bool ShowNoUpdates => this.UpdateItems.Count == 0;
+
+    public string? NewUpdateText
+    {
+        get => this.newUpdateText;
+        set
+        {
+            if (this.SetProperty(ref this.newUpdateText, value) && !this.IsEditing)
+            {
+                this.OnPropertyChanged(nameof(this.FormText));
+            }
+        }
+    }
+
+    public DateOnly? NewUpdateDate
+    {
+        get => this.newUpdateDate;
+        set
+        {
+            if (this.SetProperty(ref this.newUpdateDate, value) && !this.IsEditing)
+            {
+                this.OnPropertyChanged(nameof(this.FormDate));
+            }
+        }
+    }
+
+    public OwnerUpdateIdentity? EditingUpdateId
+    {
+        get => this.editingUpdateId;
+        private set
+        {
+            if (!this.SetProperty(ref this.editingUpdateId, value))
+            {
+                return;
+            }
+
+            this.OnPropertyChanged(nameof(this.IsEditing));
+            this.OnPropertyChanged(nameof(this.FormHeader));
+            this.OnPropertyChanged(nameof(this.SaveButtonText));
+            this.OnPropertyChanged(nameof(this.ShowCancelEdit));
+            this.OnPropertyChanged(nameof(this.FormText));
+            this.OnPropertyChanged(nameof(this.FormDate));
+        }
+    }
+
+    public string? EditingUpdateText
+    {
+        get => this.editingUpdateText;
+        set
+        {
+            if (this.SetProperty(ref this.editingUpdateText, value) && this.IsEditing)
+            {
+                this.OnPropertyChanged(nameof(this.FormText));
+            }
+        }
+    }
+
+    public DateOnly? EditingUpdateDate
+    {
+        get => this.editingUpdateDate;
+        set
+        {
+            if (this.SetProperty(ref this.editingUpdateDate, value) && this.IsEditing)
+            {
+                this.OnPropertyChanged(nameof(this.FormDate));
+            }
+        }
+    }
+
+    public bool IsEditing => this.EditingUpdateId != null;
+    public string FormHeader => this.IsEditing ? "Edit update" : "Add an update";
+    public string SaveButtonText => this.IsEditing ? "Save update" : "Add update";
+    public bool ShowCancelEdit => this.IsEditing;
+
+    public string? FormText
+    {
+        get => this.IsEditing ? this.EditingUpdateText : this.NewUpdateText;
+        set
+        {
+            if (this.IsEditing)
+            {
+                this.EditingUpdateText = value;
+            }
+            else
+            {
+                this.NewUpdateText = value;
+            }
+        }
+    }
+
+    public DateOnly? FormDate
+    {
+        get => this.IsEditing ? this.EditingUpdateDate : this.NewUpdateDate;
+        set
+        {
+            if (this.IsEditing)
+            {
+                this.EditingUpdateDate = value;
+            }
+            else
+            {
+                this.NewUpdateDate = value;
+            }
+        }
+    }
+
+    public string? ErrorMessage
+    {
+        get => this.errorMessage;
+        private set
+        {
+            if (this.SetProperty(ref this.errorMessage, value))
+            {
+                this.OnPropertyChanged(nameof(this.HasError));
+            }
+        }
+    }
+
+    public bool HasError => !string.IsNullOrEmpty(this.ErrorMessage);
+
+    public string? StatusMessage
+    {
+        get => this.statusMessage;
+        private set => this.SetProperty(ref this.statusMessage, value);
+    }
 
     public Task InitializeAsync() => this.LoadUpdates();
 
@@ -35,12 +209,15 @@ public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewMode
             this.RatLoaded = false;
             this.RatName = null;
             this.Updates = new();
+            this.UpdateItems = new ObservableCollection<OwnerUpdateListItem>();
             return;
         }
 
         this.RatLoaded = true;
         this.RatName = result.OwnerUpdates.RatName;
         this.Updates = result.OwnerUpdates.Updates;
+        this.UpdateItems = new ObservableCollection<OwnerUpdateListItem>(
+            result.OwnerUpdates.Updates.Select(update => new OwnerUpdateListItem(update)));
     }
 
     public async Task AddUpdate()
@@ -58,6 +235,8 @@ public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewMode
         this.StatusMessage = "Update added.";
         await this.LoadUpdates();
     }
+
+    public Task SaveForm() => this.IsEditing ? this.SaveEdit() : this.AddUpdate();
 
     public void BeginEdit(OwnerUpdate update)
     {

@@ -1,19 +1,20 @@
+using System.Collections.ObjectModel;
 using Basemix.Lib.Rats;
 using Basemix.Lib.Rats.Persistence;
 using Basemix.Shared;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Basemix.Rats;
 
-public class RatsViewModel : ObservableObject, IInitializableViewModel
+public class RatsViewModel : ObservableViewModel, IInitializableViewModel
 {
     public IRatsRepository Repository { get; set; } = null!;
     public INavigator Nav { get; set; } = null!;
     public FilterContext Filter { get; set; } = null!;
 
     private List<RatSearchResult> ratsList = new();
-    private List<RatListItem> ratListItems = new();
+    private ObservableCollection<RatListItem> ratListItems = new();
     private string? searchTerm;
+    private int searchGeneration;
 
     public List<RatSearchResult> RatsList
     {
@@ -21,7 +22,7 @@ public class RatsViewModel : ObservableObject, IInitializableViewModel
         private set => this.SetProperty(ref this.ratsList, value);
     }
 
-    public List<RatListItem> RatListItems
+    public ObservableCollection<RatListItem> RatListItems
     {
         get => this.ratListItems;
         private set => this.SetProperty(ref this.ratListItems, value);
@@ -31,6 +32,40 @@ public class RatsViewModel : ObservableObject, IInitializableViewModel
     {
         get => this.searchTerm;
         set => this.SetProperty(ref this.searchTerm, value);
+    }
+
+    /// <summary>
+    /// Observable view of the shared filter context. Mirrors <see cref="FilterContext.RatsHideDeceased"/>
+    /// so native switches can bind without resetting BindingContext.
+    /// </summary>
+    public bool HideDeceased
+    {
+        get => this.Filter.RatsHideDeceased;
+        set
+        {
+            if (this.Filter.RatsHideDeceased == value)
+            {
+                return;
+            }
+
+            this.Filter.RatsHideDeceased = value;
+            this.OnPropertyChanged();
+        }
+    }
+
+    public bool HideUnowned
+    {
+        get => this.Filter.RatsHideUnowned;
+        set
+        {
+            if (this.Filter.RatsHideUnowned == value)
+            {
+                return;
+            }
+
+            this.Filter.RatsHideUnowned = value;
+            this.OnPropertyChanged();
+        }
     }
 
     public async Task InitializeAsync()
@@ -51,12 +86,19 @@ public class RatsViewModel : ObservableObject, IInitializableViewModel
 
     public async Task Search()
     {
+        var generation = Interlocked.Increment(ref this.searchGeneration);
         var results = await this.Repository.SearchRat(
             this.SearchTerm,
             this.Filter.RatsHideDeceased ? false : null,
             this.Filter.RatsHideUnowned ? true : null);
+        if (generation != Volatile.Read(ref this.searchGeneration))
+        {
+            return;
+        }
+
         this.RatsList = results;
-        this.RatListItems = results.Select(result => new RatListItem(result)).ToList();
+        this.RatListItems = new ObservableCollection<RatListItem>(
+            results.Select(result => new RatListItem(result)));
     }
 }
 

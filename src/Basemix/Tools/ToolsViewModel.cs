@@ -17,16 +17,65 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
     public INavigator Nav { get; set; } = null!;
 
     private readonly CancellationTokenSource cts = new();
+    private bool initialized;
+    private bool dangerZoneEnabled;
+    private string dbPath = "ERROR";
+    private string dbDir = "ERROR";
+    private bool dbModified;
+    private string? errorMessage;
 
-    public bool DangerZoneEnabled { get; set; }
-    public string DbPath { get; private set; } = "ERROR";
-    public string DbDir { get; private set; } = "ERROR";
-    public bool DbModified { get; private set; }
+    public bool DangerZoneEnabled
+    {
+        get => this.dangerZoneEnabled;
+        set => this.SetProperty(ref this.dangerZoneEnabled, value);
+    }
+
+    public string DbPath
+    {
+        get => this.dbPath;
+        private set => this.SetProperty(ref this.dbPath, value);
+    }
+
+    public string DbDir
+    {
+        get => this.dbDir;
+        private set => this.SetProperty(ref this.dbDir, value);
+    }
+
+    public bool DbModified
+    {
+        get => this.dbModified;
+        private set => this.SetProperty(ref this.dbModified, value);
+    }
+
+    /// <summary>
+    /// Observable snapshot of <see cref="ErrorContext.LastError"/> so native bindings update when
+    /// operations record or refresh errors.
+    /// </summary>
+    public string? ErrorMessage
+    {
+        get => this.errorMessage;
+        private set
+        {
+            if (this.SetProperty(ref this.errorMessage, value))
+            {
+                this.OnPropertyChanged(nameof(this.HasError));
+            }
+        }
+    }
+
+    public bool HasError => !string.IsNullOrEmpty(this.ErrorMessage);
 
     public Task InitializeAsync()
     {
-        this.DbPath = this.GetDatabasePath();
-        this.DbDir = this.GetDataDirectory();
+        if (!this.initialized)
+        {
+            this.DbPath = this.GetDatabasePath();
+            this.DbDir = this.GetDataDirectory();
+            this.initialized = true;
+        }
+
+        this.SyncError();
         return Task.CompletedTask;
     }
 
@@ -95,6 +144,10 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
         catch (Exception e)
         {
             this.ErrorContext.LastError = e.ToString();
+        }
+        finally
+        {
+            this.SyncError();
         }
     }
 
@@ -188,6 +241,10 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
         {
             this.ErrorContext.LastError = $"Loading failed - you might need to manually fix this. Your old databases have been moved to {backupDbPath} and {backupMediaDbPath}, please make copies, then rename them to `db.sqlite` and `media.sqlite` to restore. Do not click load again, it will delete your backups. \nError Details Below:\n{e}";
         }
+        finally
+        {
+            this.SyncError();
+        }
     }
 
     private static async Task<bool> IsValidZipFile(string filePath)
@@ -232,6 +289,8 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
             return false;
         }
     }
+
+    private void SyncError() => this.ErrorMessage = this.ErrorContext?.LastError;
 
     public void Dispose()
     {

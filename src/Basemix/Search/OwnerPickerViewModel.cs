@@ -1,17 +1,19 @@
+using System.Collections.ObjectModel;
 using Basemix.Lib.Owners;
 using Basemix.Lib.Owners.Persistence;
 using Basemix.Shared;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Basemix.Search;
 
-public class OwnerPickerViewModel : ObservableObject, IInitializableViewModel
+public class OwnerPickerViewModel : ObservableViewModel, IInitializableViewModel
 {
     public IOwnersRepository Repository { get; set; } = null!;
     public OwnerPickerRequest Request { get; set; } = new();
 
     private string? searchTerm;
     private List<OwnerSearchResult> results = new();
+    private ObservableCollection<OwnerPickerItem> resultItems = new();
+    private int searchGeneration;
 
     public string? SearchTerm
     {
@@ -25,6 +27,12 @@ public class OwnerPickerViewModel : ObservableObject, IInitializableViewModel
         private set => this.SetProperty(ref this.results, value);
     }
 
+    public ObservableCollection<OwnerPickerItem> ResultItems
+    {
+        get => this.resultItems;
+        private set => this.SetProperty(ref this.resultItems, value);
+    }
+
     public async Task InitializeAsync()
     {
         this.SearchTerm = this.Request.SearchTerm;
@@ -33,6 +41,15 @@ public class OwnerPickerViewModel : ObservableObject, IInitializableViewModel
 
     public async Task Search()
     {
-        this.Results = await this.Repository.SearchOwner(this.SearchTerm);
+        var generation = Interlocked.Increment(ref this.searchGeneration);
+        var results = await this.Repository.SearchOwner(this.SearchTerm);
+        if (generation != Volatile.Read(ref this.searchGeneration))
+        {
+            return;
+        }
+
+        this.Results = results;
+        this.ResultItems = new ObservableCollection<OwnerPickerItem>(
+            results.Select(result => new OwnerPickerItem(result)));
     }
 }

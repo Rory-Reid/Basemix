@@ -1,35 +1,47 @@
 using Basemix.Lib.Owners;
+using Basemix.Shared;
+using Basemix.Shared.Native;
 
 namespace Basemix.Search.Native;
 
 public partial class OwnerPickerPage : ContentPage
 {
-    private readonly OwnerPickerViewModel viewModel;
+    private readonly NativePageHost<OwnerPickerViewModel> host;
 
     public OwnerPickerPage(OwnerPickerViewModel viewModel)
     {
         this.InitializeComponent();
-        this.viewModel = viewModel;
-        this.BindingContext = viewModel;
+        this.host = new NativePageHost<OwnerPickerViewModel>(this, PageLoadMode.Once, viewModel);
     }
 
     public Action<OwnerSearchResult?> OnPicked { get; set; } = _ => { };
 
-    private async void OnSearchPressed(object? sender, EventArgs e)
+    private OwnerPickerViewModel ViewModel => this.host.ViewModel;
+
+    protected override async void OnAppearing()
     {
-        await this.viewModel.Search();
+        base.OnAppearing();
+        await this.host.OnAppearingAsync();
     }
 
-    private void OnOwnerTapped(object? sender, TappedEventArgs e)
-    {
-        if (e.Parameter is OwnerSearchResult result)
+    private async void OnSearchPressed(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(this.ViewModel.Search);
+
+    private async void OnOwnerTapped(object? sender, TappedEventArgs e) =>
+        await this.host.RunSafeAsync(() =>
         {
-            this.OnPicked(result);
-        }
-    }
+            if (e.Parameter is OwnerPickerItem item)
+            {
+                this.OnPicked(item.Result);
+            }
 
-    private void OnCancelClicked(object? sender, EventArgs e)
-    {
-        this.OnPicked(null);
-    }
+            return Task.CompletedTask;
+        });
+
+    private async void OnCancelClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(() =>
+        {
+            this.OnPicked(null);
+            return Task.CompletedTask;
+        });
 }

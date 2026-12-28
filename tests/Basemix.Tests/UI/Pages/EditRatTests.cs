@@ -665,4 +665,89 @@ public class EditRatTests : ViewModelTests<EditRatViewModel>
 
         this.Page.Photo.ShouldNotBeNull();
     }
+
+    [Fact]
+    public async Task Refresh_preserving_draft_keeps_form_edits_and_reloads_related_data()
+    {
+        var rat = this.faker.Rat(id: this.Page.Id, name: "Server name");
+        this.ratsRepository.Rats[rat.Id] = rat;
+        await this.Page.InitializeAsync();
+
+        this.Page.RatForm.Name = "Draft name";
+        this.Page.RatForm.Sex = "Doe";
+        this.Page.RatForm.Notes = "Draft notes";
+        this.Page.RatForm.Owned = false;
+
+        var refreshed = this.faker.Rat(id: this.Page.Id, name: "Changed while away");
+        var photoId = MediaIds.RatProfilePhoto(rat.Id);
+        refreshed.PhotoId = photoId;
+        this.mediaRepository.Photos[photoId] = new RatPhoto
+        {
+            Id = photoId,
+            ImageFormat = "jpeg",
+            StoredWidth = 100,
+            StoredHeight = 100,
+            Data = new byte[] { 0xFF, 0xD8, 0xFF }
+        };
+        this.ratsRepository.Rats[rat.Id] = refreshed;
+
+        await this.Page.RefreshPreservingDraftAsync();
+
+        this.Page.Rat.ShouldBe(refreshed);
+        this.Page.Photo.ShouldNotBeNull();
+        this.Page.RatForm.ShouldSatisfyAllConditions(
+            form => form.Name.ShouldBe("Draft name"),
+            form => form.Sex.ShouldBe("Doe"),
+            form => form.Notes.ShouldBe("Draft notes"),
+            form => form.Owned.ShouldBeFalse());
+        this.Page.SelectedSexIndex.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task Sex_options_and_selected_index_map_to_form()
+    {
+        var rat = this.faker.Rat(id: this.Page.Id, sex: Sex.Buck);
+        this.ratsRepository.Rats[rat.Id] = rat;
+        await this.Page.InitializeAsync();
+
+        this.Page.SexOptions.ToArray().ShouldBe(new[] { "-", "Buck", "Doe" });
+        this.Page.SelectedSexIndex.ShouldBe(1);
+        this.Page.SelectedSex.ShouldBe("Buck");
+
+        this.Page.SelectedSexIndex = 2;
+        this.Page.RatForm.Sex.ShouldBe("Doe");
+        this.Page.SelectedSex.ShouldBe("Doe");
+
+        this.Page.SelectedSexIndex = 0;
+        this.Page.RatForm.Sex.ShouldBe("-");
+
+        this.Page.SelectedSexIndex = -1;
+        this.Page.RatForm.Sex.ShouldBe("-");
+    }
+
+    [Fact]
+    public async Task Death_reason_picker_options_include_none_and_map_selected_index()
+    {
+        var reason = this.faker.DeathReason(name: "Old age");
+        this.backplane.Seed(reason);
+        var rat = this.faker.Rat(id: this.Page.Id, dead: true, dateOfDeath: this.faker.Date.PastDateOnly());
+        rat.DeathReason = new RatDeathReason(reason.Id, reason.Reason);
+        this.ratsRepository.Rats[rat.Id] = rat;
+        await this.Page.InitializeAsync();
+
+        this.Page.DeathReasonPickerOptions.ToArray().ShouldBe(new[] { "-", "Old age" });
+        this.Page.SelectedDeathReasonIndex.ShouldBe(1);
+        this.Page.SelectedDeathReasonId.ShouldBe(reason.Id);
+        this.Page.RatForm.DeathReasonId.ShouldBe(reason.Id);
+
+        this.Page.SelectedDeathReasonIndex = 0;
+        this.Page.RatForm.DeathReasonId.ShouldBeNull();
+        this.Page.SelectedDeathReasonId.ShouldBeNull();
+
+        this.Page.SelectedDeathReasonIndex = 1;
+        this.Page.RatForm.DeathReasonId.ShouldBe(reason.Id);
+
+        this.Page.SelectedDeathReasonIndex = -1;
+        this.Page.RatForm.DeathReasonId.ShouldBe(reason.Id);
+    }
 }

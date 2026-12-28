@@ -2,7 +2,6 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:native="clr-namespace:Basemix.Shared.Native"
-             xmlns:local="clr-namespace:Basemix.Rats.Native"
              x:Class="Basemix.Rats.Native.RatProfilePage"
              Title="Rat"
              BackgroundColor="{StaticResource PageBg}">
@@ -10,7 +9,7 @@
     <ContentPage.Resources>
         <native:DepthToIndentConverter x:Key="Indent" />
         <native:HexToColorConverter x:Key="HexToColor" />
-        <local:HasTextConverter x:Key="HasText" />
+        <native:PhotoToImageSourceConverter x:Key="PhotoSource" />
     </ContentPage.Resources>
 
     <ContentPage.ToolbarItems>
@@ -22,30 +21,29 @@
     </ContentPage.ToolbarItems>
 
     <Grid Padding="16">
-        <native:EmptyStateView x:Name="Missing"
-                               Title="Rat not found"
+        <native:EmptyStateView Title="Rat not found"
                                Message="This rat may have been deleted or no longer exists."
                                ActionText="Go back"
                                ActionClicked="OnMissingBackClicked"
-                               IsVisible="False" />
+                               IsVisible="{Binding ShowRatNotFound}" />
 
-        <ScrollView x:Name="Body" IsVisible="False">
+        <ScrollView IsVisible="{Binding ShowRatContent}">
             <VerticalStackLayout Spacing="16" Padding="0,0,0,16">
                 <VerticalStackLayout Spacing="10">
-                    <Border x:Name="PhotoFrame"
-                            Style="{StaticResource Card}"
+                    <Border Style="{StaticResource Card}"
                             Padding="0"
                             StrokeThickness="0"
                             BackgroundColor="{StaticResource AccentTint}"
                             StrokeShape="RoundRectangle 16"
                             HorizontalOptions="Start"
-                            IsVisible="False">
-                        <Image x:Name="PhotoImage" Style="{StaticResource Photo}" IsVisible="False" />
+                            IsVisible="{Binding Display.HasPhoto}">
+                        <Image Source="{Binding Photo, Converter={StaticResource PhotoSource}}"
+                               Style="{StaticResource Photo}"
+                               IsVisible="{Binding Display.HasPhoto}" />
                     </Border>
-                    <Label x:Name="MissingPhotoLabel"
-                           Text="This rat's photo is missing."
+                    <Label Text="This rat's photo is missing."
                            Style="{StaticResource MutedText}"
-                           IsVisible="False" />
+                           IsVisible="{Binding Display.ShowMissingPhoto}" />
                     <Label Text="{Binding Rat.Name}" Style="{StaticResource PageTitle}" />
                 </VerticalStackLayout>
 
@@ -55,20 +53,22 @@
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                             <VerticalStackLayout Spacing="2" VerticalOptions="Center">
                                 <Label Text="Owner" Style="{StaticResource DetailCaption}" />
-                                <Label x:Name="OwnerLabel" Style="{StaticResource DetailValue}">
+                                <Label Text="{Binding Display.OwnerText}"
+                                       TextColor="{Binding Display.OwnerTextColour, Converter={StaticResource HexToColor}}"
+                                       Style="{StaticResource DetailValue}">
                                     <Label.GestureRecognizers>
                                         <TapGestureRecognizer Tapped="OnOwnerTapped" />
                                     </Label.GestureRecognizers>
                                 </Label>
                             </VerticalStackLayout>
-                            <Button x:Name="OwnerUpdatesButton"
-                                    Grid.Column="1"
+                            <Button Grid.Column="1"
                                     Text="Owner updates"
                                     Style="{StaticResource SecondaryButton}"
                                     Padding="10,6"
                                     FontSize="13"
                                     ContentLayout="Left,4"
                                     VerticalOptions="Center"
+                                    IsVisible="{Binding Display.ShowOwnerUpdates}"
                                     Clicked="OnOwnerUpdatesClicked">
                                 <Button.ImageSource>
                                     <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE7FD;" Size="16" Color="{StaticResource PrimaryDark}" />
@@ -82,33 +82,33 @@
                     <Label Text="DETAILS" Style="{StaticResource SectionHeader}" />
                     <Border Style="{StaticResource Card}">
                         <VerticalStackLayout Spacing="10">
-                            <Grid x:Name="SexRow" ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="False">
+                            <Grid ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="{Binding Display.HasSex}">
                                 <Label Text="Sex" Style="{StaticResource DetailCaption}" />
-                                <Label x:Name="SexLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                                <Label Grid.Column="1" Text="{Binding Display.SexText}" Style="{StaticResource DetailValue}" />
                             </Grid>
-                            <Grid x:Name="DobRow" ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="False">
+                            <Grid ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="{Binding Display.HasDateOfBirth}">
                                 <Label Text="Date of birth" Style="{StaticResource DetailCaption}" />
-                                <Label x:Name="DobLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                                <Label Grid.Column="1" Text="{Binding Display.DateOfBirthText}" Style="{StaticResource DetailValue}" />
                             </Grid>
-                            <Grid x:Name="AgeRow" ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="False">
+                            <Grid ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowAge}">
                                 <Label Text="Age" Style="{StaticResource DetailCaption}" />
-                                <Label x:Name="AgeLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                                <Label Grid.Column="1" Text="{Binding Display.AgeText}" Style="{StaticResource DetailValue}" />
                             </Grid>
-                            <Grid x:Name="DodRow" ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="False">
+                            <Grid ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="{Binding Display.HasDateOfDeath}">
                                 <Label Text="Date of death" Style="{StaticResource DetailCaption}" />
-                                <Label x:Name="DodLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                                <Label Grid.Column="1" Text="{Binding Display.DateOfDeathText}" Style="{StaticResource DetailValue}" />
                             </Grid>
-                            <Grid x:Name="CauseRow" ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="False">
+                            <Grid ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="{Binding Display.HasCauseOfDeath}">
                                 <Label Text="Cause of death" Style="{StaticResource DetailCaption}" />
-                                <Label x:Name="CauseLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                                <Label Grid.Column="1" Text="{Binding Display.CauseOfDeathText}" Style="{StaticResource DetailValue}" />
                             </Grid>
-                            <Grid x:Name="VarietyRow" ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="False">
+                            <Grid ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="{Binding Display.HasVariety}">
                                 <Label Text="Variety" Style="{StaticResource DetailCaption}" />
-                                <Label x:Name="VarietyLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                                <Label Grid.Column="1" Text="{Binding Display.VarietyText}" Style="{StaticResource DetailValue}" />
                             </Grid>
-                            <Grid x:Name="NotesRow" ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="False">
+                            <Grid ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="{Binding Display.HasNotes}">
                                 <Label Text="Notes" Style="{StaticResource DetailCaption}" />
-                                <Label x:Name="NotesLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                                <Label Grid.Column="1" Text="{Binding Display.NotesText}" Style="{StaticResource DetailValue}" />
                             </Grid>
                         </VerticalStackLayout>
                     </Border>
@@ -129,10 +129,9 @@
                             </Button.ImageSource>
                         </Button>
                     </Grid>
-                    <Label x:Name="NoLittersLabel"
-                           Text="No litters recorded for this rat yet."
-                           Style="{StaticResource MutedText}"
-                           IsVisible="False" />
+                    <native:EmptyStateView Title="No litters yet"
+                                           Message="Create a litter to see it listed here."
+                                           IsVisible="{Binding Display.ShowNoLitters}" />
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding LitterSummaries}" Spacing="8">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate>
@@ -173,11 +172,11 @@
                             </Button.ImageSource>
                         </Button>
                     </Grid>
-                    <Label x:Name="NoPedigree"
-                           Text="No pedigree is available for this rat yet."
-                           Style="{StaticResource MutedText}" />
+                    <Label Text="No pedigree is available for this rat yet."
+                           Style="{StaticResource MutedText}"
+                           IsVisible="{Binding Display.ShowNoPedigree}" />
 
-                    <VerticalStackLayout x:Name="PedigreeSection" Spacing="8">
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding Display.ShowPedigree}">
                         <HorizontalStackLayout Spacing="6">
                             <Button Text="Expand all"
                                     Style="{StaticResource SecondaryButton}"
@@ -243,7 +242,7 @@
                                                                LineBreakMode="TailTruncation" />
                                                         <Label Text="{Binding Variety}"
                                                                Style="{StaticResource MutedText}"
-                                                               IsVisible="{Binding Variety, Converter={StaticResource HasText}}" />
+                                                               IsVisible="{Binding HasVariety}" />
                                                     </VerticalStackLayout>
                                                     <Button Grid.Column="2"
                                                             Text="&#xE5CC;"

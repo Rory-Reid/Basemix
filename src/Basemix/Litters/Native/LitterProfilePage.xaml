@@ -15,16 +15,15 @@
     </ContentPage.ToolbarItems>
 
     <Grid Padding="16">
-        <native:EmptyStateView x:Name="Missing"
-                               Title="Litter not found"
+        <native:EmptyStateView Title="Litter not found"
                                Message="This litter may have been deleted or no longer exists."
                                ActionText="Go back"
                                ActionClicked="OnMissingBackClicked"
-                               IsVisible="False" />
+                               IsVisible="{Binding ShowLitterNotFound}" />
 
-        <ScrollView x:Name="Body" IsVisible="False">
+        <ScrollView IsVisible="{Binding ShowLitterContent}">
             <VerticalStackLayout Spacing="14">
-                <Label x:Name="LitterNameLabel" Style="{StaticResource PageTitle}" />
+                <Label Text="{Binding Display.Title}" Style="{StaticResource PageTitle}" />
 
                 <Border Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="8">
@@ -32,11 +31,14 @@
 
                         <Grid ColumnDefinitions="110,*" ColumnSpacing="8">
                             <Label Text="Dam" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Grid x:Name="DamValueRow" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                            <Grid Grid.Column="1"
+                                  ColumnDefinitions="*,Auto"
+                                  ColumnSpacing="6"
+                                  IsVisible="{Binding Display.ShowDam}">
                                 <Grid.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnDamLabelTapped" />
                                 </Grid.GestureRecognizers>
-                                <Label x:Name="DamLabel"
+                                <Label Text="{Binding Display.DamText}"
                                        Style="{StaticResource DetailValue}"
                                        TextColor="{StaticResource Primary}"
                                        VerticalOptions="Center" />
@@ -47,7 +49,9 @@
                                        TextColor="{StaticResource Primary}"
                                        VerticalOptions="Center" />
                             </Grid>
-                            <HorizontalStackLayout x:Name="DamActions" Grid.Column="1" Spacing="6">
+                            <HorizontalStackLayout Grid.Column="1"
+                                                   Spacing="6"
+                                                   IsVisible="{Binding Display.ShowDamActions}">
                                 <Button Text="Add"
                                         Style="{StaticResource SecondaryButton}"
                                         Padding="10,6"
@@ -75,11 +79,14 @@
 
                         <Grid ColumnDefinitions="110,*" ColumnSpacing="8">
                             <Label Text="Sire" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Grid x:Name="SireValueRow" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                            <Grid Grid.Column="1"
+                                  ColumnDefinitions="*,Auto"
+                                  ColumnSpacing="6"
+                                  IsVisible="{Binding Display.ShowSire}">
                                 <Grid.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnSireLabelTapped" />
                                 </Grid.GestureRecognizers>
-                                <Label x:Name="SireLabel"
+                                <Label Text="{Binding Display.SireText}"
                                        Style="{StaticResource DetailValue}"
                                        TextColor="{StaticResource Primary}"
                                        VerticalOptions="Center" />
@@ -90,7 +97,9 @@
                                        TextColor="{StaticResource Primary}"
                                        VerticalOptions="Center" />
                             </Grid>
-                            <HorizontalStackLayout x:Name="SireActions" Grid.Column="1" Spacing="6">
+                            <HorizontalStackLayout Grid.Column="1"
+                                                   Spacing="6"
+                                                   IsVisible="{Binding Display.ShowSireActions}">
                                 <Button Text="Add"
                                         Style="{StaticResource SecondaryButton}"
                                         Padding="10,6"
@@ -122,56 +131,56 @@
 
                         <Grid ColumnDefinitions="110,*" ColumnSpacing="8">
                             <Label Text="Date of pairing" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label x:Name="PairingLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                            <Label Grid.Column="1" Text="{Binding Display.PairingText}" Style="{StaticResource DetailValue}" />
                         </Grid>
 
                         <Grid ColumnDefinitions="110,*" ColumnSpacing="8">
                             <Label Text="Date of birth" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label x:Name="BirthLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                            <Label Grid.Column="1" Text="{Binding Display.BirthText}" Style="{StaticResource DetailValue}" />
                         </Grid>
 
-                        <Grid x:Name="StillbornRow" ColumnDefinitions="110,*" ColumnSpacing="8">
+                        <Grid ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowStillborn}">
                             <Label Text="Stillborn" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label x:Name="StillbornLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                            <Label Grid.Column="1" Text="{Binding Display.StillbornText}" Style="{StaticResource DetailValue}" />
                         </Grid>
 
-                        <Grid x:Name="NotesRow" ColumnDefinitions="110,*" ColumnSpacing="8">
+                        <Grid ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowNotes}">
                             <Label Text="Notes" Style="{StaticResource DetailCaption}" VerticalOptions="Start" />
-                            <Label x:Name="NotesLabel"
-                                   Grid.Column="1"
+                            <Label Grid.Column="1"
+                                   Text="{Binding Display.NotesText}"
                                    Style="{StaticResource DetailValue}"
                                    LineBreakMode="WordWrap" />
                         </Grid>
                     </VerticalStackLayout>
                 </Border>
 
-                <Border x:Name="EstimatesSection" Style="{StaticResource Card}">
+                <Border Style="{StaticResource Card}" IsVisible="{Binding Display.ShowEstimates}">
                     <VerticalStackLayout Spacing="8">
                         <Label Text="Estimates" Style="{StaticResource SectionHeader}" />
 
-                        <Grid x:Name="EarliestBirthRow" ColumnDefinitions="140,*" ColumnSpacing="8">
+                        <Grid ColumnDefinitions="140,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowEarliestBirth}">
                             <Label Text="Earliest birth" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label x:Name="EarliestBirthLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                            <Label Grid.Column="1" Text="{Binding Display.EarliestBirthText}" Style="{StaticResource DetailValue}" />
                         </Grid>
 
-                        <Grid x:Name="LatestBirthRow" ColumnDefinitions="140,*" ColumnSpacing="8">
+                        <Grid ColumnDefinitions="140,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowLatestBirth}">
                             <Label Text="Latest birth" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label x:Name="LatestBirthLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                            <Label Grid.Column="1" Text="{Binding Display.LatestBirthText}" Style="{StaticResource DetailValue}" />
                         </Grid>
 
-                        <Grid x:Name="WeanedRow" ColumnDefinitions="140,*" ColumnSpacing="8">
+                        <Grid ColumnDefinitions="140,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowWeaned}">
                             <Label Text="Weaned after" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label x:Name="WeanedLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                            <Label Grid.Column="1" Text="{Binding Display.WeanedText}" Style="{StaticResource DetailValue}" />
                         </Grid>
 
-                        <Grid x:Name="SeparateRow" ColumnDefinitions="140,*" ColumnSpacing="8">
+                        <Grid ColumnDefinitions="140,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowSeparateSexes}">
                             <Label Text="Separate sexes after" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label x:Name="SeparateLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                            <Label Grid.Column="1" Text="{Binding Display.SeparateSexesText}" Style="{StaticResource DetailValue}" />
                         </Grid>
 
-                        <Grid x:Name="RehomeRow" ColumnDefinitions="140,*" ColumnSpacing="8">
+                        <Grid ColumnDefinitions="140,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowRehome}">
                             <Label Text="Rehome after" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label x:Name="RehomeLabel" Grid.Column="1" Style="{StaticResource DetailValue}" />
+                            <Label Grid.Column="1" Text="{Binding Display.RehomeText}" Style="{StaticResource DetailValue}" />
                         </Grid>
                     </VerticalStackLayout>
                 </Border>
@@ -180,7 +189,10 @@
 
                 <Border Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="6">
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Litter.Offspring}" Spacing="0">
+                        <native:EmptyStateView Title="No offspring yet"
+                                               Message="Add or find offspring to see them here."
+                                               IsVisible="{Binding Display.ShowNoOffspring}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding OffspringItems}" Spacing="0">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate>
                                     <Grid ColumnDefinitions="*,Auto"
@@ -190,14 +202,15 @@
                                           Padding="0,8">
                                         <Grid.GestureRecognizers>
                                             <TapGestureRecognizer Tapped="OnOffspringTapped"
-                                                                  CommandParameter="{Binding Id.Value}" />
+                                                                  CommandParameter="{Binding Id}" />
                                         </Grid.GestureRecognizers>
-                                        <Label Text="{Binding Name, TargetNullValue='Unnamed rat'}"
+                                        <Label Text="{Binding Name}"
                                                Style="{StaticResource ListTitle}"
                                                LineBreakMode="TailTruncation" />
                                         <Label Grid.Row="1"
                                                Text="{Binding OwnerName}"
-                                               Style="{StaticResource MutedText}" />
+                                               Style="{StaticResource MutedText}"
+                                               IsVisible="{Binding HasOwnerName}" />
                                         <Label Grid.Column="1"
                                                Grid.RowSpan="2"
                                                Text="&#xE5CC;"
@@ -209,10 +222,6 @@
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
-
-                        <Label x:Name="NoOffspringLabel"
-                               Text="No offspring added yet."
-                               Style="{StaticResource MutedText}" />
 
                         <BoxView Style="{StaticResource Divider}" Margin="0,2" />
 

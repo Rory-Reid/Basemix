@@ -6,6 +6,11 @@
              Title="Edit Rat"
              BackgroundColor="{StaticResource PageBg}">
 
+    <ContentPage.Resources>
+        <native:HexToColorConverter x:Key="HexToColor" />
+        <native:PhotoToImageSourceConverter x:Key="PhotoSource" />
+    </ContentPage.Resources>
+
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Save" Clicked="OnSaveClicked">
             <ToolbarItem.IconImageSource>
@@ -15,33 +20,31 @@
     </ContentPage.ToolbarItems>
 
     <Grid Padding="16">
-        <native:EmptyStateView x:Name="Missing"
-                               Title="Rat not found"
+        <native:EmptyStateView Title="Rat not found"
                                Message="This rat may have been deleted or no longer exists."
                                ActionText="Go back"
                                ActionClicked="OnMissingBackClicked"
-                               IsVisible="False" />
+                               IsVisible="{Binding ShowRatNotFound}" />
 
-        <ScrollView x:Name="Body" IsVisible="False">
+        <ScrollView IsVisible="{Binding ShowRatContent}">
         <VerticalStackLayout Padding="0" Spacing="16">
             <VerticalStackLayout Spacing="10">
-                <Border x:Name="PhotoFrame"
-                        Style="{StaticResource Card}"
+                <Border Style="{StaticResource Card}"
                         Padding="0"
                         StrokeThickness="0"
                         BackgroundColor="{StaticResource AccentTint}"
                         StrokeShape="RoundRectangle 16"
                         HorizontalOptions="Start"
-                        IsVisible="False">
-                    <Image x:Name="PhotoImage" Style="{StaticResource Photo}" IsVisible="False" />
+                        IsVisible="{Binding HasPhoto}">
+                    <Image Source="{Binding Photo, Converter={StaticResource PhotoSource}}"
+                           Style="{StaticResource Photo}"
+                           IsVisible="{Binding HasPhoto}" />
                 </Border>
-                <Label x:Name="MissingPhotoLabel"
-                       Text="This rat's photo is missing."
+                <Label Text="This rat's photo is missing."
                        Style="{StaticResource MutedText}"
-                       IsVisible="False" />
+                       IsVisible="{Binding ShowMissingPhoto}" />
                 <HorizontalStackLayout Spacing="8">
-                    <Button x:Name="PhotoButton"
-                            Text="Add photo"
+                    <Button Text="{Binding PhotoButtonText}"
                             Style="{StaticResource SecondaryButton}"
                             Padding="10,6"
                             FontSize="13"
@@ -51,10 +54,9 @@
                             <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
                         </Button.ImageSource>
                     </Button>
-                    <Button x:Name="RemovePhotoButton"
-                            Text="&#xE872;"
+                    <Button Text="&#xE872;"
                             Style="{StaticResource DangerIconButton}"
-                            IsVisible="False"
+                            IsVisible="{Binding ShowRemovePhoto}"
                             SemanticProperties.Description="Remove photo"
                             Clicked="OnRemovePhotoClicked" />
                 </HorizontalStackLayout>
@@ -69,27 +71,27 @@
                         <Entry Text="{Binding RatForm.Name, Mode=TwoWay}" Placeholder="Rat name" />
                     </VerticalStackLayout>
 
-                    <HorizontalStackLayout x:Name="OwnedRow" Spacing="8">
+                    <HorizontalStackLayout Spacing="8" IsVisible="{Binding ShowOwnedRow}">
                         <Switch IsToggled="{Binding RatForm.Owned, Mode=TwoWay}"
-                                Toggled="OnOwnedChanged"
                                 VerticalOptions="Center" />
                         <Label Text="Owned by me" Style="{StaticResource BodyText}" VerticalOptions="Center" />
                     </HorizontalStackLayout>
 
-                    <VerticalStackLayout x:Name="OwnerSection" Spacing="6">
+                    <VerticalStackLayout Spacing="6" IsVisible="{Binding ShowOwnerSection}">
                         <Label Text="Owner" Style="{StaticResource FormLabel}" />
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <Label x:Name="OwnerLabel"
+                            <Label Text="{Binding OwnerText}"
+                                   TextColor="{Binding OwnerTextColour, Converter={StaticResource HexToColor}}"
                                    Style="{StaticResource DetailValue}"
                                    VerticalOptions="Center">
                                 <Label.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnOwnerTapped" />
                                 </Label.GestureRecognizers>
                             </Label>
-                            <Button x:Name="RemoveOwnerButton"
-                                    Grid.Column="1"
+                            <Button Grid.Column="1"
                                     Text="&#xE872;"
                                     Style="{StaticResource DangerIconButton}"
+                                    IsVisible="{Binding ShowRemoveOwner}"
                                     SemanticProperties.Description="Remove owner"
                                     Clicked="OnRemoveOwnerClicked" />
                         </Grid>
@@ -124,25 +126,26 @@
 
                     <HorizontalStackLayout Spacing="8">
                         <Switch IsToggled="{Binding RatForm.Dead, Mode=TwoWay}"
-                                Toggled="OnDeadChanged"
                                 VerticalOptions="Center" />
                         <Label Text="Dead" Style="{StaticResource BodyText}" VerticalOptions="Center" />
                     </HorizontalStackLayout>
 
-                    <VerticalStackLayout x:Name="DeathSection" Spacing="12" IsVisible="False">
+                    <VerticalStackLayout Spacing="12" IsVisible="{Binding ShowDeathSection}">
                         <VerticalStackLayout Spacing="4">
                             <Label Text="Date of death" Style="{StaticResource FormLabel}" />
                             <native:NullableDateField Date="{Binding RatForm.DateOfDeath, Mode=TwoWay}" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Spacing="4">
                             <Label Text="Cause of death" Style="{StaticResource FormLabel}" />
-                            <Picker x:Name="DeathReasonPicker" SelectedIndexChanged="OnDeathReasonChanged" />
+                            <Picker ItemsSource="{Binding DeathReasonPickerOptions}"
+                                    SelectedIndex="{Binding SelectedDeathReasonIndex, Mode=TwoWay}" />
                         </VerticalStackLayout>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Sex" Style="{StaticResource FormLabel}" />
-                        <Picker x:Name="SexPicker" SelectedIndexChanged="OnSexChanged" />
+                        <Picker ItemsSource="{Binding SexOptions}"
+                                SelectedIndex="{Binding SelectedSexIndex, Mode=TwoWay}" />
                     </VerticalStackLayout>
 
                     <VerticalStackLayout Spacing="4">
@@ -162,19 +165,22 @@
             <VerticalStackLayout Spacing="8">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                     <Label Text="Litters" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
-                    <Button x:Name="NewLitterButton"
-                            Grid.Column="1"
+                    <Button Grid.Column="1"
                             Text="New litter"
                             Style="{StaticResource SecondaryButton}"
                             Padding="10,6"
                             FontSize="13"
                             ContentLayout="Left,4"
+                            IsEnabled="{Binding CanCreateLitter}"
                             Clicked="OnNewLitterClicked">
                         <Button.ImageSource>
                             <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
                         </Button.ImageSource>
                     </Button>
                 </Grid>
+                <native:EmptyStateView Title="No litters yet"
+                                       Message="Create a litter to see it listed here."
+                                       IsVisible="{Binding ShowNoLitters}" />
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding LitterSummaries}" Spacing="8">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>

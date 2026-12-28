@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Basemix.Lib.Settings.Persistence;
 using Basemix.Shared;
 
@@ -7,19 +8,89 @@ public class DeathReasonsViewModel : ConfirmingViewModel, IInitializableViewMode
 {
     public IOptionsRepository Repository { get; set; } = null!;
 
-    public List<DeathReason> Reasons { get; private set; } = new();
-    public string? NewReason { get; set; }
-    public bool ShowHidden { get; set; }
-    public long? EditingReasonId { get; private set; }
-    public string? EditingReason { get; set; }
-    public string? ErrorMessage { get; private set; }
-    public string? StatusMessage { get; private set; }
+    private ObservableCollection<DeathReason> reasons = new();
+    private ObservableCollection<DeathReasonRow> rows = new();
+    private string? newReason;
+    private bool showHidden;
+    private long? editingReasonId;
+    private string? editingReason;
+    private string? errorMessage;
+    private string? statusMessage;
+
+    public ObservableCollection<DeathReason> Reasons
+    {
+        get => this.reasons;
+        private set => this.SetProperty(ref this.reasons, value);
+    }
+
+    public ObservableCollection<DeathReasonRow> Rows
+    {
+        get => this.rows;
+        private set => this.SetProperty(ref this.rows, value);
+    }
+
+    public string? NewReason
+    {
+        get => this.newReason;
+        set => this.SetProperty(ref this.newReason, value);
+    }
+
+    public bool ShowHidden
+    {
+        get => this.showHidden;
+        set => this.SetProperty(ref this.showHidden, value);
+    }
+
+    public long? EditingReasonId
+    {
+        get => this.editingReasonId;
+        private set => this.SetProperty(ref this.editingReasonId, value);
+    }
+
+    public string? EditingReason
+    {
+        get => this.editingReason;
+        set => this.SetProperty(ref this.editingReason, value);
+    }
+
+    public string? ErrorMessage
+    {
+        get => this.errorMessage;
+        private set
+        {
+            if (this.SetProperty(ref this.errorMessage, value))
+            {
+                this.OnPropertyChanged(nameof(this.ShowError));
+            }
+        }
+    }
+
+    public bool ShowError => !string.IsNullOrEmpty(this.ErrorMessage);
+
+    public string? StatusMessage
+    {
+        get => this.statusMessage;
+        private set => this.SetProperty(ref this.statusMessage, value);
+    }
 
     public Task InitializeAsync() => this.LoadReasons();
 
     public async Task LoadReasons()
     {
-        this.Reasons = await this.Repository.GetDeathReasons(this.ShowHidden);
+        var reasons = await this.Repository.GetDeathReasons(this.ShowHidden);
+        this.Reasons = new ObservableCollection<DeathReason>(reasons);
+        this.Rows = new ObservableCollection<DeathReasonRow>(reasons.Select(reason => new DeathReasonRow(reason)));
+    }
+
+    public async Task SetShowHiddenAsync(bool showHidden)
+    {
+        if (this.ShowHidden == showHidden)
+        {
+            return;
+        }
+
+        this.ShowHidden = showHidden;
+        await this.LoadReasons();
     }
 
     public async Task AddReason()

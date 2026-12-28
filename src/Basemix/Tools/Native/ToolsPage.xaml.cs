@@ -1,4 +1,3 @@
-using Basemix.Services;
 using Basemix.Shared;
 using Basemix.Shared.Native;
 
@@ -6,92 +5,65 @@ namespace Basemix.Tools.Native;
 
 public partial class ToolsPage : ContentPage
 {
-    private ToolsViewModel? viewModel;
-    private bool refreshing;
+    private readonly NativePageHost<ToolsViewModel> host;
 
     public ToolsPage()
     {
         this.InitializeComponent();
+        this.host = new NativePageHost<ToolsViewModel>(this, PageLoadMode.Always);
     }
+
+    private ToolsViewModel ViewModel => this.host.ViewModel;
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-
-        if (this.viewModel == null)
-        {
-            this.viewModel = ServiceHelper.GetRequiredService<ToolsViewModel>();
-            await this.viewModel.InitializeAsync();
-        }
-
-        this.Refresh();
+        await this.host.OnAppearingAsync();
     }
 
-    private void Refresh()
-    {
-        if (this.viewModel == null)
+    private async void OnExportClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(async () =>
         {
-            return;
-        }
-
-        this.refreshing = true;
-        this.DbPathLabel.Text = this.viewModel.DbPath;
-        this.DangerSwitch.IsToggled = this.viewModel.DangerZoneEnabled;
-        this.RecreateButton.IsEnabled = this.viewModel.DangerZoneEnabled;
-        this.LoadButton.IsEnabled = this.viewModel.DangerZoneEnabled;
-        this.refreshing = false;
-
-        this.DbModifiedLabel.IsVisible = this.viewModel.DbModified;
-        var error = this.viewModel.ErrorContext.LastError;
-        this.ErrorLabel.Text = error;
-        this.ErrorLabel.IsVisible = !string.IsNullOrEmpty(error);
-    }
-
-    private void OnDangerToggled(object? sender, ToggledEventArgs e)
-    {
-        if (this.viewModel == null || this.refreshing)
-        {
-            return;
-        }
-
-        this.viewModel.DangerZoneEnabled = e.Value;
-        this.RecreateButton.IsEnabled = e.Value;
-        this.LoadButton.IsEnabled = e.Value;
-    }
-
-    private async void OnExportClicked(object? sender, EventArgs e)
-    {
-        if (this.viewModel != null)
-        {
-            var previousError = this.viewModel.ErrorContext.LastError;
-            await this.viewModel.ExportDb();
-            this.Refresh();
-            if (string.IsNullOrEmpty(this.viewModel.ErrorContext.LastError) || this.viewModel.ErrorContext.LastError == previousError)
+            var previousError = this.ViewModel.ErrorContext.LastError;
+            await this.ViewModel.ExportDb();
+            if (string.IsNullOrEmpty(this.ViewModel.ErrorContext.LastError) ||
+                this.ViewModel.ErrorContext.LastError == previousError)
             {
-                await ServiceHelper.GetRequiredService<IUserMessageService>().ShowSuccessAsync("Backup exported.");
+                await this.host.Messages.ShowSuccessAsync("Backup exported.");
             }
-        }
-    }
+            else
+            {
+                await this.host.Messages.ShowErrorAsync("Could not export the backup.");
+            }
+        });
 
-    private void OnImportClicked(object? sender, EventArgs e) => this.viewModel?.OpenImport();
-
-    private async void OnRecreateClicked(object? sender, EventArgs e)
-    {
-        if (this.viewModel is { DangerZoneEnabled: true } vm && await this.ConfirmAsync(vm.RecreateDatabasePrompt))
+    private async void OnImportClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(() =>
         {
-            await vm.RecreateDatabase();
-            this.Refresh();
-            await ServiceHelper.GetRequiredService<IUserMessageService>().ShowSuccessAsync("Database re-created.");
-        }
-    }
+            this.ViewModel.OpenImport();
+            return Task.CompletedTask;
+        });
 
-    private async void OnLoadClicked(object? sender, EventArgs e)
-    {
-        if (this.viewModel != null)
+    private async void OnRecreateClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(async () =>
         {
-            await this.viewModel.LoadDb();
-            this.Refresh();
-        }
-    }
+            if (this.ViewModel.DangerZoneEnabled &&
+                await this.ConfirmAsync(this.ViewModel.RecreateDatabasePrompt))
+            {
+                await this.ViewModel.RecreateDatabase();
+                await this.host.Messages.ShowSuccessAsync("Database re-created.");
+            }
+        });
 
+    private async void OnLoadClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(async () =>
+        {
+            var previousError = this.ViewModel.ErrorContext.LastError;
+            await this.ViewModel.LoadDb();
+            if (!string.IsNullOrEmpty(this.ViewModel.ErrorContext.LastError) &&
+                this.ViewModel.ErrorContext.LastError != previousError)
+            {
+                await this.host.Messages.ShowErrorAsync("Could not load the database.");
+            }
+        });
 }

@@ -6,30 +6,24 @@
              Title="Owner updates"
              BackgroundColor="{StaticResource PageBg}">
 
-    <ContentPage.Resources>
-        <native:NullableDateDisplayConverter x:Key="DateDisplay" />
-    </ContentPage.Resources>
-
-    <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="14">
-        <native:EmptyStateView x:Name="Missing"
-                               Title="Rat not found"
+    <Grid Padding="16">
+        <native:EmptyStateView Title="Rat not found"
                                Message="This rat may have been deleted or no longer exists."
                                ActionText="Go back"
                                ActionClicked="OnMissingBackClicked"
-                               IsVisible="False" />
+                               IsVisible="{Binding ShowRatNotFound}" />
 
-            <VerticalStackLayout x:Name="Body" IsVisible="False" Spacing="14">
-                <Label Text="{Binding RatName}" Style="{StaticResource PageTitle}" />
+        <ScrollView IsVisible="{Binding ShowUpdatesContent}">
+            <VerticalStackLayout Padding="0,0,0,16" Spacing="14">
+                <Label Text="{Binding RatDisplayName}" Style="{StaticResource PageTitle}" />
 
-                <Border x:Name="ErrorMessageCard"
-                        IsVisible="False"
+                <Border IsVisible="{Binding HasError}"
                         BackgroundColor="#FDECEC"
                         Stroke="#F5C2C2"
                         StrokeThickness="1"
                         Padding="12,8"
                         StrokeShape="RoundRectangle 10">
-                    <Label x:Name="ErrorMessageLabel"
+                    <Label Text="{Binding ErrorMessage}"
                            TextColor="{StaticResource Danger}"
                            FontSize="14"
                            FontAttributes="Bold" />
@@ -37,23 +31,22 @@
 
                 <Border Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="10">
-                        <Label x:Name="FormHeader" Text="Add an update" Style="{StaticResource SectionHeader}" />
+                        <Label Text="{Binding FormHeader}" Style="{StaticResource SectionHeader}" />
 
                         <VerticalStackLayout Spacing="4">
                             <Label Text="Date (optional)" Style="{StaticResource FormLabel}" />
-                            <native:NullableDateField x:Name="UpdateDateField" />
+                            <native:NullableDateField Date="{Binding FormDate, Mode=TwoWay}" />
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Spacing="4">
                             <Label Text="Update" Style="{StaticResource FormLabel}" />
-                            <Editor x:Name="UpdateTextEditor"
+                            <Editor Text="{Binding FormText, Mode=TwoWay}"
                                     HeightRequest="110"
                                     Placeholder="Write an update..." />
                         </VerticalStackLayout>
 
                         <HorizontalStackLayout Spacing="8">
-                            <Button x:Name="SaveUpdateButton"
-                                    Text="Add update"
+                            <Button Text="{Binding SaveButtonText}"
                                     BackgroundColor="{StaticResource Primary}"
                                     TextColor="White"
                                     CornerRadius="10"
@@ -65,25 +58,27 @@
                                     <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE161;" Size="18" Color="White" />
                                 </Button.ImageSource>
                             </Button>
-                            <Button x:Name="CancelEditButton"
-                                    Text="Cancel"
+                            <Button Text="Cancel"
                                     Style="{StaticResource SecondaryButton}"
-                                    IsVisible="False"
+                                    IsVisible="{Binding ShowCancelEdit}"
                                     Clicked="OnCancelEditClicked" />
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
                 </Border>
 
                 <Label Text="Updates" Style="{StaticResource SectionTitle}" Margin="0,4,0,0" />
-                <Label x:Name="NoUpdatesLabel" Text="No updates yet." Style="{StaticResource MutedText}" />
 
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Updates}" Spacing="10">
+                <native:EmptyStateView Title="No updates yet"
+                                       Message="Add an update above to keep a record for this rat."
+                                       IsVisible="{Binding ShowNoUpdates}" />
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding UpdateItems}" Spacing="10">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>
                             <Border Style="{StaticResource ListCard}">
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                     <VerticalStackLayout Spacing="4">
-                                        <Label Text="{Binding Date, Converter={StaticResource DateDisplay}}" Style="{StaticResource MutedText}" />
+                                        <Label Text="{Binding DateText}" Style="{StaticResource MutedText}" />
                                         <Label Text="{Binding Text}"
                                                Style="{StaticResource BodyText}"
                                                LineBreakMode="WordWrap" />
@@ -93,12 +88,12 @@
                                                 Style="{StaticResource IconButton}"
                                                 FontSize="20"
                                                 Clicked="OnEditUpdateClicked"
-                                                CommandParameter="{Binding Id.Value}" />
+                                                CommandParameter="{Binding Id}" />
                                         <Button Text="&#xE872;"
                                                 Style="{StaticResource DangerIconButton}"
                                                 FontSize="20"
                                                 Clicked="OnDeleteUpdateClicked"
-                                                CommandParameter="{Binding Id.Value}" />
+                                                CommandParameter="{Binding Id}" />
                                     </HorizontalStackLayout>
                                 </Grid>
                             </Border>
@@ -106,6 +101,6 @@
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
             </VerticalStackLayout>
-        </VerticalStackLayout>
-    </ScrollView>
+        </ScrollView>
+    </Grid>
 </ContentPage>

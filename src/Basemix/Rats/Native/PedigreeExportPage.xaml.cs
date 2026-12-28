@@ -1,37 +1,42 @@
-using Basemix.Services;
 using Basemix.Shared;
+using Basemix.Shared.Native;
 
 namespace Basemix.Rats.Native;
 
 public partial class PedigreeExportPage : ContentPage
 {
-    private readonly RatProfileViewModel viewModel;
+    private readonly NativePageHost<RatProfileViewModel> host;
 
     public PedigreeExportPage(RatProfileViewModel viewModel)
     {
         this.InitializeComponent();
-        this.viewModel = viewModel;
-        this.BindingContext = viewModel;
+        this.host = new NativePageHost<RatProfileViewModel>(this, PageLoadMode.Once, viewModel);
     }
 
-    private void OnCloseClicked(object? sender, EventArgs e)
+    private RatProfileViewModel ViewModel => this.host.ViewModel;
+
+    protected override async void OnAppearing()
     {
-        _ = Shell.Current.Navigation.PopModalAsync();
+        base.OnAppearing();
+        await this.host.OnAppearingAsync();
     }
 
-    private async void OnExportClicked(object? sender, EventArgs e)
-    {
-        await this.viewModel.ExportPedigree();
-        await Shell.Current.Navigation.PopModalAsync();
+    private async void OnCloseClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(async () => await Shell.Current.Navigation.PopModalAsync());
 
-        var messages = ServiceHelper.GetRequiredService<IUserMessageService>();
-        if (this.viewModel.ExportSuccess == true)
+    private async void OnExportClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(async () =>
         {
-            await messages.ShowSuccessAsync("Pedigree exported.");
-        }
-        else
-        {
-            await messages.ShowErrorAsync("Pedigree export failed. Check Tools for the error details.");
-        }
-    }
+            await this.ViewModel.ExportPedigree();
+            await Shell.Current.Navigation.PopModalAsync();
+
+            if (this.ViewModel.ExportSuccess == true)
+            {
+                await this.host.Messages.ShowSuccessAsync("Pedigree exported.");
+            }
+            else
+            {
+                await this.host.Messages.ShowErrorAsync("Pedigree export failed. Check Tools for the error details.");
+            }
+        });
 }

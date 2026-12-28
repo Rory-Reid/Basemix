@@ -16,16 +16,11 @@
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="12">
             <VerticalStackLayout Spacing="4">
-                <Label x:Name="SavedMessageLabel"
-                       TextColor="{StaticResource Success}"
-                       FontSize="14"
-                       FontAttributes="Bold"
-                       IsVisible="False" />
-                <Label x:Name="ErrorMessageLabel"
+                <Label Text="{Binding ErrorMessage}"
                        TextColor="{StaticResource Danger}"
                        FontSize="14"
                        FontAttributes="Bold"
-                       IsVisible="False" />
+                       IsVisible="{Binding ShowError}" />
             </VerticalStackLayout>
 
             <Border Style="{StaticResource Card}">
@@ -33,7 +28,7 @@
                     <Label Text="Rattery" Style="{StaticResource SectionHeader}" />
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Rattery name" Style="{StaticResource FormLabel}" />
-                        <Entry x:Name="RatteryNameEntry" />
+                        <Entry Text="{Binding Form.RatteryName, Mode=TwoWay}" />
                     </VerticalStackLayout>
                     <Button Text="Manage death reasons"
                             Style="{StaticResource SecondaryButton}"
@@ -48,7 +43,7 @@
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Show age in weeks up to" Style="{StaticResource FormLabel}" />
                         <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8">
-                            <Entry x:Name="AgeWeeksEntry"
+                            <Entry Text="{Binding Form.AgeWeeksBeforeMonths, Mode=TwoWay}"
                                    Keyboard="Numeric"
                                    WidthRequest="100"
                                    HorizontalOptions="Start" />
@@ -67,22 +62,23 @@
                     <Label Text="Pedigree" Style="{StaticResource SectionHeader}" />
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Footer text" Style="{StaticResource FormLabel}" />
-                        <Entry x:Name="FooterEntry" />
+                        <Entry Text="{Binding Form.PedigreeFooter, Mode=TwoWay}" />
                     </VerticalStackLayout>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <Label Text="Show rat sex"
                                Style="{StaticResource BodyText}"
                                VerticalOptions="Center" />
-                        <Switch x:Name="ShowSexSwitch"
-                                Grid.Column="1"
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding Form.ShowRatSex, Mode=TwoWay}"
                                 OnColor="{StaticResource Primary}"
                                 VerticalOptions="Center" />
                     </Grid>
                     <VerticalStackLayout Spacing="2">
                         <Label Text="PDF orientation" Style="{StaticResource FormLabel}" />
-                        <Picker x:Name="OrientationPicker" />
+                        <Picker ItemsSource="{Binding Form.OrientationOptions}"
+                                SelectedIndex="{Binding Form.SelectedOrientationIndex, Mode=TwoWay}" />
                     </VerticalStackLayout>
-                    <Label x:Name="FontLabel" Style="{StaticResource MutedText}" />
+                    <Label Text="{Binding Form.FontLabel}" Style="{StaticResource MutedText}" />
                 </VerticalStackLayout>
             </Border>
 
@@ -91,14 +87,15 @@
                     <Label Text="Photo" Style="{StaticResource SectionHeader}" />
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Max resolution (longest edge, px)" Style="{StaticResource FormLabel}" />
-                        <Entry x:Name="PhotoMaxResEntry" Keyboard="Numeric" />
+                        <Entry Text="{Binding Form.PhotoMaxResolution, Mode=TwoWay}"
+                               Keyboard="Numeric" />
                     </VerticalStackLayout>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <Label Text="Compress photos"
                                Style="{StaticResource BodyText}"
                                VerticalOptions="Center" />
-                        <Switch x:Name="CompressSwitch"
-                                Grid.Column="1"
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding Form.CompressPhotos, Mode=TwoWay}"
                                 OnColor="{StaticResource Primary}"
                                 VerticalOptions="Center" />
                     </Grid>
@@ -111,23 +108,28 @@
                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
                         <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="2">
                             <Label Text="DOB after pairing (min)" Style="{StaticResource FormLabel}" />
-                            <Entry x:Name="MinBirthEntry" Keyboard="Numeric" />
+                            <Entry Text="{Binding Form.MinBirthDaysAfterPairing, Mode=TwoWay}"
+                                   Keyboard="Numeric" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="2">
                             <Label Text="DOB after pairing (max)" Style="{StaticResource FormLabel}" />
-                            <Entry x:Name="MaxBirthEntry" Keyboard="Numeric" />
+                            <Entry Text="{Binding Form.MaxBirthDaysAfterPairing, Mode=TwoWay}"
+                                   Keyboard="Numeric" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="2">
                             <Label Text="Fully weaned after (days)" Style="{StaticResource FormLabel}" />
-                            <Entry x:Name="WeaningEntry" Keyboard="Numeric" />
+                            <Entry Text="{Binding Form.MinWeaningDaysAfterBirth, Mode=TwoWay}"
+                                   Keyboard="Numeric" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="2">
                             <Label Text="Sex separated after (days)" Style="{StaticResource FormLabel}" />
-                            <Entry x:Name="SeparationEntry" Keyboard="Numeric" />
+                            <Entry Text="{Binding Form.MinSeparationDaysAfterBirth, Mode=TwoWay}"
+                                   Keyboard="Numeric" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Row="2" Grid.Column="0" Spacing="2">
                             <Label Text="Rehomed after (days)" Style="{StaticResource FormLabel}" />
-                            <Entry x:Name="RehomeEntry" Keyboard="Numeric" />
+                            <Entry Text="{Binding Form.MinRehomeDaysAfterBirth, Mode=TwoWay}"
+                                   Keyboard="Numeric" />
                         </VerticalStackLayout>
                     </Grid>
                 </VerticalStackLayout>

@@ -7,35 +7,59 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="12">
-            <Border x:Name="BredSection" Style="{StaticResource Card}">
+            <Border Style="{StaticResource Card}"
+                    IsVisible="{Binding Display.ShowBredSection}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="My litters" Style="{StaticResource SectionTitle}" />
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Total bred" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="BredSummary" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Display.BredSummary}"
+                               Style="{StaticResource DetailValue}"
+                               HorizontalTextAlignment="End" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Not recorded dead" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="BredNotRecordedDead" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Display.BredNotRecordedDead}"
+                               Style="{StaticResource DetailValue}"
+                               HorizontalTextAlignment="End" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Average gestation" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="BredAverageGestation" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Display.BredAverageGestation}"
+                               Style="{StaticResource DetailValue}"
+                               HorizontalTextAlignment="End" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Total rehomed" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="BredRehomed" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Display.BredRehomed}"
+                               Style="{StaticResource DetailValue}"
+                               HorizontalTextAlignment="End" />
                     </Grid>
 
-                    <VerticalStackLayout x:Name="BredLifespanSection" Spacing="8">
-                        <Grid x:Name="BredLongestLifeRow" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="8"
+                                         IsVisible="{Binding Display.ShowBredLifespanSection}">
+                        <Grid ColumnDefinitions="*,Auto"
+                              ColumnSpacing="12"
+                              IsVisible="{Binding Display.ShowBredLongestLife}">
                             <Label Text="Longest life" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label x:Name="BredLongestLife" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding Display.BredLongestLife}"
+                                   Style="{StaticResource DetailValue}"
+                                   HorizontalTextAlignment="End" />
                         </Grid>
-                        <Grid x:Name="BredAverageAgeRow" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Grid ColumnDefinitions="*,Auto"
+                              ColumnSpacing="12"
+                              IsVisible="{Binding Display.ShowBredAverageAge}">
                             <Label Text="Average age" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label x:Name="BredAverageAge" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding Display.BredAverageAge}"
+                                   Style="{StaticResource DetailValue}"
+                                   HorizontalTextAlignment="End" />
                         </Grid>
                     </VerticalStackLayout>
 
@@ -43,44 +67,76 @@
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Smallest litter" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="BredSmallestLitter" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Display.BredSmallestLitter}"
+                               Style="{StaticResource DetailValue}"
+                               HorizontalTextAlignment="End" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Biggest litter" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="BredBiggestLitter" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Display.BredBiggestLitter}"
+                               Style="{StaticResource DetailValue}"
+                               HorizontalTextAlignment="End" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Average litter size" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="BredAverageLitterSize" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Display.BredAverageLitterSize}"
+                               Style="{StaticResource DetailValue}"
+                               HorizontalTextAlignment="End" />
                     </Grid>
-                    <Grid x:Name="BredStillbornRow" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12"
+                          IsVisible="{Binding Display.ShowBredStillborn}">
                         <Label Text="Stillborn" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="BredStillborn" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Display.BredStillborn}"
+                               Style="{StaticResource DetailValue}"
+                               HorizontalTextAlignment="End" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>
 
-            <Border x:Name="OwnedSection" Style="{StaticResource Card}">
+            <Border Style="{StaticResource Card}"
+                    IsVisible="{Binding Display.ShowOwnedSection}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="My rats" Style="{StaticResource SectionTitle}" />
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Total" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="OwnedSummary" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Display.OwnedSummary}"
+                               Style="{StaticResource DetailValue}"
+                               HorizontalTextAlignment="End" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Not recorded dead" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="OwnedNotRecordedDead" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Display.OwnedNotRecordedDead}"
+                               Style="{StaticResource DetailValue}"
+                               HorizontalTextAlignment="End" />
                     </Grid>
 
-                    <VerticalStackLayout x:Name="OwnedLifespanSection" Spacing="8">
-                        <Grid x:Name="OwnedLongestLifeRow" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="8"
+                                         IsVisible="{Binding Display.ShowOwnedLifespanSection}">
+                        <Grid ColumnDefinitions="*,Auto"
+                              ColumnSpacing="12"
+                              IsVisible="{Binding Display.ShowOwnedLongestLife}">
                             <Label Text="Longest life" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label x:Name="OwnedLongestLife" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding Display.OwnedLongestLife}"
+                                   Style="{StaticResource DetailValue}"
+                                   HorizontalTextAlignment="End" />
                         </Grid>
-                        <Grid x:Name="OwnedAverageAgeRow" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Grid ColumnDefinitions="*,Auto"
+                              ColumnSpacing="12"
+                              IsVisible="{Binding Display.ShowOwnedAverageAge}">
                             <Label Text="Average age" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label x:Name="OwnedAverageAge" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding Display.OwnedAverageAge}"
+                                   Style="{StaticResource DetailValue}"
+                                   HorizontalTextAlignment="End" />
                         </Grid>
                     </VerticalStackLayout>
 
@@ -88,15 +144,21 @@
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Most common variety" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="OwnedVariety" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Display.OwnedVariety}"
+                               Style="{StaticResource DetailValue}"
+                               HorizontalTextAlignment="End" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>
 
-            <Border x:Name="OwnersSection" Style="{StaticResource Card}">
+            <Border Style="{StaticResource Card}"
+                    IsVisible="{Binding Display.ShowOwnersSection}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="Top owners" Style="{StaticResource SectionTitle}" />
-                    <Label x:Name="TopOwners" Style="{StaticResource BodyText}" LineHeight="1.3" />
+                    <Label Text="{Binding Display.TopOwnersText}"
+                           Style="{StaticResource BodyText}"
+                           LineHeight="1.3" />
                 </VerticalStackLayout>
             </Border>
 
@@ -106,19 +168,31 @@
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Rats in database" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="SystemTotalRats" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Display.SystemTotalRats}"
+                               Style="{StaticResource DetailValue}"
+                               HorizontalTextAlignment="End" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Litters in database" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="SystemTotalLitters" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Display.SystemTotalLitters}"
+                               Style="{StaticResource DetailValue}"
+                               HorizontalTextAlignment="End" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Owners in database" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="SystemTotalOwners" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Display.SystemTotalOwners}"
+                               Style="{StaticResource DetailValue}"
+                               HorizontalTextAlignment="End" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Database created" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                        <Label x:Name="SystemCreatedOn" Grid.Column="1" Style="{StaticResource DetailValue}" HorizontalTextAlignment="End" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Display.SystemCreatedOn}"
+                               Style="{StaticResource DetailValue}"
+                               HorizontalTextAlignment="End" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>
