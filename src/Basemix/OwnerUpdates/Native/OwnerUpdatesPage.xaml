@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Basemix.OwnerUpdates.Native.OwnerUpdatesPage"
+             Title="Owner updates"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="10">
+            <Label x:Name="Missing"
+                   Text="No rat found."
+                   Style="{StaticResource MutedText}"
+                   IsVisible="False" />
+
+            <VerticalStackLayout x:Name="Body" IsVisible="False" Spacing="10">
+                <Label Text="{Binding RatName}" FontSize="22" FontAttributes="Bold" />
+
+                <Label x:Name="ErrorMessageLabel" TextColor="{StaticResource Danger}" IsVisible="False" />
+                <Label x:Name="StatusMessageLabel" TextColor="{StaticResource Success}" IsVisible="False" />
+
+                <Label x:Name="FormHeader" Text="Add an update" FontSize="18" FontAttributes="Bold" />
+
+                <HorizontalStackLayout Spacing="8">
+                    <CheckBox x:Name="UpdateDateSetCheckBox" CheckedChanged="OnDateSetChanged" VerticalOptions="Center" />
+                    <Label Text="Set date" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <DatePicker x:Name="UpdateDatePicker" IsVisible="False" DateSelected="OnDateSelected" />
+
+                <Editor x:Name="UpdateTextEditor" HeightRequest="120" Placeholder="Update" />
+
+                <HorizontalStackLayout Spacing="8">
+                    <Button x:Name="SaveUpdateButton" Text="Add update" Clicked="OnSaveUpdateClicked" />
+                    <Button x:Name="CancelEditButton" Text="Cancel" IsVisible="False" Clicked="OnCancelEditClicked" />
+                </HorizontalStackLayout>
+
+                <Label Text="Updates" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Label x:Name="NoUpdatesLabel" Text="No updates yet." Style="{StaticResource MutedText}" />
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Updates}" Spacing="8">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource ListCard}">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Date}" Style="{StaticResource MutedText}" />
+                                    <Label Text="{Binding Text}" Style="{StaticResource BodyText}" />
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Button Text="Edit"
+                                                Padding="10,6"
+                                                Clicked="OnEditUpdateClicked"
+                                                CommandParameter="{Binding Id.Value}" />
+                                        <Button Text="Delete"
+                                                Style="{StaticResource DangerButton}"
+                                                Padding="10,6"
+                                                Clicked="OnDeleteUpdateClicked"
+                                                CommandParameter="{Binding Id.Value}" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

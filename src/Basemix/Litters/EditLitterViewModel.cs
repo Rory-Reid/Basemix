@@ -88,6 +88,8 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel
         this.Nav.NavigateTo($"/rats/{ratId}/edit");
     }
 
+    public void EditRat(long ratId) => this.EditOffspring(ratId);
+
     public async Task Search()
     {
         this.RatSearchResults = await this.RatsRepository.SearchRat(this.RatSearchTerm, sex: this.RatSearchSex,
@@ -102,10 +104,15 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel
         this.RatSearchIsAssignedToLitter = null;
         this.SetResult = async (rat) =>
         {
-            await this.Litter.SetDam(this.Repository, rat);
+            await this.AssignDam(rat);
             this.ShowRatSearch = false;
         };
         this.ShowRatSearch = true;
+    }
+
+    public async Task AssignDam(RatSearchResult rat)
+    {
+        await this.Litter.SetDam(this.Repository, rat);
     }
 
     public void OpenSireSearch()
@@ -116,10 +123,15 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel
         this.RatSearchIsAssignedToLitter = null;
         this.SetResult = async (rat) =>
         {
-            await this.Litter.SetSire(this.Repository, rat);
+            await this.AssignSire(rat);
             this.ShowRatSearch = false;
         };
         this.ShowRatSearch = true;
+    }
+
+    public async Task AssignSire(RatSearchResult rat)
+    {
+        await this.Litter.SetSire(this.Repository, rat);
     }
 
     public void OpenOffspringSearch()
@@ -130,15 +142,20 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel
         this.RatSearchIsAssignedToLitter = false;
         this.SetResult = async (rat) =>
         {
-            await this.Litter.AddOffspring(this.Repository, rat);
-            if (this.Litter.DateOfBirth == null && rat.DateOfBirth != null)
-            {
-                this.Litter.DateOfBirth = rat.DateOfBirth;
-                await this.Litter.Save(this.Repository);
-            }
+            await this.AddExistingOffspring(rat);
             this.ShowRatSearch = false;
         };
         this.ShowRatSearch = true;
+    }
+
+    public async Task AddExistingOffspring(RatSearchResult rat)
+    {
+        await this.Litter.AddOffspring(this.Repository, rat);
+        if (this.Litter.DateOfBirth == null && rat.DateOfBirth != null)
+        {
+            this.Litter.DateOfBirth = rat.DateOfBirth;
+            await this.Litter.Save(this.Repository);
+        }
     }
 
     public async Task Save()

@@ -159,9 +159,14 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel
 
     public async Task SetResult(OwnerSearchResult result)
     {
+        await this.SetOwnerResult(result);
+        this.ShowOwnerSearch = false;
+    }
+
+    public async Task SetOwnerResult(OwnerSearchResult result)
+    {
         this.Rat.Owned = this.RatForm.Owned;
         await this.Rat.SetOwner(this.Repository, result);
-        this.ShowOwnerSearch = false;
     }
 
     public void RequestRemoveOwner()

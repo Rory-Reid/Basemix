@@ -63,11 +63,21 @@ public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel
         this.SettingsLoaded = true;
     }
 
+    public async Task<bool> SaveAsync()
+    {
+        if (!this.ValidateSettings())
+        {
+            return false;
+        }
+
+        await this.Repository.UpdateProfileSettings(this.Profile);
+        return true;
+    }
+
     public async Task SaveAndGoBack()
     {
-        if (this.ValidateSettings())
+        if (await this.SaveAsync())
         {
-            await this.Repository.UpdateProfileSettings(this.Profile);
             this.Nav.Back();
         }
     }

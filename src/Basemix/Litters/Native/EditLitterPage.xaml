@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Basemix.Litters.Native.EditLitterPage"
+             Title="Edit Litter"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Save" Clicked="OnSaveClicked" />
+    </ContentPage.ToolbarItems>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="10">
+            <Label Text="Name" Style="{StaticResource FormLabel}" />
+            <Entry Text="{Binding Litter.Name, Mode=TwoWay}" />
+
+            <HorizontalStackLayout Spacing="8">
+                <CheckBox IsChecked="{Binding Litter.BredByMe, Mode=TwoWay}" VerticalOptions="Center" />
+                <Label Text="Bred by me" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <Label Text="Dam" Style="{StaticResource FormLabel}" />
+            <Label x:Name="DamLabel" Style="{StaticResource BodyText}" TextColor="{StaticResource Primary}">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnDamLabelTapped" />
+                </Label.GestureRecognizers>
+            </Label>
+            <Button x:Name="RemoveDamButton" Text="Remove dam" Style="{StaticResource DangerButton}" HorizontalOptions="Start" Clicked="OnRemoveDamClicked" />
+            <HorizontalStackLayout x:Name="DamActions" Spacing="8">
+                <Button Text="Add dam" Clicked="OnAddDamClicked" />
+                <Button Text="Find dam" Clicked="OnFindDamClicked" />
+            </HorizontalStackLayout>
+
+            <Label Text="Sire" Style="{StaticResource FormLabel}" />
+            <Label x:Name="SireLabel" Style="{StaticResource BodyText}" TextColor="{StaticResource Primary}">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnSireLabelTapped" />
+                </Label.GestureRecognizers>
+            </Label>
+            <Button x:Name="RemoveSireButton" Text="Remove sire" Style="{StaticResource DangerButton}" HorizontalOptions="Start" Clicked="OnRemoveSireClicked" />
+            <HorizontalStackLayout x:Name="SireActions" Spacing="8">
+                <Button Text="Add sire" Clicked="OnAddSireClicked" />
+                <Button Text="Find sire" Clicked="OnFindSireClicked" />
+            </HorizontalStackLayout>
+
+            <HorizontalStackLayout Spacing="8">
+                <CheckBox x:Name="PairingSetCheckBox" CheckedChanged="OnPairingSetChanged" VerticalOptions="Center" />
+                <Label Text="Date of pairing known" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <DatePicker x:Name="PairingPicker" DateSelected="OnPairingSelected" IsVisible="False" />
+
+            <HorizontalStackLayout Spacing="8">
+                <CheckBox x:Name="BirthSetCheckBox" CheckedChanged="OnBirthSetChanged" VerticalOptions="Center" />
+                <Label Text="Date of birth known" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <DatePicker x:Name="BirthPicker" DateSelected="OnBirthSelected" IsVisible="False" />
+
+            <Label Text="Stillborn" Style="{StaticResource FormLabel}" />
+            <Entry x:Name="StillbornEntry" Keyboard="Numeric" />
+
+            <Label Text="Notes" Style="{StaticResource FormLabel}" />
+            <Editor Text="{Binding Litter.Notes, Mode=TwoWay}" HeightRequest="100" />
+
+            <Label Text="Offspring" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Litter.Offspring}" Spacing="4">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="0,8" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnOffspringTapped" CommandParameter="{Binding Id.Value}" />
+                            </Grid.GestureRecognizers>
+                            <Label Text="{Binding Name}" Style="{StaticResource BodyText}" VerticalOptions="Center" />
+                            <Button Grid.Column="1" Text="Remove" Style="{StaticResource DangerButton}" Padding="10,6" Clicked="OnRemoveOffspringClicked" CommandParameter="{Binding .}" />
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <HorizontalStackLayout Spacing="8">
+                <Button Text="Add offspring" Clicked="OnAddOffspringClicked" />
+                <Button Text="Find offspring" Clicked="OnFindOffspringClicked" />
+            </HorizontalStackLayout>
+
+            <Button Text="Delete litter"
+                    Style="{StaticResource DangerButton}"
+                    Clicked="OnDeleteClicked"
+                    Margin="0,16,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

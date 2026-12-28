@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Basemix.Rats.Native.PedigreeExportPage"
+             Title="Export Pedigree"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Close" Clicked="OnCloseClicked" />
+    </ContentPage.ToolbarItems>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="10">
+            <Label Text="Rattery Name" Style="{StaticResource FormLabel}" />
+            <Entry Text="{Binding PedigreeContext.RatteryName, Mode=TwoWay}" />
+
+            <Label Text="Litter Name" Style="{StaticResource FormLabel}" />
+            <Entry Text="{Binding LitterName, Mode=TwoWay}" />
+
+            <Label Text="Footer Text" Style="{StaticResource FormLabel}" />
+            <Entry Text="{Binding PedigreeContext.FooterText, Mode=TwoWay}" />
+
+            <HorizontalStackLayout Spacing="8">
+                <CheckBox IsChecked="{Binding PedigreeContext.ShowSex, Mode=TwoWay}" VerticalOptions="Center" />
+                <Label Text="Show rat sex" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <Button Text="Export" Clicked="OnExportClicked" Margin="0,12,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

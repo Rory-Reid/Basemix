@@ -1,4 +1,4 @@
-namespace Basemix.Components.Pedigree;
+namespace Basemix.Pedigree;
 
 public class PedigreeExpansionState
 {

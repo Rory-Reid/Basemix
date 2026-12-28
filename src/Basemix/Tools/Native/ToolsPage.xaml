@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Basemix.Tools.Native.ToolsPage"
+             Title="Tools"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="10">
+            <Label Text="Database location" Style="{StaticResource FormLabel}" />
+            <Label x:Name="DbPathLabel" Style="{StaticResource MutedText}" />
+
+            <Button Text="Export database" Clicked="OnExportClicked" HorizontalOptions="Start" />
+            <Button Text="Import from Rat Records spreadsheet" Clicked="OnImportClicked" HorizontalOptions="Start" />
+
+            <Label x:Name="ErrorLabel" TextColor="{StaticResource Danger}" IsVisible="False" />
+
+            <Label Text="Danger zone" FontSize="20" FontAttributes="Bold" Margin="0,12,0,0" />
+            <Label Text="The buttons in this section perform irreversible changes. Make sure you have backed up your database first."
+                   Style="{StaticResource MutedText}" />
+
+            <HorizontalStackLayout Spacing="8">
+                <CheckBox x:Name="DangerCheckBox" CheckedChanged="OnDangerChanged" VerticalOptions="Center" />
+                <Label Text="I know what I'm doing" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <Button x:Name="RecreateButton"
+                    Text="Delete and re-create database"
+                    Style="{StaticResource DangerButton}"
+                    IsEnabled="False"
+                    Clicked="OnRecreateClicked" />
+            <Button x:Name="LoadButton"
+                    Text="Load database from file"
+                    IsEnabled="False"
+                    Clicked="OnLoadClicked" />
+
+            <Label x:Name="DbModifiedLabel"
+                   Text="The database has been modified. If anything looks off, try restarting Basemix before editing any data."
+                   Style="{StaticResource BodyText}"
+                   IsVisible="False" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

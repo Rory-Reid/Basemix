@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
+             x:Class="Basemix.Rats.Native.RatProfilePage"
+             Title="Rat"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ContentPage.Resources>
+        <native:DepthToIndentConverter x:Key="Indent" />
+    </ContentPage.Resources>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Edit" Clicked="OnEditClicked" />
+    </ContentPage.ToolbarItems>
+
+    <Grid Padding="16">
+        <Label x:Name="Missing"
+               Text="No rat found."
+               Style="{StaticResource MutedText}"
+               IsVisible="False"
+               HorizontalOptions="Center"
+               VerticalOptions="Center" />
+
+        <ScrollView x:Name="Body" IsVisible="False">
+            <VerticalStackLayout Spacing="10">
+                <Image x:Name="PhotoImage" Aspect="AspectFill" HeightRequest="220" IsVisible="False" />
+                <Label x:Name="MissingPhotoLabel"
+                       Text="This rat's photo is missing."
+                       Style="{StaticResource MutedText}"
+                       IsVisible="False" />
+
+                <Label Text="{Binding Rat.Name}" FontSize="26" FontAttributes="Bold" />
+
+                <Label x:Name="OwnerLabel" Style="{StaticResource BodyText}" />
+                <Button x:Name="OwnerUpdatesButton"
+                        Text="Owner updates"
+                        HorizontalOptions="Start"
+                        Clicked="OnOwnerUpdatesClicked" />
+
+                <Label x:Name="DobLabel" Style="{StaticResource BodyText}" />
+                <Label x:Name="AgeLabel" Style="{StaticResource BodyText}" />
+                <Label x:Name="DodLabel" Style="{StaticResource BodyText}" />
+                <Label x:Name="CauseLabel" Style="{StaticResource BodyText}" />
+                <Label x:Name="SexLabel" Style="{StaticResource BodyText}" />
+                <Label x:Name="VarietyLabel" Style="{StaticResource BodyText}" />
+                <Label x:Name="NotesLabel" Style="{StaticResource BodyText}" />
+
+                <Label Text="Litters" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rat.Litters}" Spacing="6">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Padding="0,8" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnLitterTapped" CommandParameter="{Binding Id.Value}" />
+                                </Grid.GestureRecognizers>
+                                <Label Text="{Binding DateOfBirth}" Style="{StaticResource BodyText}" />
+                                <Label Grid.Column="1" Text="{Binding PairedWith}" Style="{StaticResource MutedText}" />
+                                <Label Grid.Column="2" Text="{Binding OffspringCount}" Style="{StaticResource MutedText}" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Button Text="Create litter" Clicked="OnNewLitterClicked" HorizontalOptions="Start" />
+
+                <Label Text="Pedigree" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Button Text="Export pedigree" Clicked="OnExportClicked" HorizontalOptions="Start" />
+                <Label x:Name="ExportMessage" IsVisible="False" Style="{StaticResource BodyText}" />
+
+                <Label x:Name="NoPedigree"
+                       Text="No pedigree is available for this rat yet."
+                       Style="{StaticResource MutedText}" />
+
+                <VerticalStackLayout x:Name="PedigreeSection">
+                    <HorizontalStackLayout Spacing="8">
+                        <Button Text="Expand all" Clicked="OnExpandAllClicked" />
+                        <Button Text="Collapse all" Clicked="OnCollapseAllClicked" />
+                    </HorizontalStackLayout>
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding PedigreeTree.Rows}" Spacing="2">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="Auto,*" Margin="{Binding Depth, Converter={StaticResource Indent}}" Padding="0,4">
+                                    <Button Grid.Column="0"
+                                            Text="{Binding ToggleGlyph}"
+                                            IsVisible="{Binding HasChildren}"
+                                            WidthRequest="36"
+                                            Padding="0"
+                                            BackgroundColor="Transparent"
+                                            TextColor="{StaticResource TextSecondary}"
+                                            Clicked="OnPedigreeToggleClicked"
+                                            CommandParameter="{Binding Path}" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="0">
+                                        <HorizontalStackLayout Spacing="6">
+                                            <Label Text="{Binding RelationshipLabel}" Style="{StaticResource MutedText}" VerticalOptions="Center" />
+                                            <Label Text="{Binding DisplayName}" FontAttributes="Bold" VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
+                                        <Label Text="{Binding Variety}" Style="{StaticResource MutedText}" />
+                                        <Label Text="View profile"
+                                               TextColor="{StaticResource Primary}"
+                                               IsVisible="{Binding HasRatLink}"
+                                               FontSize="12">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnPedigreeRatTapped" CommandParameter="{Binding RatId}" />
+                                            </Label.GestureRecognizers>
+                                        </Label>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Basemix.Rats.Native.RatsPage"
+             Title="Rats"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Add" Clicked="OnAddClicked" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Padding="16">
+        <SearchBar Grid.Row="0"
+                   Placeholder="Search for a rat here"
+                   Text="{Binding SearchTerm}"
+                   SearchButtonPressed="OnSearchPressed" />
+
+        <HorizontalStackLayout Grid.Row="1" Spacing="16">
+            <HorizontalStackLayout Spacing="4">
+                <CheckBox x:Name="HideDeceasedCheckBox" CheckedChanged="OnFilterChanged" VerticalOptions="Center" />
+                <Label Text="Hide deceased" VerticalOptions="Center" Style="{StaticResource BodyText}" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Spacing="4">
+                <CheckBox x:Name="HideUnownedCheckBox" CheckedChanged="OnFilterChanged" VerticalOptions="Center" />
+                <Label Text="Hide unowned" VerticalOptions="Center" Style="{StaticResource BodyText}" />
+            </HorizontalStackLayout>
+        </HorizontalStackLayout>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding RatsList}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <Label Text="No rats found." Style="{StaticResource MutedText}" HorizontalOptions="Center" Margin="0,24" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Padding="0,12" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnRatTapped" CommandParameter="{Binding Id.Value}" />
+                        </Grid.GestureRecognizers>
+                        <Label Text="{Binding Name}" Style="{StaticResource ListTitle}" />
+                        <Label Grid.Column="1" Text="{Binding Sex}" Style="{StaticResource MutedText}" VerticalOptions="Center" />
+                        <Label Grid.Row="1" Text="{Binding DateOfBirth}" Style="{StaticResource MutedText}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

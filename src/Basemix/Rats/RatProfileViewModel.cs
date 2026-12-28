@@ -8,6 +8,7 @@ using Basemix.Lib.Pedigrees.Persistence;
 using Basemix.Lib.Rats;
 using Basemix.Lib.Rats.Persistence;
 using Basemix.Lib.Settings.Persistence;
+using Basemix.Pedigree;
 using Basemix.Shared;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -38,6 +39,7 @@ public class RatProfileViewModel : ObservableObject, IInitializableViewModel
     public RatPhoto? Photo { get; private set; }
     public bool PhotoMissing { get; private set; }
     public Node Pedigree { get; private set; } = null!;
+    public PedigreeAccordionViewModel PedigreeTree { get; } = new();
     public PedigreeContext PedigreeContext { get; set; } = null!;
     public int WeeksBeforeMonths { get; set; }
 
@@ -132,6 +134,7 @@ public class RatProfileViewModel : ObservableObject, IInitializableViewModel
 
         this.PedigreeLoaded = true;
         this.Pedigree = pedigree;
+        this.PedigreeTree.Load(this.Pedigree, this.Rat.Sex);
 
         if (!string.IsNullOrEmpty(this.Pedigree.LitterName))
         {
@@ -183,6 +186,22 @@ public class RatProfileViewModel : ObservableObject, IInitializableViewModel
     {
         this.Nav.NavigateTo($"/litters/{litterId}");
     }
+
+    public void OpenOwnerUpdates()
+    {
+        this.Nav.NavigateTo($"/rats/{this.Id}/updates");
+    }
+
+    public void OpenRatProfile(long ratId)
+    {
+        this.Nav.NavigateTo($"/rats/{ratId}");
+    }
+
+    public void TogglePedigreeRow(string path) => this.PedigreeTree.Toggle(path);
+
+    public void ExpandAllPedigree() => this.PedigreeTree.ExpandAll();
+
+    public void CollapseAllPedigree() => this.PedigreeTree.CollapseAll();
 
     public string? LitterName { get; set; }
 

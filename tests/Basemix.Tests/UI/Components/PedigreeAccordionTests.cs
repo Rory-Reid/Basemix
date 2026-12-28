@@ -1,4 +1,5 @@
 using Basemix.Components.Pedigree;
+using Basemix.Pedigree;
 using Basemix.Lib.Pedigrees;
 using Basemix.Lib.Rats;
 using Microsoft.AspNetCore.Components;

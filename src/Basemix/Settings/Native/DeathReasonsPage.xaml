@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Basemix.Settings.Native.DeathReasonsPage"
+             Title="Death reasons"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="10">
+            <Label x:Name="ErrorMessageLabel" TextColor="{StaticResource Danger}" IsVisible="False" />
+            <Label x:Name="StatusMessageLabel" TextColor="{StaticResource Success}" IsVisible="False" />
+
+            <Label Text="Add a death reason" FontSize="18" FontAttributes="Bold" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Entry x:Name="NewReasonEntry" Placeholder="Name for a custom cause of death" />
+                <Button Grid.Column="1" Text="Add" Clicked="OnAddClicked" />
+            </Grid>
+
+            <HorizontalStackLayout Spacing="8">
+                <CheckBox x:Name="ShowHiddenCheckBox" CheckedChanged="OnShowHiddenChanged" VerticalOptions="Center" />
+                <Label Text="Show hidden reasons" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <VerticalStackLayout x:Name="ReasonsList" Spacing="8" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

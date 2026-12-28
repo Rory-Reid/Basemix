@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Basemix.Index.Native.HomePage"
+             Title="Basemix"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="10">
+            <Label Text="Basemix" FontSize="28" FontAttributes="Bold" />
+            <Label Text="An application for UK rat breeders." Style="{StaticResource BodyText}" />
+            <Button Text="Basemix website" Clicked="OnWebsiteClicked" HorizontalOptions="Start" />
+            <Button Text="Basemix user group on Facebook" Clicked="OnFacebookClicked" HorizontalOptions="Start" />
+            <Label Text="Basemix does not back up your data. Export a backup from Tools regularly. Clearing app data or deleting the app will lose your data."
+                   Style="{StaticResource MutedText}" />
+            <Label Text="Basemix is not affiliated with or endorsed by the National Fancy Rat Society (NFRS)."
+                   Style="{StaticResource MutedText}" />
+            <Label Text="{Binding Version, StringFormat='Version {0} (new interface)'}" Style="{StaticResource MutedText}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Basemix.Import.Native.ImportRatRecordsPage"
+             Title="Import Rat Records spreadsheet"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="10">
+            <Label Text="This tool is experimental. Make a backup of your database before using it."
+                   Style="{StaticResource MutedText}" />
+
+            <Button Text="Load spreadsheet" Clicked="OnLoadClicked" HorizontalOptions="Start" />
+            <Label x:Name="LoadErrorLabel" TextColor="{StaticResource Danger}" IsVisible="False" />
+
+            <VerticalStackLayout x:Name="SummarySection" Spacing="4" IsVisible="False">
+                <Label Text="Loaded spreadsheet" FontSize="20" FontAttributes="Bold" />
+                <Label x:Name="RatsCountLabel" Style="{StaticResource BodyText}" />
+                <Label x:Name="LittersCountLabel" Style="{StaticResource BodyText}" />
+                <Label x:Name="OwnersCountLabel" Style="{StaticResource BodyText}" />
+                <Label x:Name="ProblemsHeader" Style="{StaticResource BodyText}" />
+                <VerticalStackLayout x:Name="ProblemsList" Spacing="2" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="ImportSection" Spacing="8" IsVisible="False">
+                <Label Text="Your name (optional)" Style="{StaticResource FormLabel}" />
+                <Entry x:Name="OwnerNameEntry" />
+                <Button x:Name="ImportButton" Text="Import into Basemix" Clicked="OnImportClicked" HorizontalOptions="Start" />
+                <Label x:Name="ImportedLabel"
+                       Text="Imported! You can now view the rats and litters in the Rats and Litters pages."
+                       TextColor="{StaticResource Success}"
+                       IsVisible="False" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

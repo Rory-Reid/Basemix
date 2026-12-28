@@ -3,6 +3,11 @@
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
        xmlns:owners="clr-namespace:Basemix.Owners.Native"
        xmlns:settings="clr-namespace:Basemix.Settings.Native"
+       xmlns:rats="clr-namespace:Basemix.Rats.Native"
+       xmlns:litters="clr-namespace:Basemix.Litters.Native"
+       xmlns:index="clr-namespace:Basemix.Index.Native"
+       xmlns:statistics="clr-namespace:Basemix.Statistics.Native"
+       xmlns:tools="clr-namespace:Basemix.Tools.Native"
        x:Class="Basemix.Native.AppShell"
        Title="Basemix"
        FlyoutBehavior="Flyout"
@@ -11,18 +16,53 @@
        Shell.TitleColor="White">
 
     <Shell.FlyoutHeader>
-        <Grid BackgroundColor="{StaticResource Primary}" HeightRequest="96" Padding="20,0">
+        <Grid BackgroundColor="{StaticResource Primary}" HeightRequest="96" Padding="20,0" ColumnDefinitions="*,Auto">
             <Label Text="Basemix"
                    VerticalOptions="Center"
                    FontSize="24"
                    FontAttributes="Bold"
                    TextColor="White" />
+            <Button x:Name="CloseFlyoutButton"
+                    Grid.Column="1"
+                    Text="✕"
+                    FontSize="18"
+                    TextColor="White"
+                    BackgroundColor="Transparent"
+                    Padding="8"
+                    VerticalOptions="Center"
+                    IsVisible="False"
+                    Clicked="OnCloseFlyoutClicked" />
         </Grid>
     </Shell.FlyoutHeader>
+
+    <FlyoutItem Title="Home" Route="home">
+        <ShellContent Title="Home"
+                      ContentTemplate="{DataTemplate index:HomePage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Rats" Route="rats">
+        <ShellContent Title="Rats"
+                      ContentTemplate="{DataTemplate rats:RatsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Litters" Route="litters">
+        <ShellContent Title="Litters"
+                      ContentTemplate="{DataTemplate litters:LittersPage}" />
+    </FlyoutItem>
 
     <FlyoutItem Title="Owners" Route="owners">
         <ShellContent Title="Owners"
                       ContentTemplate="{DataTemplate owners:OwnersPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Statistics" Route="statistics">
+        <ShellContent Title="Statistics"
+                      ContentTemplate="{DataTemplate statistics:StatisticsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Tools" Route="tools">
+        <ShellContent Title="Tools"
+                      ContentTemplate="{DataTemplate tools:ToolsPage}" />
     </FlyoutItem>
 
     <FlyoutItem Title="Settings" Route="settings">

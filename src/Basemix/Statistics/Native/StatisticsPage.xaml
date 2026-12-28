@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Basemix.Statistics.Native.StatisticsPage"
+             Title="Statistics"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="10">
+            <VerticalStackLayout x:Name="BredSection" Spacing="4">
+                <Label Text="My litters" FontSize="20" FontAttributes="Bold" />
+                <Label x:Name="BredSummary" Style="{StaticResource BodyText}" />
+                <Label x:Name="BredLifespan" Style="{StaticResource BodyText}" />
+                <Label x:Name="BredLitterStats" Style="{StaticResource BodyText}" />
+                <Label x:Name="BredStillborn" Style="{StaticResource BodyText}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="OwnedSection" Spacing="4">
+                <Label Text="My rats" FontSize="20" FontAttributes="Bold" />
+                <Label x:Name="OwnedSummary" Style="{StaticResource BodyText}" />
+                <Label x:Name="OwnedLifespan" Style="{StaticResource BodyText}" />
+                <Label x:Name="OwnedVariety" Style="{StaticResource BodyText}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="OwnersSection" Spacing="4">
+                <Label Text="Top owners" FontSize="20" FontAttributes="Bold" />
+                <Label x:Name="TopOwners" Style="{StaticResource BodyText}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="4">
+                <Label Text="System stats" FontSize="20" FontAttributes="Bold" />
+                <Label x:Name="SystemStats" Style="{StaticResource BodyText}" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

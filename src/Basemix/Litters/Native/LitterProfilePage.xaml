@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Basemix.Litters.Native.LitterProfilePage"
+             Title="Litter"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Edit" Clicked="OnEditClicked" />
+    </ContentPage.ToolbarItems>
+
+    <Grid Padding="16">
+        <Label x:Name="Missing" Text="No litter found." Style="{StaticResource MutedText}" IsVisible="False" HorizontalOptions="Center" VerticalOptions="Center" />
+
+        <ScrollView x:Name="Body" IsVisible="False">
+            <VerticalStackLayout Spacing="10">
+                <Label x:Name="LitterNameLabel" FontSize="26" FontAttributes="Bold" />
+
+                <Label Text="Dam" Style="{StaticResource FormLabel}" />
+                <Label x:Name="DamLabel" Style="{StaticResource BodyText}" TextColor="{StaticResource Primary}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnDamLabelTapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+                <HorizontalStackLayout x:Name="DamActions" Spacing="8">
+                    <Button Text="Add dam" Clicked="OnAddDamClicked" />
+                    <Button Text="Find dam" Clicked="OnFindDamClicked" />
+                </HorizontalStackLayout>
+
+                <Label Text="Sire" Style="{StaticResource FormLabel}" />
+                <Label x:Name="SireLabel" Style="{StaticResource BodyText}" TextColor="{StaticResource Primary}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSireLabelTapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+                <HorizontalStackLayout x:Name="SireActions" Spacing="8">
+                    <Button Text="Add sire" Clicked="OnAddSireClicked" />
+                    <Button Text="Find sire" Clicked="OnFindSireClicked" />
+                </HorizontalStackLayout>
+
+                <Label x:Name="PairingLabel" Style="{StaticResource BodyText}" />
+                <Label x:Name="BirthLabel" Style="{StaticResource BodyText}" />
+                <Label x:Name="StillbornLabel" Style="{StaticResource BodyText}" />
+                <Label x:Name="NotesLabel" Style="{StaticResource BodyText}" />
+
+                <VerticalStackLayout x:Name="EstimatesSection" Spacing="4" Margin="0,8,0,0">
+                    <Label Text="Estimates" FontSize="20" FontAttributes="Bold" />
+                    <Label x:Name="EarliestBirthLabel" Style="{StaticResource BodyText}" />
+                    <Label x:Name="LatestBirthLabel" Style="{StaticResource BodyText}" />
+                    <Label x:Name="WeanedLabel" Style="{StaticResource BodyText}" />
+                    <Label x:Name="SeparateLabel" Style="{StaticResource BodyText}" />
+                    <Label x:Name="RehomeLabel" Style="{StaticResource BodyText}" />
+                </VerticalStackLayout>
+
+                <Label Text="Offspring" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Litter.Offspring}" Spacing="4">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Padding="0,8" ColumnDefinitions="*,Auto">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnOffspringTapped" CommandParameter="{Binding Id.Value}" />
+                                </Grid.GestureRecognizers>
+                                <Label Text="{Binding Name}" Style="{StaticResource BodyText}" />
+                                <Label Grid.Column="1" Text="{Binding OwnerName}" Style="{StaticResource MutedText}" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <HorizontalStackLayout Spacing="8">
+                    <Button Text="Add offspring" Clicked="OnAddOffspringClicked" />
+                    <Button Text="Find offspring" Clicked="OnFindOffspringClicked" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

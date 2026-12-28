@@ -26,13 +26,13 @@
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Border Style="{StaticResource ListCard}" Margin="0,4">
-                        <Border.GestureRecognizers>
+                    <Grid Padding="0,12">
+                        <Grid.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnOwnerTapped"
                                                   CommandParameter="{Binding Id.Value}" />
-                        </Border.GestureRecognizers>
+                        </Grid.GestureRecognizers>
                         <Label Text="{Binding Name}" Style="{StaticResource ListTitle}" />
-                    </Border>
+                    </Grid>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>

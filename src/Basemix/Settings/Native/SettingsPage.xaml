@@ -5,23 +5,64 @@
              Title="Settings"
              BackgroundColor="{StaticResource PageBg}">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="12">
-            <Label Text="Interface" FontSize="20" FontAttributes="Bold" />
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Save" Clicked="OnSaveClicked" />
+    </ContentPage.ToolbarItems>
 
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="10">
+            <Label x:Name="SavedMessageLabel" TextColor="{StaticResource Success}" IsVisible="False" />
+            <Label x:Name="ErrorMessageLabel" TextColor="{StaticResource Danger}" IsVisible="False" />
+
+            <Label Text="Rattery" FontSize="20" FontAttributes="Bold" />
+            <Label Text="Rattery Name" Style="{StaticResource FormLabel}" />
+            <Entry x:Name="RatteryNameEntry" />
+            <Button Text="Manage death reasons" Clicked="OnDeathReasonsClicked" HorizontalOptions="Start" />
+
+            <Label Text="Age display" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
+            <Label Text="Show age in weeks up to (weeks). Set to 0 to always use months and years." Style="{StaticResource FormLabel}" />
+            <Entry x:Name="AgeWeeksEntry" Keyboard="Numeric" />
+
+            <Label Text="Pedigree" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
+            <Label Text="Footer text" Style="{StaticResource FormLabel}" />
+            <Entry x:Name="FooterEntry" />
+            <HorizontalStackLayout Spacing="8">
+                <CheckBox x:Name="ShowSexCheckBox" VerticalOptions="Center" />
+                <Label Text="Show rat sex" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <Label Text="PDF orientation" Style="{StaticResource FormLabel}" />
+            <Picker x:Name="OrientationPicker" />
+            <Label x:Name="FontLabel" Style="{StaticResource MutedText}" />
+
+            <Label Text="Photo" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
+            <Label Text="Max resolution (longest edge, px)" Style="{StaticResource FormLabel}" />
+            <Entry x:Name="PhotoMaxResEntry" Keyboard="Numeric" />
+            <HorizontalStackLayout Spacing="8">
+                <CheckBox x:Name="CompressCheckBox" VerticalOptions="Center" />
+                <Label Text="Compress photos" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <Label Text="Litter estimation" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
+            <Label Text="DOB days after pairing (minimum)" Style="{StaticResource FormLabel}" />
+            <Entry x:Name="MinBirthEntry" Keyboard="Numeric" />
+            <Label Text="DOB days after pairing (maximum)" Style="{StaticResource FormLabel}" />
+            <Entry x:Name="MaxBirthEntry" Keyboard="Numeric" />
+            <Label Text="Days after birth until fully weaned" Style="{StaticResource FormLabel}" />
+            <Entry x:Name="WeaningEntry" Keyboard="Numeric" />
+            <Label Text="Days after birth until sex separation" Style="{StaticResource FormLabel}" />
+            <Entry x:Name="SeparationEntry" Keyboard="Numeric" />
+            <Label Text="Days after birth until rehome" Style="{StaticResource FormLabel}" />
+            <Entry x:Name="RehomeEntry" Keyboard="Numeric" />
+
+            <Label Text="Interface" FontSize="20" FontAttributes="Bold" Margin="0,8,0,0" />
             <Border Style="{StaticResource ListCard}">
-                <VerticalStackLayout Spacing="10">
+                <VerticalStackLayout Spacing="8">
                     <Label Text="{Binding InterfaceStatus}" Style="{StaticResource BodyText}" />
                     <Label Text="{Binding UiChangeMessage}" Style="{StaticResource MutedText}" />
                     <Button Text="{Binding ToggleButtonText}" Clicked="OnToggleInterfaceClicked" />
-                    <Label Text="Applies next time you open Basemix. Your data is kept."
-                           Style="{StaticResource MutedText}" />
+                    <Label Text="Applies next time you open Basemix. Your data is kept." Style="{StaticResource MutedText}" />
                 </VerticalStackLayout>
             </Border>
-
-            <Label Text="More settings are coming to the new interface soon. Switch back to the classic interface to change them for now."
-                   Style="{StaticResource MutedText}"
-                   Margin="0,8,0,0" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>
