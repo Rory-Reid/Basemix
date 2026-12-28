@@ -82,4 +82,9 @@
         <DefineConstants>$(DefineConstants);HAS_MAUI</DefineConstants>
     </PropertyGroup>
 
+    <!-- Run R8 on Release Android builds so the DEX meets Google Play's code optimization thresholds -->
+    <PropertyGroup Condition="$(TargetFramework.Contains('-android')) and '$(Configuration)' == 'Release'">
+        <AndroidLinkTool>r8</AndroidLinkTool>
+    </PropertyGroup>
+
 </Project>
