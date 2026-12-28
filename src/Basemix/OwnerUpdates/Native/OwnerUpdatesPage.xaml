@@ -12,10 +12,12 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="14">
-            <Label x:Name="Missing"
-                   Text="No rat found."
-                   Style="{StaticResource MutedText}"
-                   IsVisible="False" />
+        <native:EmptyStateView x:Name="Missing"
+                               Title="Rat not found"
+                               Message="This rat may have been deleted or no longer exists."
+                               ActionText="Go back"
+                               ActionClicked="OnMissingBackClicked"
+                               IsVisible="False" />
 
             <VerticalStackLayout x:Name="Body" IsVisible="False" Spacing="14">
                 <Label Text="{Binding RatName}" Style="{StaticResource PageTitle}" />
@@ -29,19 +31,6 @@
                         StrokeShape="RoundRectangle 10">
                     <Label x:Name="ErrorMessageLabel"
                            TextColor="{StaticResource Danger}"
-                           FontSize="14"
-                           FontAttributes="Bold" />
-                </Border>
-
-                <Border x:Name="StatusMessageCard"
-                        IsVisible="False"
-                        BackgroundColor="#E8F5E9"
-                        Stroke="#C8E6C9"
-                        StrokeThickness="1"
-                        Padding="12,8"
-                        StrokeShape="RoundRectangle 10">
-                    <Label x:Name="StatusMessageLabel"
-                           TextColor="{StaticResource Success}"
                            FontSize="14"
                            FontAttributes="Bold" />
                 </Border>

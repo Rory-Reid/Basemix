@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
              x:Class="Basemix.Litters.Native.LitterProfilePage"
              Title="Litter"
              BackgroundColor="{StaticResource PageBg}">
@@ -14,12 +15,12 @@
     </ContentPage.ToolbarItems>
 
     <Grid Padding="16">
-        <Label x:Name="Missing"
-               Text="No litter found."
-               Style="{StaticResource MutedText}"
-               IsVisible="False"
-               HorizontalOptions="Center"
-               VerticalOptions="Center" />
+        <native:EmptyStateView x:Name="Missing"
+                               Title="Litter not found"
+                               Message="This litter may have been deleted or no longer exists."
+                               ActionText="Go back"
+                               ActionClicked="OnMissingBackClicked"
+                               IsVisible="False" />
 
         <ScrollView x:Name="Body" IsVisible="False">
             <VerticalStackLayout Spacing="14">

@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using Basemix.Services;
 using Basemix.Shared;
 using Basemix.Shared.Native;
@@ -23,21 +22,9 @@ public partial class ToolsPage : ContentPage
         {
             this.viewModel = ServiceHelper.GetRequiredService<ToolsViewModel>();
             await this.viewModel.InitializeAsync();
-            ConfirmationPresenter.Attach(this, this.viewModel);
         }
 
-        this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
-        this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
         this.Refresh();
-    }
-
-    private async void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(ConfirmingViewModel.PendingConfirmation) && this.viewModel?.PendingConfirmation == null)
-        {
-            await Task.Yield();
-            this.Refresh();
-        }
     }
 
     private void Refresh()
@@ -76,14 +63,27 @@ public partial class ToolsPage : ContentPage
     {
         if (this.viewModel != null)
         {
+            var previousError = this.viewModel.ErrorContext.LastError;
             await this.viewModel.ExportDb();
             this.Refresh();
+            if (string.IsNullOrEmpty(this.viewModel.ErrorContext.LastError) || this.viewModel.ErrorContext.LastError == previousError)
+            {
+                await ServiceHelper.GetRequiredService<IUserMessageService>().ShowSuccessAsync("Backup exported.");
+            }
         }
     }
 
     private void OnImportClicked(object? sender, EventArgs e) => this.viewModel?.OpenImport();
 
-    private void OnRecreateClicked(object? sender, EventArgs e) => this.viewModel?.RequestRecreateDatabase();
+    private async void OnRecreateClicked(object? sender, EventArgs e)
+    {
+        if (this.viewModel is { DangerZoneEnabled: true } vm && await this.ConfirmAsync(vm.RecreateDatabasePrompt))
+        {
+            await vm.RecreateDatabase();
+            this.Refresh();
+            await ServiceHelper.GetRequiredService<IUserMessageService>().ShowSuccessAsync("Database re-created.");
+        }
+    }
 
     private async void OnLoadClicked(object? sender, EventArgs e)
     {
@@ -94,12 +94,4 @@ public partial class ToolsPage : ContentPage
         }
     }
 
-    protected override void OnDisappearing()
-    {
-        base.OnDisappearing();
-        if (this.viewModel != null)
-        {
-            this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
-        }
-    }
 }

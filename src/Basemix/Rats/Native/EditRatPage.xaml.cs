@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using Basemix.Services;
 using Basemix.Shared;
 using Basemix.Shared.Native;
@@ -34,11 +33,9 @@ public partial class EditRatPage : ContentPage
                 this.viewModel.Id = id;
             }
 
-            ConfirmationPresenter.Attach(this, this.viewModel);
         }
         else if (!this.reloadOnReturn)
         {
-            this.Subscribe();
             return;
         }
 
@@ -47,8 +44,8 @@ public partial class EditRatPage : ContentPage
             return;
         }
 
-        this.Subscribe();
         this.reloadOnReturn = false;
+        var draft = isNew ? null : this.viewModel.RatForm;
         this.BindingContext = null;
         await Task.Run(() => this.viewModel.InitializeAsync());
 
@@ -57,6 +54,11 @@ public partial class EditRatPage : ContentPage
         if (!this.viewModel.RatLoaded)
         {
             return;
+        }
+
+        if (draft != null)
+        {
+            CopyDraft(draft, this.viewModel.RatForm);
         }
 
         this.loading = true;
@@ -87,25 +89,17 @@ public partial class EditRatPage : ContentPage
         this.NewLitterButton.IsEnabled = !this.viewModel.DisableCreateLitter;
     }
 
-    private void Subscribe()
+    private static void CopyDraft(RatForm from, RatForm to)
     {
-        if (this.viewModel == null)
-        {
-            return;
-        }
-
-        this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
-        this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
-    }
-
-    private async void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(ConfirmingViewModel.PendingConfirmation) && this.viewModel?.PendingConfirmation == null)
-        {
-            await Task.Yield();
-            this.RefreshPhoto();
-            this.RefreshOwner();
-        }
+        to.Name = from.Name;
+        to.DateOfBirth = from.DateOfBirth;
+        to.Dead = from.Dead;
+        to.DateOfDeath = from.DateOfDeath;
+        to.DeathReasonId = from.DeathReasonId;
+        to.Sex = from.Sex;
+        to.Variety = from.Variety;
+        to.Notes = from.Notes;
+        to.Owned = from.Owned;
     }
 
     private void RefreshPhoto()
@@ -151,12 +145,31 @@ public partial class EditRatPage : ContentPage
     {
         if (this.viewModel != null)
         {
+            var previousError = this.viewModel.ErrorContext.LastError;
             await this.viewModel.UploadPhoto();
             this.RefreshPhoto();
+            if (!string.IsNullOrEmpty(this.viewModel.ErrorContext.LastError) &&
+                this.viewModel.ErrorContext.LastError != previousError)
+            {
+                await ServiceHelper.GetRequiredService<IUserMessageService>()
+                    .ShowErrorAsync("Could not save the photo.");
+            }
         }
     }
 
-    private void OnRemovePhotoClicked(object? sender, EventArgs e) => this.viewModel?.RequestDeletePhoto();
+    private async void OnRemovePhotoClicked(object? sender, EventArgs e)
+    {
+        if (this.viewModel is { RatLoaded: true } vm && await this.ConfirmAsync(vm.DeletePhotoPrompt))
+        {
+            var previousError = vm.ErrorContext.LastError;
+            await vm.DeletePhoto();
+            this.RefreshPhoto();
+            if (!string.IsNullOrEmpty(vm.ErrorContext.LastError) && vm.ErrorContext.LastError != previousError)
+            {
+                await ServiceHelper.GetRequiredService<IUserMessageService>().ShowErrorAsync("Could not remove the photo.");
+            }
+        }
+    }
 
     private async void OnFindOwnerClicked(object? sender, EventArgs e)
     {
@@ -183,7 +196,14 @@ public partial class EditRatPage : ContentPage
         }
     }
 
-    private void OnRemoveOwnerClicked(object? sender, EventArgs e) => this.viewModel?.RequestRemoveOwner();
+    private async void OnRemoveOwnerClicked(object? sender, EventArgs e)
+    {
+        if (this.viewModel is { RatLoaded: true } vm && await this.ConfirmAsync(vm.RemoveOwnerPrompt))
+        {
+            await vm.RemoveOwner();
+            this.RefreshOwner();
+        }
+    }
 
     private void OnOwnerTapped(object? sender, TappedEventArgs e) => this.viewModel?.OpenOwnerEdit();
 
@@ -250,20 +270,20 @@ public partial class EditRatPage : ContentPage
         }
     }
 
-    private void OnDeleteClicked(object? sender, EventArgs e)
+    private async void OnDeleteClicked(object? sender, EventArgs e)
     {
-        if (this.viewModel is { RatLoaded: true })
+        if (this.viewModel is { RatLoaded: true } vm && await this.ConfirmAsync(vm.DeleteRatPrompt))
         {
-            this.viewModel.RequestDeleteRat();
+            await vm.DeleteRat();
         }
     }
 
-    protected override void OnDisappearing()
+
+    private async void OnMissingBackClicked(object? sender, EventArgs e)
     {
-        base.OnDisappearing();
-        if (this.viewModel != null)
+        if (Shell.Current.Navigation.NavigationStack.Count > 1)
         {
-            this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
+            await Shell.Current.GoToAsync("..");
         }
     }
 }

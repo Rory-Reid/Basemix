@@ -16,7 +16,6 @@ public partial class OwnerUpdatesPage : ContentPage
     public OwnerUpdatesPage()
     {
         this.InitializeComponent();
-        this.UpdateDateField.PropertyChanged += this.OnDateFieldPropertyChanged;
     }
 
     public string RatId { get; set; } = string.Empty;
@@ -33,26 +32,14 @@ public partial class OwnerUpdatesPage : ContentPage
                 this.viewModel.RatId = id;
             }
 
-            ConfirmationPresenter.Attach(this, this.viewModel);
         }
 
-        this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
-        this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
+        this.UpdateDateField.PropertyChanged -= this.OnDateFieldPropertyChanged;
+        this.UpdateDateField.PropertyChanged += this.OnDateFieldPropertyChanged;
         await Task.Run(() => this.viewModel.InitializeAsync());
         this.BindingContext = null;
         this.BindingContext = this.viewModel;
         this.ApplyState();
-    }
-
-    private async void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(ConfirmingViewModel.PendingConfirmation) && this.viewModel?.PendingConfirmation == null)
-        {
-            await Task.Yield();
-            this.BindingContext = null;
-            this.BindingContext = this.viewModel;
-            this.ApplyState();
-        }
     }
 
     private void ApplyState()
@@ -70,9 +57,6 @@ public partial class OwnerUpdatesPage : ContentPage
         this.ErrorMessageLabel.IsVisible = !string.IsNullOrEmpty(this.viewModel.ErrorMessage);
         this.ErrorMessageCard.IsVisible = this.ErrorMessageLabel.IsVisible;
 
-        this.StatusMessageLabel.Text = this.viewModel.StatusMessage;
-        this.StatusMessageLabel.IsVisible = !string.IsNullOrEmpty(this.viewModel.StatusMessage);
-        this.StatusMessageCard.IsVisible = this.StatusMessageLabel.IsVisible;
     }
 
     private void OnDateFieldPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -103,7 +87,8 @@ public partial class OwnerUpdatesPage : ContentPage
             await this.viewModel.AddUpdate();
         }
 
-        if (string.IsNullOrEmpty(this.viewModel.ErrorMessage))
+        var succeeded = string.IsNullOrEmpty(this.viewModel.ErrorMessage);
+        if (succeeded)
         {
             this.ResetForm();
         }
@@ -111,6 +96,20 @@ public partial class OwnerUpdatesPage : ContentPage
         this.BindingContext = null;
         this.BindingContext = this.viewModel;
         this.ApplyState();
+        if (succeeded)
+        {
+            await this.ShowOutcomeAsync();
+        }
+    }
+
+    private async Task ShowOutcomeAsync()
+    {
+        if (this.viewModel != null && string.IsNullOrEmpty(this.viewModel.ErrorMessage) &&
+            !string.IsNullOrEmpty(this.viewModel.StatusMessage))
+        {
+            await ServiceHelper.GetRequiredService<IUserMessageService>()
+                .ShowSuccessAsync(this.viewModel.StatusMessage);
+        }
     }
 
     private void OnCancelEditClicked(object? sender, EventArgs e)
@@ -153,7 +152,13 @@ public partial class OwnerUpdatesPage : ContentPage
         this.CancelEditButton.IsVisible = true;
     }
 
-    private void OnDeleteUpdateClicked(object? sender, EventArgs e)
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        this.UpdateDateField.PropertyChanged -= this.OnDateFieldPropertyChanged;
+    }
+
+    private async void OnDeleteUpdateClicked(object? sender, EventArgs e)
     {
         if (this.viewModel == null || sender is not Button { CommandParameter: long updateId })
         {
@@ -161,18 +166,21 @@ public partial class OwnerUpdatesPage : ContentPage
         }
 
         var update = this.viewModel.Updates.FirstOrDefault(u => u.Id.Value == updateId);
-        if (update != null)
+        if (update != null && await this.ConfirmAsync(this.viewModel.DeleteUpdatePrompt(update)))
         {
-            this.viewModel.RequestDeleteUpdate(update);
+            await this.viewModel.DeleteUpdate(update);
+            this.BindingContext = null;
+            this.BindingContext = this.viewModel;
+            this.ApplyState();
+            await this.ShowOutcomeAsync();
         }
     }
 
-    protected override void OnDisappearing()
+    private async void OnMissingBackClicked(object? sender, EventArgs e)
     {
-        base.OnDisappearing();
-        if (this.viewModel != null)
+        if (Shell.Current.Navigation.NavigationStack.Count > 1)
         {
-            this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
+            await Shell.Current.GoToAsync("..");
         }
     }
 }

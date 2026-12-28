@@ -27,7 +27,6 @@ public partial class EditOwnerPage : ContentPage
                 this.viewModel.Id = id;
             }
 
-            ConfirmationPresenter.Attach(this, this.viewModel);
             await Task.Run(() => this.viewModel.InitializeAsync());
             this.BindingContext = this.viewModel;
         }
@@ -44,11 +43,19 @@ public partial class EditOwnerPage : ContentPage
         }
     }
 
-    private void OnDeleteClicked(object? sender, EventArgs e)
+    private async void OnDeleteClicked(object? sender, EventArgs e)
     {
-        if (this.viewModel is { OwnerLoaded: true })
+        if (this.viewModel is { OwnerLoaded: true } vm && await this.ConfirmAsync(vm.DeletePrompt))
         {
-            this.viewModel.RequestDelete();
+            await vm.Delete();
+        }
+    }
+
+    private async void OnMissingBackClicked(object? sender, EventArgs e)
+    {
+        if (Shell.Current.Navigation.NavigationStack.Count > 1)
+        {
+            await Shell.Current.GoToAsync("..");
         }
     }
 }

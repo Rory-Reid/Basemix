@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using Basemix.Lib.Litters;
 using Basemix.Lib.Rats;
 using Basemix.Services;
@@ -33,11 +32,9 @@ public partial class EditLitterPage : ContentPage
                 this.viewModel.Id = id;
             }
 
-            ConfirmationPresenter.Attach(this, this.viewModel);
         }
         else if (!this.reloadOnReturn)
         {
-            this.Subscribe();
             return;
         }
 
@@ -46,8 +43,8 @@ public partial class EditLitterPage : ContentPage
             return;
         }
 
-        this.Subscribe();
         this.reloadOnReturn = false;
+        var draft = isNew ? null : SnapshotDraft(this.viewModel.Litter);
         this.BindingContext = null;
         await Task.Run(() => this.viewModel.InitializeAsync());
 
@@ -58,31 +55,32 @@ public partial class EditLitterPage : ContentPage
             return;
         }
 
+        if (draft != null)
+        {
+            ApplyDraft(draft, this.viewModel.Litter);
+        }
+
         this.BindingContext = this.viewModel;
         this.StillbornEntry.Text = this.viewModel.Litter.Stillborn.ToString();
         this.RefreshParents();
     }
 
-    private void Subscribe()
-    {
-        if (this.viewModel == null)
-        {
-            return;
-        }
+    private static LitterDraft SnapshotDraft(Litter litter) => new(
+        litter.Name,
+        litter.BredByMe,
+        litter.DateOfPairing,
+        litter.DateOfBirth,
+        litter.Stillborn,
+        litter.Notes);
 
-        this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
-        this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
-    }
-
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    private static void ApplyDraft(LitterDraft draft, Litter litter)
     {
-        if (e.PropertyName == nameof(ConfirmingViewModel.PendingConfirmation) &&
-            this.viewModel is { PendingConfirmation: null, LitterLoaded: true })
-        {
-            this.BindingContext = null;
-            this.BindingContext = this.viewModel;
-            this.RefreshParents();
-        }
+        litter.Name = draft.Name;
+        litter.BredByMe = draft.BredByMe;
+        litter.DateOfPairing = draft.DateOfPairing;
+        litter.DateOfBirth = draft.DateOfBirth;
+        litter.Stillborn = draft.Stillborn;
+        litter.Notes = draft.Notes;
     }
 
     private void RefreshParents()
@@ -124,9 +122,23 @@ public partial class EditLitterPage : ContentPage
         }
     }
 
-    private void OnRemoveDamClicked(object? sender, EventArgs e) => this.viewModel?.RequestRemoveParent(Sex.Doe);
+    private async void OnRemoveDamClicked(object? sender, EventArgs e)
+    {
+        if (this.viewModel is { LitterLoaded: true } vm && await this.ConfirmAsync(vm.RemoveParentPrompt(Sex.Doe)))
+        {
+            await vm.RemoveParent(Sex.Doe);
+            this.RefreshAfterMutation();
+        }
+    }
 
-    private void OnRemoveSireClicked(object? sender, EventArgs e) => this.viewModel?.RequestRemoveParent(Sex.Buck);
+    private async void OnRemoveSireClicked(object? sender, EventArgs e)
+    {
+        if (this.viewModel is { LitterLoaded: true } vm && await this.ConfirmAsync(vm.RemoveParentPrompt(Sex.Buck)))
+        {
+            await vm.RemoveParent(Sex.Buck);
+            this.RefreshAfterMutation();
+        }
+    }
 
     private async void OnAddDamClicked(object? sender, EventArgs e)
     {
@@ -187,11 +199,13 @@ public partial class EditLitterPage : ContentPage
         }
     }
 
-    private void OnRemoveOffspringClicked(object? sender, EventArgs e)
+    private async void OnRemoveOffspringClicked(object? sender, EventArgs e)
     {
-        if (sender is Button { CommandParameter: Offspring rat })
+        if (sender is Button { CommandParameter: Offspring rat } && this.viewModel is { LitterLoaded: true } vm &&
+            await this.ConfirmAsync(vm.RemoveOffspringPrompt(rat)))
         {
-            this.viewModel?.RequestRemoveOffspring(rat);
+            await vm.RemoveOffspring(rat);
+            this.RefreshAfterMutation();
         }
     }
 
@@ -236,20 +250,33 @@ public partial class EditLitterPage : ContentPage
         await this.viewModel.Save();
     }
 
-    private void OnDeleteClicked(object? sender, EventArgs e)
+    private void RefreshAfterMutation()
     {
-        if (this.viewModel is { LitterLoaded: true })
+        if (this.viewModel == null)
         {
-            this.viewModel.RequestDeleteLitter();
+            return;
+        }
+
+        this.BindingContext = null;
+        this.BindingContext = this.viewModel;
+        this.RefreshParents();
+    }
+
+    private async void OnDeleteClicked(object? sender, EventArgs e)
+    {
+        if (this.viewModel is { LitterLoaded: true } vm && await this.ConfirmAsync(vm.DeleteLitterPrompt))
+        {
+            await vm.Delete();
         }
     }
 
-    protected override void OnDisappearing()
+    private async void OnMissingBackClicked(object? sender, EventArgs e)
     {
-        base.OnDisappearing();
-        if (this.viewModel != null)
+        if (Shell.Current.Navigation.NavigationStack.Count > 1)
         {
-            this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
+            await Shell.Current.GoToAsync("..");
         }
     }
 }
+
+public record LitterDraft(string? Name, bool BredByMe, DateOnly? DateOfPairing, DateOnly? DateOfBirth, int Stillborn, string? Notes);

@@ -114,19 +114,22 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel
         this.Nav.Back();
     }
 
-    public void RequestDeleteRat()
+    public ConfirmationPrompt DeleteRatPrompt
     {
-        var name = string.IsNullOrWhiteSpace(this.RatForm.Name)
-            ? "this rat"
-            : $"\"{this.RatForm.Name}\"";
-        this.RequestConfirmation(
-            new ConfirmationPrompt(
+        get
+        {
+            var name = string.IsNullOrWhiteSpace(this.RatForm.Name)
+                ? "this rat"
+                : $"\"{this.RatForm.Name}\"";
+            return new ConfirmationPrompt(
                 "Delete rat?",
                 $"This will permanently delete {name}, including their owner updates. They will also be removed " +
                 "as a parent from any litters. The litters and their offspring will be kept. This cannot be undone.",
-                "Delete rat"),
-            this.DeleteRat);
+                "Delete rat");
+        }
     }
+
+    public void RequestDeleteRat() => this.RequestConfirmation(this.DeleteRatPrompt, this.DeleteRat);
 
     public async Task DeleteRat()
     {
@@ -182,33 +185,33 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel
         await this.Rat.SetOwner(this.Repository, result);
     }
 
-    public void RequestRemoveOwner()
+    public ConfirmationPrompt RemoveOwnerPrompt
     {
-        var owner = string.IsNullOrWhiteSpace(this.Rat.OwnerName)
-            ? "this owner"
-            : $"\"{this.Rat.OwnerName}\"";
-        this.RequestConfirmation(
-            new ConfirmationPrompt(
+        get
+        {
+            var owner = string.IsNullOrWhiteSpace(this.Rat.OwnerName)
+                ? "this owner"
+                : $"\"{this.Rat.OwnerName}\"";
+            return new ConfirmationPrompt(
                 "Remove owner?",
                 $"This will remove {owner} from this rat. The owner's record will be kept.",
-                "Remove owner"),
-            this.RemoveOwner);
+                "Remove owner");
+        }
     }
+
+    public void RequestRemoveOwner() => this.RequestConfirmation(this.RemoveOwnerPrompt, this.RemoveOwner);
 
     public async Task RemoveOwner()
     {
         await this.Rat.RemoveOwner(this.Repository);
     }
 
-    public void RequestDeletePhoto()
-    {
-        this.RequestConfirmation(
-            new ConfirmationPrompt(
-                "Remove photo?",
-                "This will permanently remove this rat's photo. This cannot be undone.",
-                "Remove photo"),
-            this.DeletePhoto);
-    }
+    public ConfirmationPrompt DeletePhotoPrompt => new(
+        "Remove photo?",
+        "This will permanently remove this rat's photo. This cannot be undone.",
+        "Remove photo");
+
+    public void RequestDeletePhoto() => this.RequestConfirmation(this.DeletePhotoPrompt, this.DeletePhoto);
 
     public async Task UploadPhoto()
     {

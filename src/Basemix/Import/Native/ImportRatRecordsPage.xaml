@@ -84,11 +84,6 @@
                             <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE161;" Size="18" Color="White" />
                         </Button.ImageSource>
                     </Button>
-                    <Label x:Name="ImportedLabel"
-                           Text="Imported! You can now view the rats and litters in the Rats and Litters pages."
-                           TextColor="{StaticResource Success}"
-                           FontSize="14"
-                           IsVisible="False" />
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>

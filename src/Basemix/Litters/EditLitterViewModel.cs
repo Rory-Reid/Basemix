@@ -164,16 +164,13 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel
         this.Nav.Back();
     }
 
-    public void RequestDeleteLitter()
-    {
-        this.RequestConfirmation(
-            new ConfirmationPrompt(
-                "Delete litter?",
-                $"This will permanently delete {this.LitterName()}. Any offspring will be kept but will no " +
-                "longer be attached to this litter. This cannot be undone.",
-                "Delete litter"),
-            this.Delete);
-    }
+    public ConfirmationPrompt DeleteLitterPrompt => new(
+        "Delete litter?",
+        $"This will permanently delete {this.LitterName()}. Any offspring will be kept but will no " +
+        "longer be attached to this litter. This cannot be undone.",
+        "Delete litter");
+
+    public void RequestDeleteLitter() => this.RequestConfirmation(this.DeleteLitterPrompt, this.Delete);
 
     public async Task Delete()
     {
@@ -181,7 +178,7 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel
         this.Nav.NavigateTo("/litters");
     }
 
-    public void RequestRemoveParent(Sex sex)
+    public ConfirmationPrompt RemoveParentPrompt(Sex sex)
     {
         var (role, name) = sex switch
         {
@@ -190,24 +187,26 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel
             _ => throw new ArgumentOutOfRangeException(nameof(sex))
         };
         var parent = string.IsNullOrWhiteSpace(name) ? $"the {role}" : $"\"{name}\"";
-        this.RequestConfirmation(
-            new ConfirmationPrompt(
-                $"Remove {role}?",
-                $"This will remove {parent} as the {role} of this litter. The rat itself will not be deleted.",
-                $"Remove {role}"),
-            () => this.RemoveParent(sex));
+        return new ConfirmationPrompt(
+            $"Remove {role}?",
+            $"This will remove {parent} as the {role} of this litter. The rat itself will not be deleted.",
+            $"Remove {role}");
     }
 
-    public void RequestRemoveOffspring(Offspring rat)
+    public void RequestRemoveParent(Sex sex) =>
+        this.RequestConfirmation(this.RemoveParentPrompt(sex), () => this.RemoveParent(sex));
+
+    public ConfirmationPrompt RemoveOffspringPrompt(Offspring rat)
     {
         var name = string.IsNullOrWhiteSpace(rat.Name) ? "this offspring" : $"\"{rat.Name}\"";
-        this.RequestConfirmation(
-            new ConfirmationPrompt(
-                "Remove from litter?",
-                $"This will remove {name} from this litter. The rat itself will not be deleted.",
-                "Remove from litter"),
-            () => this.RemoveOffspring(rat));
+        return new ConfirmationPrompt(
+            "Remove from litter?",
+            $"This will remove {name} from this litter. The rat itself will not be deleted.",
+            "Remove from litter");
     }
+
+    public void RequestRemoveOffspring(Offspring rat) =>
+        this.RequestConfirmation(this.RemoveOffspringPrompt(rat), () => this.RemoveOffspring(rat));
 
     public async Task RemoveOffspring(Offspring rat)
     {

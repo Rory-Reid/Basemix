@@ -104,16 +104,17 @@ public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewMode
         await this.LoadUpdates();
     }
 
-    public void RequestDeleteUpdate(OwnerUpdate update)
+    public ConfirmationPrompt DeleteUpdatePrompt(OwnerUpdate update)
     {
         var when = update.Date is { } date ? $" dated {date.ToLocalizedString()}" : string.Empty;
-        this.RequestConfirmation(
-            new ConfirmationPrompt(
-                "Delete update?",
-                $"This will permanently delete this owner update{when}. This cannot be undone.",
-                "Delete update"),
-            () => this.DeleteUpdate(update));
+        return new ConfirmationPrompt(
+            "Delete update?",
+            $"This will permanently delete this owner update{when}. This cannot be undone.",
+            "Delete update");
     }
+
+    public void RequestDeleteUpdate(OwnerUpdate update) =>
+        this.RequestConfirmation(this.DeleteUpdatePrompt(update), () => this.DeleteUpdate(update));
 
     public async Task DeleteUpdate(OwnerUpdate update)
     {

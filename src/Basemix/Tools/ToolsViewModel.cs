@@ -35,6 +35,13 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
         this.Nav.NavigateTo("/import/ratrecords");
     }
 
+    public ConfirmationPrompt RecreateDatabasePrompt => new(
+        "Delete and re-create database?",
+        "This will permanently delete your database, including all rats, litters, owners and settings, " +
+        "and create a new empty database. Any photos stored alongside it will also be deleted. " +
+        "This cannot be undone. Export a backup first if you might need your data.",
+        "Delete database");
+
     public void RequestRecreateDatabase()
     {
         if (!File.Exists(this.DbPath) || !this.DangerZoneEnabled)
@@ -42,17 +49,10 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
             return;
         }
 
-        this.RequestConfirmation(
-            new ConfirmationPrompt(
-                "Delete and re-create database?",
-                "This will permanently delete your database, including all rats, litters, owners and settings, " +
-                "and create a new empty database. Any photos stored alongside it will also be deleted. " +
-                "This cannot be undone. Export a backup first if you might need your data.",
-                "Delete database"),
-            this.RecreateDatabase);
+        this.RequestConfirmation(this.RecreateDatabasePrompt, this.RecreateDatabase);
     }
 
-    private Task RecreateDatabase()
+    public Task RecreateDatabase()
     {
         var mediaDbPath = BasemixData.GetDbFilePath(BasemixData.MediaDbName);
 

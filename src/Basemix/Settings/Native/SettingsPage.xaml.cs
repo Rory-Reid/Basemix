@@ -1,5 +1,6 @@
 using Basemix.Lib.Pedigrees;
 using Basemix.Services;
+using Basemix.Shared;
 using Basemix.Shared.Native;
 
 namespace Basemix.Settings.Native;
@@ -38,7 +39,6 @@ public partial class SettingsPage : ContentPage
             this.viewModel = ServiceHelper.GetRequiredService<SettingsViewModel>();
             await this.viewModel.InitializeAsync();
             this.BindingContext = this.viewModel;
-            ConfirmationPresenter.Attach(this, this.viewModel);
         }
 
         this.Populate();
@@ -75,7 +75,6 @@ public partial class SettingsPage : ContentPage
             return;
         }
 
-        this.SavedMessageLabel.IsVisible = false;
         this.ErrorMessageLabel.IsVisible = false;
 
         if (!this.TryReadInt(this.AgeWeeksEntry.Text, out var weeks) ||
@@ -107,8 +106,7 @@ public partial class SettingsPage : ContentPage
 
         if (await this.viewModel.SaveAsync())
         {
-            this.SavedMessageLabel.Text = "Settings saved.";
-            this.SavedMessageLabel.IsVisible = true;
+            await ServiceHelper.GetRequiredService<IUserMessageService>().ShowSuccessAsync("Settings saved.");
         }
         else
         {
@@ -125,8 +123,11 @@ public partial class SettingsPage : ContentPage
         this.viewModel?.Nav.NavigateTo("/settings/death-reasons");
     }
 
-    private void OnToggleInterfaceClicked(object? sender, EventArgs e)
+    private async void OnToggleInterfaceClicked(object? sender, EventArgs e)
     {
-        this.viewModel?.RequestToggleUi();
+        if (this.viewModel != null && await this.ConfirmAsync(this.viewModel.ToggleUiPrompt))
+        {
+            await this.viewModel.ToggleUiAsync();
+        }
     }
 }

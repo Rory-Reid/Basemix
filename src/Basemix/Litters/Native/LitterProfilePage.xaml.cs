@@ -187,4 +187,12 @@ public partial class LitterProfilePage : ContentPage
             this.Refresh();
         }
     }
+
+    private async void OnMissingBackClicked(object? sender, EventArgs e)
+    {
+        if (Shell.Current.Navigation.NavigationStack.Count > 1)
+        {
+            await Shell.Current.GoToAsync("..");
+        }
+    }
 }

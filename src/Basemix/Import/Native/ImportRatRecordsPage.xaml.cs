@@ -1,4 +1,5 @@
 using Basemix.Services;
+using Basemix.Shared;
 
 namespace Basemix.Import.Native;
 
@@ -51,7 +52,6 @@ public partial class ImportRatRecordsPage : ContentPage
         this.ProblemsList.BindingContext = vm;
 
         this.ImportSection.IsVisible = vm.LoadedData != null;
-        this.ImportedLabel.IsVisible = vm.Imported;
     }
 
     private async void OnLoadClicked(object? sender, EventArgs e)
@@ -75,9 +75,11 @@ public partial class ImportRatRecordsPage : ContentPage
         this.ImportButton.IsEnabled = false;
         this.LoadErrorLabel.IsVisible = false;
         this.viewModel.OwnerName = this.OwnerNameEntry.Text;
+        var imported = false;
         try
         {
             await this.viewModel.Import();
+            imported = this.viewModel.Imported;
         }
         catch (Exception ex)
         {
@@ -90,5 +92,9 @@ public partial class ImportRatRecordsPage : ContentPage
         }
 
         this.Refresh();
+        if (imported)
+        {
+            await ServiceHelper.GetRequiredService<IUserMessageService>().ShowSuccessAsync("Import complete.");
+        }
     }
 }

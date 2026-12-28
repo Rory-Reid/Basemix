@@ -98,20 +98,6 @@ public partial class RatProfilePage : ContentPage
         this.NoPedigree.IsVisible = !vm.PedigreeLoaded;
         this.PedigreeSection.IsVisible = vm.PedigreeLoaded;
 
-        if (vm.ExportSuccess is true)
-        {
-            this.ExportMessage.Text = "Export successful!";
-            this.ExportMessage.IsVisible = true;
-        }
-        else if (vm.ExportSuccess is false)
-        {
-            this.ExportMessage.Text = "Export failed! Check the Tools page for the error details.";
-            this.ExportMessage.IsVisible = true;
-        }
-        else
-        {
-            this.ExportMessage.IsVisible = false;
-        }
     }
 
     private void SetRow(Grid row, Label label, string? text, bool visible)
@@ -173,6 +159,13 @@ public partial class RatProfilePage : ContentPage
         if (sender is Button { CommandParameter: long ratId })
         {
             this.viewModel?.OpenRatProfile(ratId);
+        }
+    }
+    private async void OnMissingBackClicked(object? sender, EventArgs e)
+    {
+        if (Shell.Current.Navigation.NavigationStack.Count > 1)
+        {
+            await Shell.Current.GoToAsync("..");
         }
     }
 }

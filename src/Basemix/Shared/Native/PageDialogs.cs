@@ -1,0 +1,9 @@
+using Basemix.Shared;
+
+namespace Basemix.Shared.Native;
+
+public static class PageDialogs
+{
+    public static Task<bool> ConfirmAsync(this Page page, ConfirmationPrompt prompt) =>
+        page.DisplayAlertAsync(prompt.Title, prompt.Message, prompt.ConfirmText, prompt.CancelText);
+}

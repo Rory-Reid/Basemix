@@ -92,4 +92,12 @@ public partial class OwnerProfilePage : ContentPage
             await Launcher.Default.OpenAsync($"tel:{phone}");
         }
     }
+
+    private async void OnMissingBackClicked(object? sender, EventArgs e)
+    {
+        if (Shell.Current.Navigation.NavigationStack.Count > 1)
+        {
+            await Shell.Current.GoToAsync("..");
+        }
+    }
 }

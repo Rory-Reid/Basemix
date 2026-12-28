@@ -22,12 +22,12 @@
     </ContentPage.ToolbarItems>
 
     <Grid Padding="16">
-        <Label x:Name="Missing"
-               Text="No rat found."
-               Style="{StaticResource MutedText}"
-               IsVisible="False"
-               HorizontalOptions="Center"
-               VerticalOptions="Center" />
+        <native:EmptyStateView x:Name="Missing"
+                               Title="Rat not found"
+                               Message="This rat may have been deleted or no longer exists."
+                               ActionText="Go back"
+                               ActionClicked="OnMissingBackClicked"
+                               IsVisible="False" />
 
         <ScrollView x:Name="Body" IsVisible="False">
             <VerticalStackLayout Spacing="16" Padding="0,0,0,16">
@@ -173,7 +173,6 @@
                             </Button.ImageSource>
                         </Button>
                     </Grid>
-                    <Label x:Name="ExportMessage" IsVisible="False" Style="{StaticResource BodyText}" />
                     <Label x:Name="NoPedigree"
                            Text="No pedigree is available for this rat yet."
                            Style="{StaticResource MutedText}" />

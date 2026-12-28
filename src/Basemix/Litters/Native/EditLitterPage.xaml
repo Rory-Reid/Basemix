@@ -15,12 +15,12 @@
     </ContentPage.ToolbarItems>
 
     <Grid Padding="16">
-        <Label x:Name="Missing"
-               Text="No litter found."
-               Style="{StaticResource MutedText}"
-               IsVisible="False"
-               HorizontalOptions="Center"
-               VerticalOptions="Center" />
+        <native:EmptyStateView x:Name="Missing"
+                               Title="Litter not found"
+                               Message="This litter may have been deleted or no longer exists."
+                               ActionText="Go back"
+                               ActionClicked="OnMissingBackClicked"
+                               IsVisible="False" />
 
         <ScrollView x:Name="Body" IsVisible="False">
         <VerticalStackLayout Padding="0" Spacing="14">

@@ -82,22 +82,29 @@ public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel
         }
     }
 
-    public void RequestToggleUi()
+    public ConfirmationPrompt ToggleUiPrompt
+    {
+        get
+        {
+            var target = this.UsingNewUi ? UiMode.Classic : UiMode.Native;
+            var targetName = target == UiMode.Native ? "the new interface" : "the classic interface";
+            return new ConfirmationPrompt(
+                target == UiMode.Native ? "Switch to the new interface?" : "Switch back to the classic interface?",
+                $"Basemix will use {targetName} the next time you open the app. Your data is kept.",
+                "Switch");
+        }
+    }
+
+    public void RequestToggleUi() => this.RequestConfirmation(this.ToggleUiPrompt, this.ToggleUiAsync);
+
+    public Task ToggleUiAsync()
     {
         var target = this.UsingNewUi ? UiMode.Classic : UiMode.Native;
         var targetName = target == UiMode.Native ? "the new interface" : "the classic interface";
-        this.RequestConfirmation(
-            new ConfirmationPrompt(
-                target == UiMode.Native ? "Switch to the new interface?" : "Switch back to the classic interface?",
-                $"Basemix will use {targetName} the next time you open the app. Your data is kept.",
-                "Switch"),
-            async () =>
-            {
-                this.UiModeStore.Set(target);
-                this.UsingNewUi = target == UiMode.Native;
-                this.UiChangeMessage = $"Interface changed. Close and reopen Basemix to use {targetName}.";
-                await Task.CompletedTask;
-            });
+        this.UiModeStore.Set(target);
+        this.UsingNewUi = target == UiMode.Native;
+        this.UiChangeMessage = $"Interface changed. Close and reopen Basemix to use {targetName}.";
+        return Task.CompletedTask;
     }
 
     public bool ValidateSettings()

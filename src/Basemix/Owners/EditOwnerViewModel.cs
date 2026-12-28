@@ -32,19 +32,22 @@ public class EditOwnerViewModel : ConfirmingViewModel, IInitializableViewModel
         this.Nav.Back();
     }
 
-    public void RequestDelete()
+    public ConfirmationPrompt DeletePrompt
     {
-        var name = string.IsNullOrWhiteSpace(this.Owner.Name)
-            ? "this owner"
-            : $"\"{this.Owner.Name}\"";
-        this.RequestConfirmation(
-            new ConfirmationPrompt(
+        get
+        {
+            var name = string.IsNullOrWhiteSpace(this.Owner.Name)
+                ? "this owner"
+                : $"\"{this.Owner.Name}\"";
+            return new ConfirmationPrompt(
                 "Delete owner?",
                 $"This will permanently delete {name}. Any rats owned by them will be kept but will no " +
                 "longer have an owner. This cannot be undone.",
-                "Delete owner"),
-            this.Delete);
+                "Delete owner");
+        }
     }
+
+    public void RequestDelete() => this.RequestConfirmation(this.DeletePrompt, this.Delete);
 
     public async Task Delete()
     {

@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using Basemix.Lib.Settings.Persistence;
 using Basemix.Services;
 using Basemix.Shared;
@@ -23,26 +22,13 @@ public partial class DeathReasonsPage : ContentPage
         if (this.viewModel == null)
         {
             this.viewModel = ServiceHelper.GetRequiredService<DeathReasonsViewModel>();
-            ConfirmationPresenter.Attach(this, this.viewModel);
         }
-
-        this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
-        this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
 
         this.loading = true;
         this.ShowHiddenSwitch.IsToggled = this.viewModel.ShowHidden;
         this.loading = false;
         await this.viewModel.LoadReasons();
         this.Refresh();
-    }
-
-    private async void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(ConfirmingViewModel.PendingConfirmation) && this.viewModel?.PendingConfirmation == null)
-        {
-            await Task.Yield();
-            this.Refresh();
-        }
     }
 
     private void Refresh()
@@ -55,8 +41,6 @@ public partial class DeathReasonsPage : ContentPage
         var vm = this.viewModel;
         this.ErrorMessageLabel.Text = vm.ErrorMessage;
         this.ErrorMessageLabel.IsVisible = !string.IsNullOrEmpty(vm.ErrorMessage);
-        this.StatusMessageLabel.Text = vm.StatusMessage;
-        this.StatusMessageLabel.IsVisible = !string.IsNullOrEmpty(vm.StatusMessage);
 
         this.ReasonsCollectionView.ItemsSource = vm.Reasons
             .Select(reason => new DeathReasonRow(reason))
@@ -65,6 +49,15 @@ public partial class DeathReasonsPage : ContentPage
 
     private static DeathReasonRow? RowFromSender(object? sender) =>
         sender is Button { CommandParameter: DeathReasonRow row } ? row : null;
+
+    private async Task ShowOutcomeAsync()
+    {
+        if (this.viewModel != null && string.IsNullOrEmpty(this.viewModel.ErrorMessage) &&
+            !string.IsNullOrEmpty(this.viewModel.StatusMessage))
+        {
+            await ServiceHelper.GetRequiredService<IUserMessageService>().ShowSuccessAsync(this.viewModel.StatusMessage);
+        }
+    }
 
     private async void OnAddClicked(object? sender, EventArgs e)
     {
@@ -82,6 +75,7 @@ public partial class DeathReasonsPage : ContentPage
         }
 
         this.Refresh();
+        await this.ShowOutcomeAsync();
     }
 
     private async void OnRenameClicked(object? sender, EventArgs e)
@@ -109,13 +103,17 @@ public partial class DeathReasonsPage : ContentPage
         this.viewModel.EditingReason = newName;
         await this.viewModel.SaveRename();
         this.Refresh();
+        await this.ShowOutcomeAsync();
     }
 
-    private void OnDeleteClicked(object? sender, EventArgs e)
+    private async void OnDeleteClicked(object? sender, EventArgs e)
     {
-        if (this.viewModel != null && RowFromSender(sender) is { } row)
+        if (this.viewModel != null && RowFromSender(sender) is { } row &&
+            await this.ConfirmAsync(this.viewModel.DeleteReasonPrompt(row.Source)))
         {
-            this.viewModel.RequestDeleteReason(row.Source);
+            await this.viewModel.DeleteReason(row.Source);
+            this.Refresh();
+            await this.ShowOutcomeAsync();
         }
     }
 
@@ -136,6 +134,7 @@ public partial class DeathReasonsPage : ContentPage
         }
 
         this.Refresh();
+        await this.ShowOutcomeAsync();
     }
 
     private async void OnShowHiddenToggled(object? sender, ToggledEventArgs e)
@@ -150,14 +149,6 @@ public partial class DeathReasonsPage : ContentPage
         this.Refresh();
     }
 
-    protected override void OnDisappearing()
-    {
-        base.OnDisappearing();
-        if (this.viewModel != null)
-        {
-            this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
-        }
-    }
 }
 
 public class DeathReasonRow

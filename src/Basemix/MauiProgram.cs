@@ -46,6 +46,7 @@ namespace Basemix
 #endif
             builder.Services.AddBasemix();
             builder.Services.AddSingleton<IFileService, MauiFileService>();
+            builder.Services.AddSingleton<IUserMessageService, MauiUserMessageService>();
             builder.Services.AddSingleton<IUiModeStore, MauiUiModeStore>();
             builder.Services.AddSingleton<INavigator, ShellNavigator>();
             builder.Services.AddSingleton<IPickerService, MauiPickerService>();

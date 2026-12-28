@@ -13,10 +13,6 @@
                        FontSize="14"
                        FontAttributes="Bold"
                        IsVisible="False" />
-                <Label x:Name="StatusMessageLabel"
-                       TextColor="{StaticResource Success}"
-                       FontSize="14"
-                       IsVisible="False" />
             </VerticalStackLayout>
 
             <Border Style="{StaticResource Card}">

@@ -147,6 +147,11 @@ public class DeathReasonsViewModel : ConfirmingViewModel, IInitializableViewMode
         await this.LoadReasons();
     }
 
+    public ConfirmationPrompt DeleteReasonPrompt(DeathReason reason) => new(
+        "Delete death reason?",
+        $"This will permanently delete the custom death reason \"{reason.Reason}\". This cannot be undone.",
+        "Delete reason");
+
     public void RequestDeleteReason(DeathReason reason)
     {
         if (reason.IsBuiltin)
@@ -154,12 +159,7 @@ public class DeathReasonsViewModel : ConfirmingViewModel, IInitializableViewMode
             return;
         }
 
-        this.RequestConfirmation(
-            new ConfirmationPrompt(
-                "Delete death reason?",
-                $"This will permanently delete the custom death reason \"{reason.Reason}\". This cannot be undone.",
-                "Delete reason"),
-            () => this.DeleteReason(reason));
+        this.RequestConfirmation(this.DeleteReasonPrompt(reason), () => this.DeleteReason(reason));
     }
 
     public async Task DeleteReason(DeathReason reason)
