@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
              x:Class="Basemix.Rats.Native.RatsPage"
              Title="Rats"
              BackgroundColor="{StaticResource PageBg}">
@@ -9,7 +10,7 @@
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Add" Clicked="OnAddClicked">
             <ToolbarItem.IconImageSource>
-                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="22" Color="White" />
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="22" Color="{StaticResource OnPrimary}" />
             </ToolbarItem.IconImageSource>
         </ToolbarItem>
     </ContentPage.ToolbarItems>
@@ -24,6 +25,7 @@
             <HorizontalStackLayout Spacing="4">
                 <Switch x:Name="HideDeceasedSwitch"
                         IsToggled="{Binding HideDeceased, Mode=OneWay}"
+                        SemanticProperties.Description="Hide deceased"
                         Toggled="OnFilterChanged"
                         VerticalOptions="Center" />
                 <Label Text="Hide deceased" VerticalOptions="Center" Style="{StaticResource BodyText}" FontSize="14" />
@@ -31,6 +33,7 @@
             <HorizontalStackLayout Grid.Column="1" Spacing="4">
                 <Switch x:Name="HideUnownedSwitch"
                         IsToggled="{Binding HideUnowned, Mode=OneWay}"
+                        SemanticProperties.Description="Hide unowned"
                         Toggled="OnFilterChanged"
                         VerticalOptions="Center" />
                 <Label Text="Hide unowned" VerticalOptions="Center" Style="{StaticResource BodyText}" FontSize="14" />
@@ -62,7 +65,7 @@
                                    LineBreakMode="TailTruncation" />
                             <Label Grid.Column="1"
                                    Grid.RowSpan="2"
-                                   Text="&#xE5CC;"
+                                   Text="{x:Static shared:Icons.ChevronRight}"
                                    FontFamily="MaterialIcons"
                                    FontSize="20"
                                    TextColor="{StaticResource TextSecondary}"

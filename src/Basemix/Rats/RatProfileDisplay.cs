@@ -1,4 +1,5 @@
 using Basemix.Lib.Rats;
+using Basemix.Shared;
 
 namespace Basemix.Rats;
 
@@ -8,15 +9,11 @@ namespace Basemix.Rats;
 /// </summary>
 public sealed record RatProfileDisplay
 {
-    public const string OwnerLinkColour = "#0692AA";
-    public const string DefaultTextColour = "#1C1C1E";
-
     public static RatProfileDisplay Empty { get; } = new();
 
     public bool HasPhoto { get; init; }
     public bool ShowMissingPhoto { get; init; }
     public string OwnerText { get; init; } = string.Empty;
-    public string OwnerTextColour { get; init; } = DefaultTextColour;
     public bool CanOpenOwner { get; init; }
     public bool ShowOwnerUpdates { get; init; }
     public string? SexText { get; init; }
@@ -63,13 +60,12 @@ public sealed record RatProfileDisplay
             HasPhoto = hasPhoto,
             ShowMissingPhoto = photoMissing,
             OwnerText = ownerText,
-            OwnerTextColour = hasOwner ? OwnerLinkColour : DefaultTextColour,
             CanOpenOwner = hasOwner,
             ShowOwnerUpdates = hasOwner || !rat.Owned,
             SexText = rat.Sex?.ToString(),
-            DateOfBirthText = FormatDate(rat.DateOfBirth),
+            DateOfBirthText = DateDisplay.FormatDate(rat.DateOfBirth),
             AgeText = ageText,
-            DateOfDeathText = FormatDate(rat.DateOfDeath),
+            DateOfDeathText = DateDisplay.FormatDate(rat.DateOfDeath),
             CauseOfDeathText = rat.DeathReason?.Reason,
             VarietyText = rat.Variety,
             NotesText = rat.Notes,
@@ -78,6 +74,4 @@ public sealed record RatProfileDisplay
             ShowPedigree = pedigreeLoaded
         };
     }
-
-    private static string? FormatDate(DateOnly? date) => date?.ToString("d MMM yyyy");
 }

@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
              x:Class="Basemix.OwnerUpdates.Native.OwnerUpdatesPage"
              Title="Owner updates"
              BackgroundColor="{StaticResource PageBg}">
@@ -17,45 +18,33 @@
             <VerticalStackLayout Padding="0,0,0,16" Spacing="14">
                 <Label Text="{Binding RatDisplayName}" Style="{StaticResource PageTitle}" />
 
-                <Border IsVisible="{Binding HasError}"
-                        BackgroundColor="#FDECEC"
-                        Stroke="#F5C2C2"
-                        StrokeThickness="1"
-                        Padding="12,8"
-                        StrokeShape="RoundRectangle 10">
+                <Border Style="{StaticResource StatusBanner}"
+                        IsVisible="{Binding HasError}">
                     <Label Text="{Binding ErrorMessage}"
-                           TextColor="{StaticResource Danger}"
-                           FontSize="14"
-                           FontAttributes="Bold" />
+                           Style="{StaticResource StatusBannerText}" />
                 </Border>
 
                 <Border Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="{Binding FormHeader}" Style="{StaticResource SectionHeader}" />
 
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="Date (optional)" Style="{StaticResource FormLabel}" />
+                        <native:FormField Label="Date (optional)">
                             <native:NullableDateField Date="{Binding FormDate, Mode=TwoWay}" />
-                        </VerticalStackLayout>
+                        </native:FormField>
 
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="Update" Style="{StaticResource FormLabel}" />
+                        <native:FormField Label="Update">
                             <Editor Text="{Binding FormText, Mode=TwoWay}"
                                     HeightRequest="110"
                                     Placeholder="Write an update..." />
-                        </VerticalStackLayout>
+                        </native:FormField>
 
                         <HorizontalStackLayout Spacing="8">
                             <Button Text="{Binding SaveButtonText}"
-                                    BackgroundColor="{StaticResource Primary}"
-                                    TextColor="White"
-                                    CornerRadius="10"
-                                    Padding="14,10"
-                                    FontSize="14"
+                                    Style="{StaticResource PrimaryButton}"
                                     ContentLayout="Left,6"
                                     Clicked="OnSaveUpdateClicked">
                                 <Button.ImageSource>
-                                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE161;" Size="18" Color="White" />
+                                    <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Save}" Size="18" Color="{StaticResource OnPrimary}" />
                                 </Button.ImageSource>
                             </Button>
                             <Button Text="Cancel"
@@ -84,16 +73,17 @@
                                                LineBreakMode="WordWrap" />
                                     </VerticalStackLayout>
                                     <HorizontalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Start">
-                                        <Button Text="&#xE3C9;"
-                                                Style="{StaticResource IconButton}"
-                                                FontSize="20"
-                                                Clicked="OnEditUpdateClicked"
-                                                CommandParameter="{Binding Id}" />
-                                        <Button Text="&#xE872;"
-                                                Style="{StaticResource DangerIconButton}"
-                                                FontSize="20"
-                                                Clicked="OnDeleteUpdateClicked"
-                                                CommandParameter="{Binding Id}" />
+                                        <native:IconButton Glyph="{x:Static shared:Icons.Edit}"
+                                                           Description="Edit update"
+                                                           IconSize="20"
+                                                           Clicked="OnEditUpdateClicked"
+                                                           CommandParameter="{Binding Id}" />
+                                        <native:IconButton Glyph="{x:Static shared:Icons.Delete}"
+                                                           Description="Delete update"
+                                                           IsDanger="True"
+                                                           IconSize="20"
+                                                           Clicked="OnDeleteUpdateClicked"
+                                                           CommandParameter="{Binding Id}" />
                                     </HorizontalStackLayout>
                                 </Grid>
                             </Border>

@@ -43,7 +43,6 @@ public static class ServiceRegistration
         services.AddSingleton<NowDateTimeOffset>(() => DateTimeOffset.UtcNow);
         services.AddSingleton<DateSpanToString>(Delegates.HumaniseDateSpan);
         services.AddSingleton<RatAgeToString>(Delegates.HumaniseDateSpan);
-        services.AddSingleton<BreedersRepository>();
         services.AddSingleton<IRatsRepository, SqliteRatsRepository>();
         services.AddSingleton<ILittersRepository, SqliteLittersRepository>();
         services.AddSingleton<IPedigreeRepository, SqlitePedigreeRepository>();

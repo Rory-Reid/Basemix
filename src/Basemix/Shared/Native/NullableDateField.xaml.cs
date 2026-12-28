@@ -1,3 +1,5 @@
+using Basemix.Shared;
+
 namespace Basemix.Shared.Native;
 
 public partial class NullableDateField : ContentView
@@ -16,6 +18,7 @@ public partial class NullableDateField : ContentView
     public NullableDateField()
     {
         this.InitializeComponent();
+        this.Picker.Format = DateDisplay.Format;
         this.Picker.Date = DateTime.Today;
         this.UpdatePresentation(null);
     }
@@ -85,10 +88,8 @@ public partial class NullableDateField : ContentView
 
     private void UpdatePresentation(DateOnly? date)
     {
-        this.ValueLabel.Text = date?.ToString("dd MMM yyyy") ?? "Select date";
-        this.ValueLabel.TextColor = date != null
-            ? Color.FromArgb("#1C1C1E")
-            : Color.FromArgb("#6C6C70");
+        this.ValueLabel.Text = DateDisplay.FormatOrFallback(date, "Select date");
+        this.ValueLabel.SetDynamicResource(Label.TextColorProperty, date != null ? "TextPrimary" : "TextSecondary");
         this.ClearButton.IsVisible = date != null;
     }
 }

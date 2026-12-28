@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
-using Basemix.Lib;
 using Basemix.Lib.Rats;
 using Basemix.OwnerUpdates;
+using Basemix.Shared;
 using Basemix.Tests.sdk;
 using Bogus;
 using Shouldly;
@@ -103,7 +103,7 @@ public class OwnerUpdatesFormTests : ViewModelTests<OwnerUpdatesViewModel>
         this.Page.UpdateItems.Select(item => item.Id).ShouldBe(new[] { dated.Id.Value, undated.Id.Value });
         this.Page.UpdateItems[0].ShouldSatisfyAllConditions(
             item => item.Text.ShouldBe("dated"),
-            item => item.DateText.ShouldBe(new DateOnly(2026, 1, 2).ToLocalizedString()));
+            item => item.DateText.ShouldBe(DateDisplay.FormatDate(new DateOnly(2026, 1, 2))));
         this.Page.UpdateItems[1].ShouldSatisfyAllConditions(
             item => item.Text.ShouldBe("undated"),
             item => item.DateText.ShouldBe("No date"));
@@ -128,7 +128,7 @@ public class OwnerUpdatesFormTests : ViewModelTests<OwnerUpdatesViewModel>
             page => page.ShowNoUpdates.ShouldBeFalse());
         this.Page.UpdateItems.ShouldHaveSingleItem().ShouldSatisfyAllConditions(
             item => item.Text.ShouldBe("new update"),
-            item => item.DateText.ShouldBe(date.ToLocalizedString()));
+            item => item.DateText.ShouldBe(DateDisplay.FormatDate(date)));
     }
 
     [Fact]
@@ -151,7 +151,7 @@ public class OwnerUpdatesFormTests : ViewModelTests<OwnerUpdatesViewModel>
             page => page.StatusMessage.ShouldBe("Update saved."));
         this.Page.UpdateItems.ShouldHaveSingleItem().ShouldSatisfyAllConditions(
             item => item.Text.ShouldBe("edited"),
-            item => item.DateText.ShouldBe(new DateOnly(2026, 3, 4).ToLocalizedString()));
+            item => item.DateText.ShouldBe(DateDisplay.FormatDate(new DateOnly(2026, 3, 4))));
     }
 
     [Fact]

@@ -1,5 +1,5 @@
-using Basemix.Lib;
 using Basemix.Lib.OwnerUpdates;
+using Basemix.Shared;
 
 namespace Basemix.OwnerUpdates;
 
@@ -18,5 +18,5 @@ public sealed record OwnerUpdateListItem(long Id, string DateText, string Text)
     }
 
     public static string FormatDate(DateOnly? date) =>
-        date is { } value ? value.ToLocalizedString() : "No date";
+        DateDisplay.FormatOrFallback(date, "No date");
 }

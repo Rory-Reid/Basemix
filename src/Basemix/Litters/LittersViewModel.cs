@@ -89,7 +89,7 @@ public class LittersViewModel : ObservableViewModel, IInitializableViewModel
     private static string BuildDetails(LitterOverview litter)
     {
         var born = litter.DateOfBirth is { } date
-            ? $"Born {date:d MMM yyyy}"
+            ? $"Born {DateDisplay.FormatDate(date)}"
             : "Date of birth unknown";
         return $"{born} · {litter.OffspringCount} offspring";
     }

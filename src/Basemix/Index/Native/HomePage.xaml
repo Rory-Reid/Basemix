@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shared="clr-namespace:Basemix.Shared"
              x:Class="Basemix.Index.Native.HomePage"
              Title="Basemix"
              BackgroundColor="{StaticResource PageBg}">
@@ -16,39 +17,35 @@
                 <VerticalStackLayout Spacing="8">
                     <Label Text="Links" Style="{StaticResource SectionHeader}" />
                     <Button Text="Basemix website  ›"
-                            Style="{StaticResource SecondaryButton}"
+                            Style="{StaticResource CompactSecondaryButton}"
                             HorizontalOptions="Start"
-                            ContentLayout="Left,8"
                             Clicked="OnWebsiteClicked">
                         <Button.ImageSource>
-                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE88A;" Size="18" Color="{StaticResource PrimaryDark}" />
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Home}" Size="16" Color="{StaticResource PrimaryDark}" />
                         </Button.ImageSource>
                     </Button>
                     <Button Text="Basemix user group on Facebook  ›"
-                            Style="{StaticResource SecondaryButton}"
+                            Style="{StaticResource CompactSecondaryButton}"
                             HorizontalOptions="Start"
-                            ContentLayout="Left,8"
                             Clicked="OnFacebookClicked">
                         <Button.ImageSource>
-                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE7FB;" Size="18" Color="{StaticResource PrimaryDark}" />
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Owners}" Size="16" Color="{StaticResource PrimaryDark}" />
                         </Button.ImageSource>
                     </Button>
                     <Button Text="Discuss Basemix on the NFRS forum  ›"
-                            Style="{StaticResource SecondaryButton}"
+                            Style="{StaticResource CompactSecondaryButton}"
                             HorizontalOptions="Start"
-                            ContentLayout="Left,8"
                             Clicked="OnNfrsThreadClicked">
                         <Button.ImageSource>
-                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE0CA;" Size="18" Color="{StaticResource PrimaryDark}" />
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Owners}" Size="16" Color="{StaticResource PrimaryDark}" />
                         </Button.ImageSource>
                     </Button>
                     <Button Text="PM Rory on the NFRS forum  ›"
-                            Style="{StaticResource SecondaryButton}"
+                            Style="{StaticResource CompactSecondaryButton}"
                             HorizontalOptions="Start"
-                            ContentLayout="Left,8"
                             Clicked="OnNfrsPmClicked">
                         <Button.ImageSource>
-                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE0BE;" Size="18" Color="{StaticResource PrimaryDark}" />
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Owners}" Size="16" Color="{StaticResource PrimaryDark}" />
                         </Button.ImageSource>
                     </Button>
                 </VerticalStackLayout>

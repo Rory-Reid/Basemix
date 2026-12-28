@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
              x:Class="Basemix.Litters.Native.EditLitterPage"
              Title="Edit Litter"
              BackgroundColor="{StaticResource PageBg}">
@@ -9,7 +10,7 @@
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Save" Clicked="OnSaveClicked">
             <ToolbarItem.IconImageSource>
-                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE161;" Size="22" Color="White" />
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Save}" Size="22" Color="{StaticResource OnPrimary}" />
             </ToolbarItem.IconImageSource>
         </ToolbarItem>
     </ContentPage.ToolbarItems>
@@ -27,10 +28,9 @@
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Litter" Style="{StaticResource SectionHeader}" />
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Name" Style="{StaticResource FormLabel}" />
+                    <native:FormField Label="Name">
                         <Entry Text="{Binding LitterForm.Name, Mode=TwoWay}" Placeholder="Litter name" />
-                    </VerticalStackLayout>
+                    </native:FormField>
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <Label Text="Bred by me"
@@ -38,6 +38,7 @@
                                VerticalOptions="Center" />
                         <Switch Grid.Column="1"
                                 IsToggled="{Binding LitterForm.BredByMe, Mode=TwoWay}"
+                                SemanticProperties.Description="Bred by me"
                                 HorizontalOptions="End"
                                 VerticalOptions="Center" />
                     </Grid>
@@ -48,91 +49,83 @@
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Parents" Style="{StaticResource SectionHeader}" />
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Dam" Style="{StaticResource FormLabel}" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <Label Text="{Binding Display.DamText}"
-                                   Style="{StaticResource DetailValue}"
-                                   TextColor="{StaticResource Primary}"
-                                   VerticalOptions="Center"
-                                   IsVisible="{Binding Display.ShowDam}">
-                                <Label.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnDamLabelTapped" />
-                                </Label.GestureRecognizers>
-                            </Label>
-                            <Button Grid.Column="1"
-                                    Text="&#xE872;"
-                                    Style="{StaticResource DangerIconButton}"
-                                    IsVisible="{Binding Display.ShowDam}"
-                                    Clicked="OnRemoveDamClicked" />
-                        </Grid>
-                        <HorizontalStackLayout Spacing="6" IsVisible="{Binding Display.ShowDamActions}">
-                            <Button Text="Add dam"
-                                    Style="{StaticResource SecondaryButton}"
-                                    Padding="10,6"
-                                    FontSize="13"
-                                    ContentLayout="Left,4"
-                                    Clicked="OnAddDamClicked">
-                                <Button.ImageSource>
-                                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
-                                </Button.ImageSource>
-                            </Button>
-                            <Button Text="Find dam"
-                                    Style="{StaticResource SecondaryButton}"
-                                    Padding="10,6"
-                                    FontSize="13"
-                                    ContentLayout="Left,4"
-                                    Clicked="OnFindDamClicked">
-                                <Button.ImageSource>
-                                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE8B6;" Size="16" Color="{StaticResource PrimaryDark}" />
-                                </Button.ImageSource>
-                            </Button>
-                        </HorizontalStackLayout>
-                    </VerticalStackLayout>
+                    <native:FormField Label="Dam">
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Label Text="{Binding Display.DamText}"
+                                       Style="{StaticResource DetailValue}"
+                                       TextColor="{StaticResource Link}"
+                                       VerticalOptions="Center"
+                                       IsVisible="{Binding Display.ShowDam}">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnDamLabelTapped" />
+                                    </Label.GestureRecognizers>
+                                </Label>
+                                <native:IconButton Grid.Column="1"
+                                                   Glyph="{x:Static shared:Icons.Delete}"
+                                                   Description="Remove dam"
+                                                   IsDanger="True"
+                                                   IsVisible="{Binding Display.ShowDam}"
+                                                   Clicked="OnRemoveDamClicked" />
+                            </Grid>
+                            <HorizontalStackLayout Spacing="6" IsVisible="{Binding Display.ShowDamActions}">
+                                <Button Text="Add dam"
+                                        Style="{StaticResource CompactSecondaryButton}"
+                                        Clicked="OnAddDamClicked">
+                                    <Button.ImageSource>
+                                        <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="16" Color="{StaticResource PrimaryDark}" />
+                                    </Button.ImageSource>
+                                </Button>
+                                <Button Text="Find dam"
+                                        Style="{StaticResource CompactSecondaryButton}"
+                                        Clicked="OnFindDamClicked">
+                                    <Button.ImageSource>
+                                        <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Search}" Size="16" Color="{StaticResource PrimaryDark}" />
+                                    </Button.ImageSource>
+                                </Button>
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </native:FormField>
 
                     <BoxView Style="{StaticResource Divider}" />
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Sire" Style="{StaticResource FormLabel}" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <Label Text="{Binding Display.SireText}"
-                                   Style="{StaticResource DetailValue}"
-                                   TextColor="{StaticResource Primary}"
-                                   VerticalOptions="Center"
-                                   IsVisible="{Binding Display.ShowSire}">
-                                <Label.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnSireLabelTapped" />
-                                </Label.GestureRecognizers>
-                            </Label>
-                            <Button Grid.Column="1"
-                                    Text="&#xE872;"
-                                    Style="{StaticResource DangerIconButton}"
-                                    IsVisible="{Binding Display.ShowSire}"
-                                    Clicked="OnRemoveSireClicked" />
-                        </Grid>
-                        <HorizontalStackLayout Spacing="6" IsVisible="{Binding Display.ShowSireActions}">
-                            <Button Text="Add sire"
-                                    Style="{StaticResource SecondaryButton}"
-                                    Padding="10,6"
-                                    FontSize="13"
-                                    ContentLayout="Left,4"
-                                    Clicked="OnAddSireClicked">
-                                <Button.ImageSource>
-                                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
-                                </Button.ImageSource>
-                            </Button>
-                            <Button Text="Find sire"
-                                    Style="{StaticResource SecondaryButton}"
-                                    Padding="10,6"
-                                    FontSize="13"
-                                    ContentLayout="Left,4"
-                                    Clicked="OnFindSireClicked">
-                                <Button.ImageSource>
-                                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE8B6;" Size="16" Color="{StaticResource PrimaryDark}" />
-                                </Button.ImageSource>
-                            </Button>
-                        </HorizontalStackLayout>
-                    </VerticalStackLayout>
+                    <native:FormField Label="Sire">
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Label Text="{Binding Display.SireText}"
+                                       Style="{StaticResource DetailValue}"
+                                       TextColor="{StaticResource Link}"
+                                       VerticalOptions="Center"
+                                       IsVisible="{Binding Display.ShowSire}">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnSireLabelTapped" />
+                                    </Label.GestureRecognizers>
+                                </Label>
+                                <native:IconButton Grid.Column="1"
+                                                   Glyph="{x:Static shared:Icons.Delete}"
+                                                   Description="Remove sire"
+                                                   IsDanger="True"
+                                                   IsVisible="{Binding Display.ShowSire}"
+                                                   Clicked="OnRemoveSireClicked" />
+                            </Grid>
+                            <HorizontalStackLayout Spacing="6" IsVisible="{Binding Display.ShowSireActions}">
+                                <Button Text="Add sire"
+                                        Style="{StaticResource CompactSecondaryButton}"
+                                        Clicked="OnAddSireClicked">
+                                    <Button.ImageSource>
+                                        <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="16" Color="{StaticResource PrimaryDark}" />
+                                    </Button.ImageSource>
+                                </Button>
+                                <Button Text="Find sire"
+                                        Style="{StaticResource CompactSecondaryButton}"
+                                        Clicked="OnFindSireClicked">
+                                    <Button.ImageSource>
+                                        <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Search}" Size="16" Color="{StaticResource PrimaryDark}" />
+                                    </Button.ImageSource>
+                                </Button>
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </native:FormField>
                 </VerticalStackLayout>
             </Border>
 
@@ -140,15 +133,13 @@
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Dates" Style="{StaticResource SectionHeader}" />
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Date of pairing" Style="{StaticResource FormLabel}" />
+                    <native:FormField Label="Date of pairing">
                         <native:NullableDateField Date="{Binding LitterForm.DateOfPairing, Mode=TwoWay}" />
-                    </VerticalStackLayout>
+                    </native:FormField>
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Date of birth" Style="{StaticResource FormLabel}" />
+                    <native:FormField Label="Date of birth">
                         <native:NullableDateField Date="{Binding LitterForm.DateOfBirth, Mode=TwoWay}" />
-                    </VerticalStackLayout>
+                    </native:FormField>
                 </VerticalStackLayout>
             </Border>
 
@@ -156,19 +147,17 @@
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Details" Style="{StaticResource SectionHeader}" />
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Stillborn" Style="{StaticResource FormLabel}" />
+                    <native:FormField Label="Stillborn">
                         <Entry Text="{Binding LitterForm.Stillborn, Mode=TwoWay}"
                                Keyboard="Numeric"
                                Placeholder="0" />
-                    </VerticalStackLayout>
+                    </native:FormField>
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Notes" Style="{StaticResource FormLabel}" />
+                    <native:FormField Label="Notes">
                         <Editor Text="{Binding LitterForm.Notes, Mode=TwoWay}"
                                 HeightRequest="100"
                                 Placeholder="Notes" />
-                    </VerticalStackLayout>
+                    </native:FormField>
                 </VerticalStackLayout>
             </Border>
 
@@ -191,11 +180,12 @@
                                            Style="{StaticResource BodyText}"
                                            VerticalOptions="Center"
                                            LineBreakMode="TailTruncation" />
-                                    <Button Grid.Column="1"
-                                            Text="&#xE872;"
-                                            Style="{StaticResource DangerIconButton}"
-                                            Clicked="OnRemoveOffspringClicked"
-                                            CommandParameter="{Binding .}" />
+                                    <native:IconButton Grid.Column="1"
+                                                       Glyph="{x:Static shared:Icons.Delete}"
+                                                       Description="{Binding Name, StringFormat='Remove {0} from litter'}"
+                                                       IsDanger="True"
+                                                       Clicked="OnRemoveOffspringClicked"
+                                                       CommandParameter="{Binding .}" />
                                 </Grid>
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
@@ -205,23 +195,17 @@
 
                     <HorizontalStackLayout Spacing="8">
                         <Button Text="Add offspring"
-                                Style="{StaticResource SecondaryButton}"
-                                Padding="10,6"
-                                FontSize="13"
-                                ContentLayout="Left,4"
+                                Style="{StaticResource CompactSecondaryButton}"
                                 Clicked="OnAddOffspringClicked">
                             <Button.ImageSource>
-                                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
+                                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="16" Color="{StaticResource PrimaryDark}" />
                             </Button.ImageSource>
                         </Button>
                         <Button Text="Find offspring"
-                                Style="{StaticResource SecondaryButton}"
-                                Padding="10,6"
-                                FontSize="13"
-                                ContentLayout="Left,4"
+                                Style="{StaticResource CompactSecondaryButton}"
                                 Clicked="OnFindOffspringClicked">
                             <Button.ImageSource>
-                                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE8B6;" Size="16" Color="{StaticResource PrimaryDark}" />
+                                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Search}" Size="16" Color="{StaticResource PrimaryDark}" />
                             </Button.ImageSource>
                         </Button>
                     </HorizontalStackLayout>
@@ -234,7 +218,7 @@
                     ContentLayout="Left,6"
                     Margin="0,8,0,0">
                 <Button.ImageSource>
-                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE872;" Size="18" Color="White" />
+                    <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Delete}" Size="18" Color="{StaticResource OnPrimary}" />
                 </Button.ImageSource>
             </Button>
         </VerticalStackLayout>

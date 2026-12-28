@@ -4,15 +4,20 @@ using Basemix.Search;
 using Basemix.Search.Native;
 using Basemix.Shared;
 using Basemix.Shared.Native;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Basemix.Services;
 
 public class MauiPickerService : IPickerService
 {
+    private readonly IServiceProvider services;
+
+    public MauiPickerService(IServiceProvider services) => this.services = services;
+
     public Task<RatSearchResult?> PickRatAsync(RatPickerRequest request) =>
         MainThread.InvokeOnMainThreadAsync(async () =>
         {
-            var viewModel = ServiceHelper.GetRequiredService<RatPickerViewModel>();
+            var viewModel = this.services.GetRequiredService<RatPickerViewModel>();
             viewModel.Request = request;
             await viewModel.InitializeAsync();
 
@@ -37,7 +42,7 @@ public class MauiPickerService : IPickerService
     public Task<OwnerSearchResult?> PickOwnerAsync(OwnerPickerRequest request) =>
         MainThread.InvokeOnMainThreadAsync(async () =>
         {
-            var viewModel = ServiceHelper.GetRequiredService<OwnerPickerViewModel>();
+            var viewModel = this.services.GetRequiredService<OwnerPickerViewModel>();
             viewModel.Request = request;
             await viewModel.InitializeAsync();
 

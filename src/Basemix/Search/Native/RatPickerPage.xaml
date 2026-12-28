@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
              x:Class="Basemix.Search.Native.RatPickerPage"
              Title="{Binding Request.Title}"
              BackgroundColor="{StaticResource PageBg}">
@@ -9,7 +10,7 @@
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Cancel" Clicked="OnCancelClicked">
             <ToolbarItem.IconImageSource>
-                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE5CD;" Size="22" Color="White" />
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Close}" Size="22" Color="{StaticResource OnPrimary}" />
             </ToolbarItem.IconImageSource>
         </ToolbarItem>
     </ContentPage.ToolbarItems>
@@ -27,11 +28,14 @@
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Border Style="{StaticResource Card}" Padding="12,10" Margin="0,0,0,8">
+                    <Border Style="{StaticResource ListCard}"
+                            Padding="12,10"
+                            Margin="0,0,0,8"
+                            SemanticProperties.Description="{Binding Name}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnRatTapped" CommandParameter="{Binding .}" />
                         </Border.GestureRecognizers>
-                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                        <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
                             <Label Text="{Binding Name}"
                                    Style="{StaticResource ListTitle}"
                                    LineBreakMode="TailTruncation" />
@@ -44,6 +48,13 @@
                                    Text="{Binding DateOfBirthText}"
                                    IsVisible="{Binding HasDateOfBirth}"
                                    Style="{StaticResource MutedText}" />
+                            <Label Grid.Column="2"
+                                   Grid.RowSpan="2"
+                                   Text="{x:Static shared:Icons.ChevronRight}"
+                                   FontFamily="MaterialIcons"
+                                   FontSize="20"
+                                   TextColor="{StaticResource TextSecondary}"
+                                   VerticalOptions="Center" />
                         </Grid>
                     </Border>
                 </DataTemplate>

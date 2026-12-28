@@ -82,6 +82,7 @@ public class PedigreeAccordionViewModel : ObservableViewModel
         var hasChildren = depth < MaxDepth && value != null && (value.Sire != null || value.Dam != null);
         var isExpanded = hasChildren && this.expansion.IsExpanded(path);
         var isDoe = nodeSex == Sex.Doe;
+        var isBuck = nodeSex == Sex.Buck;
         var displayName = value == null
             ? "Unknown"
             : !string.IsNullOrWhiteSpace(value.Name)
@@ -106,27 +107,13 @@ public class PedigreeAccordionViewModel : ObservableViewModel
         var treePrefix = isRoot ? string.Empty : ancestorPrefix + connector;
         var childPrefix = ancestorPrefix + (isRoot ? string.Empty : isLast ? "   " : "│  ");
 
-        var accent = value == null
-            ? "#8E8E93"
-            : isRoot
-                ? "#08B1CF"
-                : isDoe
-                    ? "#D63384"
-                    : "#0A53BE";
-        var relationshipColour = value == null
-            ? "#6C6C70"
-            : isRoot
-                ? "#0692AA"
-                : isDoe
-                    ? "#D63384"
-                    : "#0A53BE";
-
         rows.Add(new PedigreeRow
         {
             Path = path,
             Depth = depth,
             IsRoot = isRoot,
             IsDoe = isDoe,
+            IsBuck = isBuck,
             HasChildren = hasChildren,
             IsExpanded = isExpanded,
             DisplayName = displayName,
@@ -134,9 +121,7 @@ public class PedigreeAccordionViewModel : ObservableViewModel
             RelationshipLabel = relationship,
             RatId = ratId,
             IsUnknown = value == null,
-            TreePrefix = treePrefix,
-            AccentColour = accent,
-            RelationshipColour = relationshipColour
+            TreePrefix = treePrefix
         });
 
         if (hasChildren && isExpanded)
@@ -153,6 +138,7 @@ public class PedigreeRow
     public int Depth { get; init; }
     public bool IsRoot { get; init; }
     public bool IsDoe { get; init; }
+    public bool IsBuck { get; init; }
     public bool HasChildren { get; init; }
     public bool IsExpanded { get; init; }
     public required string DisplayName { get; init; }
@@ -161,10 +147,7 @@ public class PedigreeRow
     public long? RatId { get; init; }
     public bool IsUnknown { get; init; }
     public required string TreePrefix { get; init; }
-    public required string AccentColour { get; init; }
-    public required string RelationshipColour { get; init; }
 
-    public string ToggleGlyph => this.IsExpanded ? "\ue5cf" : "\ue5cc";
     public bool HasRatLink => this.RatId != null;
     public bool HasTreePrefix => !string.IsNullOrEmpty(this.TreePrefix);
     public bool HasVariety => !string.IsNullOrWhiteSpace(this.Variety);

@@ -23,6 +23,7 @@ public partial class SearchField : ContentView
     public SearchField()
     {
         this.InitializeComponent();
+        SemanticProperties.SetDescription(this.Entry, this.Placeholder ?? "Search");
         this.Entry.TextChanged += this.OnEntryTextChanged;
         this.Unloaded += (_, _) =>
         {
@@ -68,7 +69,9 @@ public partial class SearchField : ContentView
     private static void OnPlaceholderPropertyChanged(BindableObject bindable, object oldValue, object newValue)
     {
         var field = (SearchField)bindable;
-        field.Entry.Placeholder = newValue as string ?? "Search";
+        var placeholder = newValue as string ?? "Search";
+        field.Entry.Placeholder = placeholder;
+        SemanticProperties.SetDescription(field.Entry, placeholder);
     }
 
     private void OnEntryTextChanged(object? sender, TextChangedEventArgs e)

@@ -1,5 +1,6 @@
 using Basemix.Lib.Owners;
 using Basemix.Lib.Rats;
+using Basemix.Shared;
 
 namespace Basemix.Search;
 
@@ -14,7 +15,9 @@ public sealed record RatPickerItem
         this.Result = result;
         this.Name = string.IsNullOrWhiteSpace(result.Name) ? "Unnamed rat" : result.Name!.Trim();
         this.SexText = result.Sex?.ToString();
-        this.DateOfBirthText = result.DateOfBirth is { } dob ? $"Born {dob:d MMM yyyy}" : null;
+        this.DateOfBirthText = result.DateOfBirth is { } dob
+            ? $"Born {DateDisplay.FormatDate(dob)}"
+            : null;
     }
 
     public RatSearchResult Result { get; }

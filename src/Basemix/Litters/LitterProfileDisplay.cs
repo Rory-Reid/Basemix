@@ -1,4 +1,5 @@
 using Basemix.Lib.Litters;
+using Basemix.Shared;
 
 namespace Basemix.Litters;
 
@@ -62,24 +63,19 @@ public sealed record LitterProfileDisplay
             SireText = hasSire ? litter.SireName ?? "Unnamed Sire" : string.Empty,
             ShowSire = hasSire,
             ShowSireActions = !hasSire,
-            PairingText = FormatDateOrNotSet(litter.DateOfPairing),
-            BirthText = FormatDateOrNotSet(litter.DateOfBirth),
+            PairingText = DateDisplay.FormatOrFallback(litter.DateOfPairing, "Not set"),
+            BirthText = DateDisplay.FormatOrFallback(litter.DateOfBirth, "Not set"),
             StillbornText = litter.Stillborn.ToString(),
             ShowStillborn = litter.Stillborn > 0,
             NotesText = litter.Notes,
             ShowNotes = !string.IsNullOrEmpty(litter.Notes),
             ShowEstimates = showEstimates,
-            EarliestBirthText = FormatDate(estimates.EarliestDateOfBirth),
-            LatestBirthText = FormatDate(estimates.LatestDateOfBirth),
-            WeanedText = FormatDate(estimates.EarliestFullyWeanedDate),
-            SeparateSexesText = FormatDate(estimates.EarliestSeparateSexesDate),
-            RehomeText = FormatDate(estimates.EarliestRehomeDate),
+            EarliestBirthText = DateDisplay.FormatDate(estimates.EarliestDateOfBirth),
+            LatestBirthText = DateDisplay.FormatDate(estimates.LatestDateOfBirth),
+            WeanedText = DateDisplay.FormatDate(estimates.EarliestFullyWeanedDate),
+            SeparateSexesText = DateDisplay.FormatDate(estimates.EarliestSeparateSexesDate),
+            RehomeText = DateDisplay.FormatDate(estimates.EarliestRehomeDate),
             ShowNoOffspring = offspringCount == 0
         };
     }
-
-    private static string? FormatDate(DateOnly? date) => date?.ToString("d MMM yyyy");
-
-    private static string FormatDateOrNotSet(DateOnly? date) =>
-        FormatDate(date) ?? "Not set";
 }

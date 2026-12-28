@@ -8,15 +8,17 @@
        xmlns:index="clr-namespace:Basemix.Index.Native"
        xmlns:statistics="clr-namespace:Basemix.Statistics.Native"
        xmlns:tools="clr-namespace:Basemix.Tools.Native"
+       xmlns:native="clr-namespace:Basemix.Shared.Native"
+       xmlns:shared="clr-namespace:Basemix.Shared"
        x:Class="Basemix.Native.AppShell"
        Title="Basemix"
        FlyoutBehavior="Flyout"
        FlyoutWidth="280"
        FlyoutBackgroundColor="{StaticResource PrimaryDark}"
-       FlyoutBackdrop="#55000000"
+       FlyoutBackdrop="{StaticResource OverlayBackdrop}"
        Shell.BackgroundColor="{StaticResource PrimaryDark}"
-       Shell.ForegroundColor="White"
-       Shell.TitleColor="White">
+       Shell.ForegroundColor="{StaticResource OnPrimary}"
+       Shell.TitleColor="{StaticResource OnPrimary}">
 
     <Shell.FlyoutContent>
         <Grid BackgroundColor="{StaticResource Surface}">
@@ -27,21 +29,18 @@
                           Padding="20,0"
                           ColumnDefinitions="*,Auto">
                         <Label Text="Basemix"
-                               VerticalOptions="Center"
+                               Style="{StaticResource PageTitle}"
                                FontSize="24"
-                               FontAttributes="Bold"
-                               TextColor="White" />
-                        <Button x:Name="CloseFlyoutButton"
-                                Grid.Column="1"
-                                Text="&#xE5CD;"
-                                FontFamily="MaterialIcons"
-                                FontSize="20"
-                                TextColor="White"
-                                BackgroundColor="Transparent"
-                                Padding="6"
-                                VerticalOptions="Center"
-                                IsVisible="True"
-                                Clicked="OnCloseFlyoutClicked" />
+                               TextColor="{StaticResource OnPrimary}"
+                               VerticalOptions="Center" />
+                        <native:IconButton x:Name="CloseFlyoutButton"
+                                           Grid.Column="1"
+                                           Glyph="{x:Static shared:Icons.Close}"
+                                           Description="Close navigation menu"
+                                           TextColor="{StaticResource OnPrimary}"
+                                           VerticalOptions="Center"
+                                           IsVisible="True"
+                                           Clicked="OnCloseFlyoutClicked" />
                     </Grid>
 
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding FlyoutMenuItems}" Spacing="0" Padding="0,8">

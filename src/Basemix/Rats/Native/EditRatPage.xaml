@@ -2,19 +2,15 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
              x:Class="Basemix.Rats.Native.EditRatPage"
              Title="Edit Rat"
              BackgroundColor="{StaticResource PageBg}">
 
-    <ContentPage.Resources>
-        <native:HexToColorConverter x:Key="HexToColor" />
-        <native:PhotoToImageSourceConverter x:Key="PhotoSource" />
-    </ContentPage.Resources>
-
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Save" Clicked="OnSaveClicked">
             <ToolbarItem.IconImageSource>
-                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE161;" Size="22" Color="White" />
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Save}" Size="22" Color="{StaticResource OnPrimary}" />
             </ToolbarItem.IconImageSource>
         </ToolbarItem>
     </ContentPage.ToolbarItems>
@@ -45,20 +41,17 @@
                        IsVisible="{Binding ShowMissingPhoto}" />
                 <HorizontalStackLayout Spacing="8">
                     <Button Text="{Binding PhotoButtonText}"
-                            Style="{StaticResource SecondaryButton}"
-                            Padding="10,6"
-                            FontSize="13"
-                            ContentLayout="Left,4"
+                            Style="{StaticResource CompactSecondaryButton}"
                             Clicked="OnPhotoClicked">
                         <Button.ImageSource>
-                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="16" Color="{StaticResource PrimaryDark}" />
                         </Button.ImageSource>
                     </Button>
-                    <Button Text="&#xE872;"
-                            Style="{StaticResource DangerIconButton}"
-                            IsVisible="{Binding ShowRemovePhoto}"
-                            SemanticProperties.Description="Remove photo"
-                            Clicked="OnRemovePhotoClicked" />
+                    <native:IconButton Glyph="{x:Static shared:Icons.Delete}"
+                                       Description="Remove photo"
+                                       IsDanger="True"
+                                       IsVisible="{Binding ShowRemovePhoto}"
+                                       Clicked="OnRemovePhotoClicked" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>
 
@@ -66,99 +59,93 @@
                 <VerticalStackLayout Spacing="12">
                     <Label Text="Details" Style="{StaticResource SectionHeader}" />
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Name" Style="{StaticResource FormLabel}" />
+                    <native:FormField Label="Name">
                         <Entry Text="{Binding RatForm.Name, Mode=TwoWay}" Placeholder="Rat name" />
-                    </VerticalStackLayout>
+                    </native:FormField>
 
                     <HorizontalStackLayout Spacing="8" IsVisible="{Binding ShowOwnedRow}">
                         <Switch IsToggled="{Binding RatForm.Owned, Mode=TwoWay}"
+                                SemanticProperties.Description="Owned by me"
                                 VerticalOptions="Center" />
                         <Label Text="Owned by me" Style="{StaticResource BodyText}" VerticalOptions="Center" />
                     </HorizontalStackLayout>
 
-                    <VerticalStackLayout Spacing="6" IsVisible="{Binding ShowOwnerSection}">
-                        <Label Text="Owner" Style="{StaticResource FormLabel}" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <Label Text="{Binding OwnerText}"
-                                   TextColor="{Binding OwnerTextColour, Converter={StaticResource HexToColor}}"
-                                   Style="{StaticResource DetailValue}"
-                                   VerticalOptions="Center">
-                                <Label.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnOwnerTapped" />
-                                </Label.GestureRecognizers>
-                            </Label>
-                            <Button Grid.Column="1"
-                                    Text="&#xE872;"
-                                    Style="{StaticResource DangerIconButton}"
-                                    IsVisible="{Binding ShowRemoveOwner}"
-                                    SemanticProperties.Description="Remove owner"
-                                    Clicked="OnRemoveOwnerClicked" />
-                        </Grid>
-                        <HorizontalStackLayout Spacing="6">
-                            <Button Text="Find"
-                                    Style="{StaticResource SecondaryButton}"
-                                    Padding="10,6"
-                                    FontSize="13"
-                                    ContentLayout="Left,4"
-                                    Clicked="OnFindOwnerClicked">
-                                <Button.ImageSource>
-                                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE8B6;" Size="16" Color="{StaticResource PrimaryDark}" />
-                                </Button.ImageSource>
-                            </Button>
-                            <Button Text="Add"
-                                    Style="{StaticResource SecondaryButton}"
-                                    Padding="10,6"
-                                    FontSize="13"
-                                    ContentLayout="Left,4"
-                                    Clicked="OnAddOwnerClicked">
-                                <Button.ImageSource>
-                                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
-                                </Button.ImageSource>
-                            </Button>
-                        </HorizontalStackLayout>
-                    </VerticalStackLayout>
+                    <native:FormField Label="Owner" IsVisible="{Binding ShowOwnerSection}">
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Label Text="{Binding OwnerText}"
+                                       Style="{StaticResource DetailValue}"
+                                       VerticalOptions="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding CanOpenOwner}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource Link}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnOwnerTapped" />
+                                    </Label.GestureRecognizers>
+                                </Label>
+                                <native:IconButton Grid.Column="1"
+                                                   Glyph="{x:Static shared:Icons.Delete}"
+                                                   Description="Remove owner"
+                                                   IsDanger="True"
+                                                   IsVisible="{Binding ShowRemoveOwner}"
+                                                   Clicked="OnRemoveOwnerClicked" />
+                            </Grid>
+                            <HorizontalStackLayout Spacing="6">
+                                <Button Text="Find"
+                                        Style="{StaticResource CompactSecondaryButton}"
+                                        Clicked="OnFindOwnerClicked">
+                                    <Button.ImageSource>
+                                        <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Search}" Size="16" Color="{StaticResource PrimaryDark}" />
+                                    </Button.ImageSource>
+                                </Button>
+                                <Button Text="Add"
+                                        Style="{StaticResource CompactSecondaryButton}"
+                                        Clicked="OnAddOwnerClicked">
+                                    <Button.ImageSource>
+                                        <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="16" Color="{StaticResource PrimaryDark}" />
+                                    </Button.ImageSource>
+                                </Button>
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </native:FormField>
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Date of birth" Style="{StaticResource FormLabel}" />
+                    <native:FormField Label="Date of birth">
                         <native:NullableDateField Date="{Binding RatForm.DateOfBirth, Mode=TwoWay}" />
-                    </VerticalStackLayout>
+                    </native:FormField>
 
                     <HorizontalStackLayout Spacing="8">
                         <Switch IsToggled="{Binding RatForm.Dead, Mode=TwoWay}"
+                                SemanticProperties.Description="Dead"
                                 VerticalOptions="Center" />
                         <Label Text="Dead" Style="{StaticResource BodyText}" VerticalOptions="Center" />
                     </HorizontalStackLayout>
 
                     <VerticalStackLayout Spacing="12" IsVisible="{Binding ShowDeathSection}">
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="Date of death" Style="{StaticResource FormLabel}" />
+                        <native:FormField Label="Date of death">
                             <native:NullableDateField Date="{Binding RatForm.DateOfDeath, Mode=TwoWay}" />
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="Cause of death" Style="{StaticResource FormLabel}" />
+                        </native:FormField>
+                        <native:FormField Label="Cause of death">
                             <Picker ItemsSource="{Binding DeathReasonPickerOptions}"
                                     SelectedIndex="{Binding SelectedDeathReasonIndex, Mode=TwoWay}" />
-                        </VerticalStackLayout>
+                        </native:FormField>
                     </VerticalStackLayout>
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Sex" Style="{StaticResource FormLabel}" />
+                    <native:FormField Label="Sex">
                         <Picker ItemsSource="{Binding SexOptions}"
                                 SelectedIndex="{Binding SelectedSexIndex, Mode=TwoWay}" />
-                    </VerticalStackLayout>
+                    </native:FormField>
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Variety" Style="{StaticResource FormLabel}" />
+                    <native:FormField Label="Variety">
                         <Entry Text="{Binding RatForm.Variety, Mode=TwoWay}" Placeholder="Variety" />
-                    </VerticalStackLayout>
+                    </native:FormField>
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Notes" Style="{StaticResource FormLabel}" />
+                    <native:FormField Label="Notes">
                         <Editor Text="{Binding RatForm.Notes, Mode=TwoWay}"
                                 HeightRequest="100"
                                 Placeholder="Notes" />
-                    </VerticalStackLayout>
+                    </native:FormField>
                 </VerticalStackLayout>
             </Border>
 
@@ -167,14 +154,11 @@
                     <Label Text="Litters" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
                     <Button Grid.Column="1"
                             Text="New litter"
-                            Style="{StaticResource SecondaryButton}"
-                            Padding="10,6"
-                            FontSize="13"
-                            ContentLayout="Left,4"
+                            Style="{StaticResource CompactSecondaryButton}"
                             IsEnabled="{Binding CanCreateLitter}"
                             Clicked="OnNewLitterClicked">
                         <Button.ImageSource>
-                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="16" Color="{StaticResource PrimaryDark}" />
                         </Button.ImageSource>
                     </Button>
                 </Grid>
@@ -194,7 +178,7 @@
                                         <Label Text="{Binding Subtitle}" Style="{StaticResource MutedText}" />
                                     </VerticalStackLayout>
                                     <Label Grid.Column="1"
-                                           Text="&#xE5CC;"
+                                           Text="{x:Static shared:Icons.ChevronRight}"
                                            FontFamily="MaterialIcons"
                                            FontSize="20"
                                            TextColor="{StaticResource TextSecondary}"
@@ -212,7 +196,7 @@
                     ContentLayout="Left,6"
                     Margin="0,8,0,0">
                 <Button.ImageSource>
-                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE872;" Size="18" Color="White" />
+                    <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Delete}" Size="18" Color="{StaticResource OnPrimary}" />
                 </Button.ImageSource>
             </Button>
         </VerticalStackLayout>

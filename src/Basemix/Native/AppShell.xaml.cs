@@ -5,6 +5,7 @@ using Basemix.Owners.Native;
 using Basemix.OwnerUpdates.Native;
 using Basemix.Rats.Native;
 using Basemix.Settings.Native;
+using Basemix.Shared;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Basemix.Native;
@@ -19,13 +20,13 @@ public partial class AppShell : Shell
 
         this.FlyoutMenuItems = new ObservableCollection<FlyoutMenuItem>
         {
-            new("Home", "//home", "\ue88a"),
-            new("Rats", "//rats", "\ue91d"),
-            new("Litters", "//litters", "\ue896"),
-            new("Owners", "//owners", "\ue7fb"),
-            new("Statistics", "//statistics", "\ue26b"),
-            new("Tools", "//tools", "\ue869"),
-            new("Settings", "//settings", "\ue8b8")
+            new("Home", "//home", Icons.Home),
+            new("Rats", "//rats", Icons.Rats),
+            new("Litters", "//litters", Icons.Litters),
+            new("Owners", "//owners", Icons.Owners),
+            new("Statistics", "//statistics", Icons.Statistics),
+            new("Tools", "//tools", Icons.Tools),
+            new("Settings", "//settings", Icons.Settings)
         };
         this.BindingContext = this;
 

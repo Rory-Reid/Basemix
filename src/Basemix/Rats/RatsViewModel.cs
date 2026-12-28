@@ -124,7 +124,7 @@ public record RatListItem(long Id, string Name, string Subtitle)
 
         if (result.DateOfBirth is { } dob)
         {
-            parts.Add($"Born {dob:d MMM yyyy}");
+            parts.Add($"Born {DateDisplay.FormatDate(dob)}");
         }
 
         return string.Join(" · ", parts);

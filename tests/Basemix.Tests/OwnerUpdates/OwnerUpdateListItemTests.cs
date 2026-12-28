@@ -1,7 +1,7 @@
-using Basemix.Lib;
 using Basemix.Lib.OwnerUpdates;
 using Basemix.Lib.Rats;
 using Basemix.OwnerUpdates;
+using Basemix.Shared;
 using Shouldly;
 
 namespace Basemix.Tests.OwnerUpdates;
@@ -9,7 +9,7 @@ namespace Basemix.Tests.OwnerUpdates;
 public class OwnerUpdateListItemTests
 {
     [Fact]
-    public void Dated_update_formats_localized_date_and_copies_fields()
+    public void Dated_update_formats_shared_display_date_and_copies_fields()
     {
         var date = new DateOnly(2026, 2, 3);
         var update = new OwnerUpdate(new OwnerUpdateIdentity(42), new RatIdentity(1), date, "Some update");
@@ -17,7 +17,7 @@ public class OwnerUpdateListItemTests
         var item = new OwnerUpdateListItem(update);
 
         item.Id.ShouldBe(42);
-        item.DateText.ShouldBe(date.ToLocalizedString());
+        item.DateText.ShouldBe(DateDisplay.FormatDate(date));
         item.Text.ShouldBe("Some update");
     }
 
@@ -49,6 +49,6 @@ public class OwnerUpdateListItemTests
     {
         OwnerUpdateListItem.FormatDate(null).ShouldBe("No date");
         OwnerUpdateListItem.FormatDate(new DateOnly(2026, 5, 6))
-            .ShouldBe(new DateOnly(2026, 5, 6).ToLocalizedString());
+            .ShouldBe(DateDisplay.FormatDate(new DateOnly(2026, 5, 6)));
     }
 }

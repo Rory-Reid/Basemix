@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shared="clr-namespace:Basemix.Shared"
              x:Class="Basemix.Tools.Native.ToolsPage"
              Title="Tools"
              BackgroundColor="{StaticResource PageBg}">
@@ -8,11 +9,11 @@
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="12">
             <VerticalStackLayout Spacing="4">
-                <Label Text="{Binding ErrorMessage}"
-                       TextColor="{StaticResource Danger}"
-                       FontSize="14"
-                       FontAttributes="Bold"
-                       IsVisible="{Binding HasError}" />
+                <Border Style="{StaticResource StatusBanner}"
+                        IsVisible="{Binding HasError}">
+                    <Label Text="{Binding ErrorMessage}"
+                           Style="{StaticResource StatusBannerText}" />
+                </Border>
                 <Label Text="The database has been modified. If anything looks off, try restarting Basemix before editing any data."
                        Style="{StaticResource BodyText}"
                        IsVisible="{Binding DbModified}" />
@@ -29,21 +30,19 @@
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Backup" Style="{StaticResource SectionHeader}" />
                     <Button Text="Export database"
-                            Style="{StaticResource SecondaryButton}"
+                            Style="{StaticResource CompactSecondaryButton}"
                             HorizontalOptions="Start"
-                            ContentLayout="Left,8"
                             Clicked="OnExportClicked">
                         <Button.ImageSource>
-                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE161;" Size="18" Color="{StaticResource PrimaryDark}" />
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Export}" Size="16" Color="{StaticResource PrimaryDark}" />
                         </Button.ImageSource>
                     </Button>
                     <Button Text="Import from Rat Records spreadsheet"
-                            Style="{StaticResource SecondaryButton}"
+                            Style="{StaticResource CompactSecondaryButton}"
                             HorizontalOptions="Start"
-                            ContentLayout="Left,8"
                             Clicked="OnImportClicked">
                         <Button.ImageSource>
-                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="18" Color="{StaticResource PrimaryDark}" />
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="16" Color="{StaticResource PrimaryDark}" />
                         </Button.ImageSource>
                     </Button>
                 </VerticalStackLayout>
@@ -63,26 +62,21 @@
                         <Switch Grid.Column="1"
                                 IsToggled="{Binding DangerZoneEnabled, Mode=TwoWay}"
                                 OnColor="{StaticResource Danger}"
+                                SemanticProperties.Description="Enable danger zone"
                                 VerticalOptions="Center" />
                     </Grid>
                     <Button Text="Delete and re-create database"
-                            Style="{StaticResource DangerButton}"
+                            Style="{StaticResource CompactDangerButton}"
                             IsEnabled="{Binding DangerZoneEnabled}"
-                            ContentLayout="Left,8"
                             Clicked="OnRecreateClicked">
                         <Button.ImageSource>
-                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE872;" Size="18" Color="White" />
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Delete}" Size="16" Color="{StaticResource OnPrimary}" />
                         </Button.ImageSource>
                     </Button>
                     <Button Text="Load database from file"
-                            Style="{StaticResource SecondaryButton}"
+                            Style="{StaticResource CompactSecondaryButton}"
                             IsEnabled="{Binding DangerZoneEnabled}"
-                            ContentLayout="Left,8"
-                            Clicked="OnLoadClicked">
-                        <Button.ImageSource>
-                            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE5D5;" Size="18" Color="{StaticResource PrimaryDark}" />
-                        </Button.ImageSource>
-                    </Button>
+                            Clicked="OnLoadClicked" />
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>

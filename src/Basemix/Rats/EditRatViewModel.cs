@@ -180,9 +180,6 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel, ID
     public string OwnerText => this.Rat?.OwnerId != null
         ? this.Rat.OwnerName ?? "Unnamed Owner"
         : "No owner";
-    public string OwnerTextColour => this.Rat?.OwnerId != null
-        ? RatProfileDisplay.OwnerLinkColour
-        : RatProfileDisplay.DefaultTextColour;
     public bool ShowRemoveOwner => this.Rat?.OwnerId != null;
     public bool CanOpenOwner => this.Rat?.OwnerId != null;
 
@@ -358,7 +355,6 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel, ID
         this.OnPropertyChanged(nameof(this.ShowOwnedRow));
         this.OnPropertyChanged(nameof(this.ShowOwnerSection));
         this.OnPropertyChanged(nameof(this.OwnerText));
-        this.OnPropertyChanged(nameof(this.OwnerTextColour));
         this.OnPropertyChanged(nameof(this.ShowRemoveOwner));
         this.OnPropertyChanged(nameof(this.CanOpenOwner));
     }

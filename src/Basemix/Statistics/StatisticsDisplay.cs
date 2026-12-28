@@ -1,5 +1,5 @@
-using Basemix.Lib;
 using Basemix.Lib.Statistics;
+using Basemix.Shared;
 
 namespace Basemix.Statistics;
 
@@ -104,7 +104,7 @@ public sealed record StatisticsDisplay
             SystemTotalRats = $"{system.TotalRats} ({system.TotalOwnedRats} owned)",
             SystemTotalLitters = $"{system.TotalLitters} ({system.TotalBredLitters} bred)",
             SystemTotalOwners = $"{system.TotalOwners}",
-            SystemCreatedOn = system.DatabaseCreatedOn.ToLocalizedString()
+            SystemCreatedOn = DateDisplay.FormatDate(DateOnly.FromDateTime(system.DatabaseCreatedOn))
         };
     }
 }

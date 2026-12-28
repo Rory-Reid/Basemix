@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
              x:Class="Basemix.Owners.Native.EditOwnerPage"
              Title="Edit Owner"
              BackgroundColor="{StaticResource PageBg}">
@@ -9,7 +10,7 @@
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Save" Clicked="OnSaveClicked">
             <ToolbarItem.IconImageSource>
-                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE161;" Size="22" Color="White" />
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Save}" Size="22" Color="{StaticResource OnPrimary}" />
             </ToolbarItem.IconImageSource>
         </ToolbarItem>
     </ContentPage.ToolbarItems>
@@ -27,34 +28,30 @@
                     <VerticalStackLayout Spacing="12">
                         <Label Text="Contact details" Style="{StaticResource SectionHeader}" />
 
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="Name" Style="{StaticResource FormLabel}" />
+                        <native:FormField Label="Name">
                             <Entry Text="{Binding OwnerForm.Name, Mode=TwoWay}" Placeholder="Owner name" />
-                        </VerticalStackLayout>
+                        </native:FormField>
 
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="Email" Style="{StaticResource FormLabel}" />
+                        <native:FormField Label="Email">
                             <Entry Text="{Binding OwnerForm.Email, Mode=TwoWay}"
                                    Keyboard="Email"
                                    Placeholder="Email address" />
-                        </VerticalStackLayout>
+                        </native:FormField>
 
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="Phone" Style="{StaticResource FormLabel}" />
+                        <native:FormField Label="Phone">
                             <Entry Text="{Binding OwnerForm.Phone, Mode=TwoWay}"
                                    Keyboard="Telephone"
                                    Placeholder="Phone number" />
-                        </VerticalStackLayout>
+                        </native:FormField>
                     </VerticalStackLayout>
                 </Border>
 
                 <Border Style="{StaticResource Card}">
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Notes" Style="{StaticResource SectionHeader}" />
+                    <native:FormField Label="Notes">
                         <Editor Text="{Binding OwnerForm.Notes, Mode=TwoWay}"
                                 HeightRequest="120"
                                 Placeholder="Notes" />
-                    </VerticalStackLayout>
+                    </native:FormField>
                 </Border>
 
                 <Button Text="Delete owner"
@@ -63,7 +60,7 @@
                         ContentLayout="Left,6"
                         Margin="0,8,0,0">
                     <Button.ImageSource>
-                        <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE872;" Size="18" Color="White" />
+                        <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Delete}" Size="18" Color="{StaticResource OnPrimary}" />
                     </Button.ImageSource>
                 </Button>
             </VerticalStackLayout>

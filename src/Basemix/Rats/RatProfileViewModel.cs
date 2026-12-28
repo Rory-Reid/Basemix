@@ -378,7 +378,7 @@ public class RatLitterSummary
             ? "Paired with unknown"
             : $"Paired with {litter.PairedWith}";
         var birth = litter.DateOfBirth is { } dob
-            ? $"Born {dob:d MMM yyyy}"
+            ? $"Born {DateDisplay.FormatDate(dob)}"
             : "Birth date unknown";
         var offspring = litter.OffspringCount == 1 ? "1 offspring" : $"{litter.OffspringCount} offspring";
         this.Subtitle = $"{birth} · {offspring}";

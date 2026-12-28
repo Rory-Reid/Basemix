@@ -53,15 +53,50 @@ public class PedigreeAccordionViewModelTests
     }
 
     [Fact]
-    public void Colours_root_and_parents_by_sex()
+    public void Exposes_semantic_roles_for_root_parents_and_unknown_nodes()
     {
         var vm = new PedigreeAccordionViewModel();
         vm.Load(CreateTree(), Sex.Buck);
 
-        vm.Rows[0].AccentColour.ShouldBe("#08B1CF");
-        vm.Rows[1].AccentColour.ShouldBe("#0A53BE");
-        vm.Rows[2].AccentColour.ShouldBe("#0A53BE");
-        vm.Rows[4].AccentColour.ShouldBe("#D63384");
+        var rows = vm.Rows;
+        rows[0].ShouldSatisfyAllConditions(
+            row => row.IsRoot.ShouldBeTrue(),
+            row => row.IsUnknown.ShouldBeFalse(),
+            row => row.IsBuck.ShouldBeTrue(),
+            row => row.IsDoe.ShouldBeFalse());
+        rows[1].ShouldSatisfyAllConditions(
+            row => row.IsRoot.ShouldBeFalse(),
+            row => row.IsUnknown.ShouldBeFalse(),
+            row => row.IsBuck.ShouldBeTrue(),
+            row => row.IsDoe.ShouldBeFalse());
+        rows[2].ShouldSatisfyAllConditions(
+            row => row.IsRoot.ShouldBeFalse(),
+            row => row.IsUnknown.ShouldBeFalse(),
+            row => row.IsBuck.ShouldBeTrue());
+        rows[3].ShouldSatisfyAllConditions(
+            row => row.IsUnknown.ShouldBeTrue(),
+            row => row.IsRoot.ShouldBeFalse());
+        rows[4].ShouldSatisfyAllConditions(
+            row => row.IsRoot.ShouldBeFalse(),
+            row => row.IsUnknown.ShouldBeFalse(),
+            row => row.IsDoe.ShouldBeTrue(),
+            row => row.IsBuck.ShouldBeFalse());
+    }
+
+    [Fact]
+    public void Exposes_expansion_state_for_toggle_rendering()
+    {
+        var vm = new PedigreeAccordionViewModel();
+        vm.Load(CreateTree(), Sex.Buck);
+
+        vm.Rows[1].HasChildren.ShouldBeTrue();
+        vm.Rows[1].IsExpanded.ShouldBeTrue();
+        vm.Rows[2].HasChildren.ShouldBeFalse();
+        vm.Rows[2].IsExpanded.ShouldBeFalse();
+
+        vm.Toggle(vm.Rows[1].Path);
+
+        vm.Rows[1].IsExpanded.ShouldBeFalse();
     }
 
     [Fact]

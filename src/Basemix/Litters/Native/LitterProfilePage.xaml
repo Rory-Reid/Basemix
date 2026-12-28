@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
              x:Class="Basemix.Litters.Native.LitterProfilePage"
              Title="Litter"
              BackgroundColor="{StaticResource PageBg}">
@@ -9,7 +10,7 @@
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Edit" Clicked="OnEditClicked">
             <ToolbarItem.IconImageSource>
-                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE3C9;" Size="22" Color="White" />
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Edit}" Size="22" Color="{StaticResource OnPrimary}" />
             </ToolbarItem.IconImageSource>
         </ToolbarItem>
     </ContentPage.ToolbarItems>
@@ -40,10 +41,10 @@
                                 </Grid.GestureRecognizers>
                                 <Label Text="{Binding Display.DamText}"
                                        Style="{StaticResource DetailValue}"
-                                       TextColor="{StaticResource Primary}"
+                                       TextColor="{StaticResource Link}"
                                        VerticalOptions="Center" />
                                 <Label Grid.Column="1"
-                                       Text="&#xE5CC;"
+                                       Text="{x:Static shared:Icons.ChevronRight}"
                                        FontFamily="MaterialIcons"
                                        FontSize="20"
                                        TextColor="{StaticResource Primary}"
@@ -53,23 +54,17 @@
                                                    Spacing="6"
                                                    IsVisible="{Binding Display.ShowDamActions}">
                                 <Button Text="Add"
-                                        Style="{StaticResource SecondaryButton}"
-                                        Padding="10,6"
-                                        FontSize="13"
-                                        ContentLayout="Left,4"
+                                        Style="{StaticResource CompactSecondaryButton}"
                                         Clicked="OnAddDamClicked">
                                     <Button.ImageSource>
-                                        <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
+                                        <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="16" Color="{StaticResource PrimaryDark}" />
                                     </Button.ImageSource>
                                 </Button>
                                 <Button Text="Find"
-                                        Style="{StaticResource SecondaryButton}"
-                                        Padding="10,6"
-                                        FontSize="13"
-                                        ContentLayout="Left,4"
+                                        Style="{StaticResource CompactSecondaryButton}"
                                         Clicked="OnFindDamClicked">
                                     <Button.ImageSource>
-                                        <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE8B6;" Size="16" Color="{StaticResource PrimaryDark}" />
+                                        <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Search}" Size="16" Color="{StaticResource PrimaryDark}" />
                                     </Button.ImageSource>
                                 </Button>
                             </HorizontalStackLayout>
@@ -88,10 +83,10 @@
                                 </Grid.GestureRecognizers>
                                 <Label Text="{Binding Display.SireText}"
                                        Style="{StaticResource DetailValue}"
-                                       TextColor="{StaticResource Primary}"
+                                       TextColor="{StaticResource Link}"
                                        VerticalOptions="Center" />
                                 <Label Grid.Column="1"
-                                       Text="&#xE5CC;"
+                                       Text="{x:Static shared:Icons.ChevronRight}"
                                        FontFamily="MaterialIcons"
                                        FontSize="20"
                                        TextColor="{StaticResource Primary}"
@@ -101,23 +96,17 @@
                                                    Spacing="6"
                                                    IsVisible="{Binding Display.ShowSireActions}">
                                 <Button Text="Add"
-                                        Style="{StaticResource SecondaryButton}"
-                                        Padding="10,6"
-                                        FontSize="13"
-                                        ContentLayout="Left,4"
+                                        Style="{StaticResource CompactSecondaryButton}"
                                         Clicked="OnAddSireClicked">
                                     <Button.ImageSource>
-                                        <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
+                                        <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="16" Color="{StaticResource PrimaryDark}" />
                                     </Button.ImageSource>
                                 </Button>
                                 <Button Text="Find"
-                                        Style="{StaticResource SecondaryButton}"
-                                        Padding="10,6"
-                                        FontSize="13"
-                                        ContentLayout="Left,4"
+                                        Style="{StaticResource CompactSecondaryButton}"
                                         Clicked="OnFindSireClicked">
                                     <Button.ImageSource>
-                                        <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE8B6;" Size="16" Color="{StaticResource PrimaryDark}" />
+                                        <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Search}" Size="16" Color="{StaticResource PrimaryDark}" />
                                     </Button.ImageSource>
                                 </Button>
                             </HorizontalStackLayout>
@@ -129,28 +118,17 @@
                     <VerticalStackLayout Spacing="8">
                         <Label Text="Details" Style="{StaticResource SectionHeader}" />
 
-                        <Grid ColumnDefinitions="110,*" ColumnSpacing="8">
-                            <Label Text="Date of pairing" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="{Binding Display.PairingText}" Style="{StaticResource DetailValue}" />
-                        </Grid>
-
-                        <Grid ColumnDefinitions="110,*" ColumnSpacing="8">
-                            <Label Text="Date of birth" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="{Binding Display.BirthText}" Style="{StaticResource DetailValue}" />
-                        </Grid>
-
-                        <Grid ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowStillborn}">
-                            <Label Text="Stillborn" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="{Binding Display.StillbornText}" Style="{StaticResource DetailValue}" />
-                        </Grid>
-
-                        <Grid ColumnDefinitions="110,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowNotes}">
-                            <Label Text="Notes" Style="{StaticResource DetailCaption}" VerticalOptions="Start" />
-                            <Label Grid.Column="1"
-                                   Text="{Binding Display.NotesText}"
-                                   Style="{StaticResource DetailValue}"
-                                   LineBreakMode="WordWrap" />
-                        </Grid>
+                        <native:DetailRow Caption="Date of pairing"
+                                          Value="{Binding Display.PairingText}" />
+                        <native:DetailRow Caption="Date of birth"
+                                          Value="{Binding Display.BirthText}" />
+                        <native:DetailRow Caption="Stillborn"
+                                          Value="{Binding Display.StillbornText}"
+                                          IsVisible="{Binding Display.ShowStillborn}" />
+                        <native:DetailRow Caption="Notes"
+                                          Value="{Binding Display.NotesText}"
+                                          Wrap="True"
+                                          IsVisible="{Binding Display.ShowNotes}" />
                     </VerticalStackLayout>
                 </Border>
 
@@ -158,30 +136,26 @@
                     <VerticalStackLayout Spacing="8">
                         <Label Text="Estimates" Style="{StaticResource SectionHeader}" />
 
-                        <Grid ColumnDefinitions="140,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowEarliestBirth}">
-                            <Label Text="Earliest birth" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="{Binding Display.EarliestBirthText}" Style="{StaticResource DetailValue}" />
-                        </Grid>
-
-                        <Grid ColumnDefinitions="140,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowLatestBirth}">
-                            <Label Text="Latest birth" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="{Binding Display.LatestBirthText}" Style="{StaticResource DetailValue}" />
-                        </Grid>
-
-                        <Grid ColumnDefinitions="140,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowWeaned}">
-                            <Label Text="Weaned after" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="{Binding Display.WeanedText}" Style="{StaticResource DetailValue}" />
-                        </Grid>
-
-                        <Grid ColumnDefinitions="140,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowSeparateSexes}">
-                            <Label Text="Separate sexes after" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="{Binding Display.SeparateSexesText}" Style="{StaticResource DetailValue}" />
-                        </Grid>
-
-                        <Grid ColumnDefinitions="140,*" ColumnSpacing="8" IsVisible="{Binding Display.ShowRehome}">
-                            <Label Text="Rehome after" Style="{StaticResource DetailCaption}" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="{Binding Display.RehomeText}" Style="{StaticResource DetailValue}" />
-                        </Grid>
+                        <native:DetailRow Caption="Earliest birth"
+                                          CaptionWidth="140"
+                                          Value="{Binding Display.EarliestBirthText}"
+                                          IsVisible="{Binding Display.ShowEarliestBirth}" />
+                        <native:DetailRow Caption="Latest birth"
+                                          CaptionWidth="140"
+                                          Value="{Binding Display.LatestBirthText}"
+                                          IsVisible="{Binding Display.ShowLatestBirth}" />
+                        <native:DetailRow Caption="Weaned after"
+                                          CaptionWidth="140"
+                                          Value="{Binding Display.WeanedText}"
+                                          IsVisible="{Binding Display.ShowWeaned}" />
+                        <native:DetailRow Caption="Separate sexes after"
+                                          CaptionWidth="140"
+                                          Value="{Binding Display.SeparateSexesText}"
+                                          IsVisible="{Binding Display.ShowSeparateSexes}" />
+                        <native:DetailRow Caption="Rehome after"
+                                          CaptionWidth="140"
+                                          Value="{Binding Display.RehomeText}"
+                                          IsVisible="{Binding Display.ShowRehome}" />
                     </VerticalStackLayout>
                 </Border>
 
@@ -213,7 +187,7 @@
                                                IsVisible="{Binding HasOwnerName}" />
                                         <Label Grid.Column="1"
                                                Grid.RowSpan="2"
-                                               Text="&#xE5CC;"
+                                               Text="{x:Static shared:Icons.ChevronRight}"
                                                FontFamily="MaterialIcons"
                                                FontSize="20"
                                                TextColor="{StaticResource TextSecondary}"
@@ -227,23 +201,17 @@
 
                         <HorizontalStackLayout Spacing="8">
                             <Button Text="Add offspring"
-                                    Style="{StaticResource SecondaryButton}"
-                                    Padding="10,6"
-                                    FontSize="13"
-                                    ContentLayout="Left,4"
+                                    Style="{StaticResource CompactSecondaryButton}"
                                     Clicked="OnAddOffspringClicked">
                                 <Button.ImageSource>
-                                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="16" Color="{StaticResource PrimaryDark}" />
+                                    <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="16" Color="{StaticResource PrimaryDark}" />
                                 </Button.ImageSource>
                             </Button>
                             <Button Text="Find offspring"
-                                    Style="{StaticResource SecondaryButton}"
-                                    Padding="10,6"
-                                    FontSize="13"
-                                    ContentLayout="Left,4"
+                                    Style="{StaticResource CompactSecondaryButton}"
                                     Clicked="OnFindOffspringClicked">
                                 <Button.ImageSource>
-                                    <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE8B6;" Size="16" Color="{StaticResource PrimaryDark}" />
+                                    <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Search}" Size="16" Color="{StaticResource PrimaryDark}" />
                                 </Button.ImageSource>
                             </Button>
                         </HorizontalStackLayout>

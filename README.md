@@ -8,6 +8,12 @@ Basemix is built specifically with UK breeders in mind and may not work well for
 
 Run the test suite with `dotnet test`.
 
+The net10 test project does not compile native-only app files (such as `MauiProgram.cs`, `Services/` and `Native/`). Verify the native UI target compiles with:
+
+```sh
+dotnet build src/Basemix/Basemix.csproj -f net11.0-maccatalyst -v q
+```
+
 The PDF rendering integration tests use Playwright and require Chromium to be installed once:
 
 ```sh

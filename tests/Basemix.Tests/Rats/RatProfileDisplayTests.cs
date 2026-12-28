@@ -30,7 +30,6 @@ public class RatProfileDisplayTests
         var display = Build(rat);
 
         display.OwnerText.ShouldBe(rat.OwnerName);
-        display.OwnerTextColour.ShouldBe(RatProfileDisplay.OwnerLinkColour);
         display.CanOpenOwner.ShouldBeTrue();
         display.ShowOwnerUpdates.ShouldBeTrue();
     }
@@ -56,7 +55,6 @@ public class RatProfileDisplayTests
         var display = Build(rat);
 
         display.OwnerText.ShouldBe(expectedText);
-        display.OwnerTextColour.ShouldBe(RatProfileDisplay.DefaultTextColour);
         display.CanOpenOwner.ShouldBeFalse();
         display.ShowOwnerUpdates.ShouldBe(showUpdates);
     }

@@ -19,6 +19,4 @@ public sealed class DeathReasonRow : ObservableViewModel
     public bool CanRename => !this.Source.IsBuiltin;
     public bool CanDelete => !this.Source.IsBuiltin;
     public string TypeLabel => this.Source.IsBuiltin ? "Built-in" : "Custom";
-    public string VisibilityGlyph => this.Source.Hidden ? "\ue8f4" : "\ue8f5";
-    public string VisibilityDescription => this.Source.Hidden ? "Restore reason" : "Hide reason";
 }

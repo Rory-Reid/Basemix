@@ -1,5 +1,5 @@
-using Basemix.Lib;
 using Basemix.Lib.Statistics;
+using Basemix.Shared;
 using Basemix.Statistics;
 using Shouldly;
 
@@ -100,7 +100,7 @@ public class StatisticsDisplayTests
         display.SystemTotalRats.ShouldBe("20 (8 owned)");
         display.SystemTotalLitters.ShouldBe("4 (2 bred)");
         display.SystemTotalOwners.ShouldBe("6");
-        display.SystemCreatedOn.ShouldBe(createdOn.ToLocalizedString());
+        display.SystemCreatedOn.ShouldBe(DateDisplay.FormatDate(DateOnly.FromDateTime(createdOn)));
     }
 
     [Fact]

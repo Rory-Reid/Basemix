@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
              x:Class="Basemix.Litters.Native.LittersPage"
              Title="Litters"
              BackgroundColor="{StaticResource PageBg}">
@@ -9,7 +10,7 @@
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Add" Clicked="OnAddClicked">
             <ToolbarItem.IconImageSource>
-                <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE145;" Size="22" Color="White" />
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="22" Color="{StaticResource OnPrimary}" />
             </ToolbarItem.IconImageSource>
         </ToolbarItem>
     </ContentPage.ToolbarItems>
@@ -22,6 +23,7 @@
                        VerticalOptions="Center" />
                 <Switch Grid.Column="1"
                         IsToggled="{Binding BredByMe, Mode=OneWay}"
+                        SemanticProperties.Description="Only show bred by me"
                         Toggled="OnFilterChanged"
                         VerticalOptions="Center" />
             </Grid>
@@ -49,7 +51,7 @@
                                    Margin="0,2,0,0" />
                             <Label Grid.Column="1"
                                    Grid.RowSpan="2"
-                                   Text="&#xE5CC;"
+                                   Text="{x:Static shared:Icons.ChevronRight}"
                                    FontFamily="MaterialIcons"
                                    FontSize="20"
                                    TextColor="{StaticResource TextSecondary}"

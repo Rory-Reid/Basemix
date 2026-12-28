@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using Basemix.Lib;
 using Basemix.Lib.OwnerUpdates;
 using Basemix.Lib.OwnerUpdates.Persistence;
 using Basemix.Shared;
@@ -285,7 +284,7 @@ public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewMode
 
     public ConfirmationPrompt DeleteUpdatePrompt(OwnerUpdate update)
     {
-        var when = update.Date is { } date ? $" dated {date.ToLocalizedString()}" : string.Empty;
+        var when = update.Date is { } date ? $" dated {DateDisplay.FormatDate(date)}" : string.Empty;
         return new ConfirmationPrompt(
             "Delete update?",
             $"This will permanently delete this owner update{when}. This cannot be undone.",
