@@ -161,7 +161,46 @@ namespace Basemix
                 Nav = sp.GetRequiredService<INavigator>()
             });
 
+            ConfigureNativeControlMappings();
+
             return builder.Build();
         }
-    }
+    
+        private static void ConfigureNativeControlMappings()
+        {
+#if IOS || MACCATALYST
+            Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("BasemixBorderless", (handler, view) =>
+            {
+                handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
+                handler.PlatformView.BackgroundColor = UIKit.UIColor.Clear;
+            });
+
+            Microsoft.Maui.Handlers.PickerHandler.Mapper.AppendToMapping("BasemixBorderless", (handler, view) =>
+            {
+                if (handler.PlatformView is UIKit.UITextField field)
+                {
+                    field.BorderStyle = UIKit.UITextBorderStyle.None;
+                    field.BackgroundColor = UIKit.UIColor.Clear;
+                }
+            });
+
+            Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("BasemixBorderless", (handler, view) =>
+            {
+                handler.PlatformView.BackgroundColor = UIKit.UIColor.Clear;
+                handler.PlatformView.Layer.BorderWidth = 0;
+                handler.PlatformView.TextContainerInset = new UIKit.UIEdgeInsets(8, 0, 8, 0);
+            });
+
+            Microsoft.Maui.Handlers.DatePickerHandler.Mapper.AppendToMapping("BasemixBorderless", (handler, view) =>
+            {
+                handler.PlatformView.BackgroundColor = UIKit.UIColor.Clear;
+                handler.PlatformView.Layer.BorderWidth = 0;
+                foreach (var subview in handler.PlatformView.Subviews)
+                {
+                    subview.BackgroundColor = UIKit.UIColor.Clear;
+                }
+            });
+#endif
+        }
+}
 }

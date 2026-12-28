@@ -24,6 +24,14 @@
             <Color x:Key="Buck">#0A53BE</Color>
             <Color x:Key="Doe">#D63384</Color>
 
+            <Style TargetType="Switch">
+                <Setter Property="OnColor" Value="{StaticResource Primary}" />
+            </Style>
+
+            <Style TargetType="CheckBox">
+                <Setter Property="Color" Value="{StaticResource Primary}" />
+            </Style>
+
             <!-- Text styles (no implicit overrides of native controls) -->
             <Style x:Key="PageTitle" TargetType="Label">
                 <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />

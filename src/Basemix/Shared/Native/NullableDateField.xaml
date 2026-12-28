@@ -10,19 +10,19 @@
                    FontSize="20"
                    TextColor="{StaticResource TextSecondary}"
                    VerticalOptions="Center" />
-            <Grid Grid.Column="1">
-                <DatePicker x:Name="Picker"
-                            Format="dd MMM yyyy"
-                            TextColor="{StaticResource TextPrimary}"
-                            BackgroundColor="Transparent"
-                            HorizontalOptions="Fill"
-                            DateSelected="OnDateSelected" />
-                <Label x:Name="PlaceholderLabel"
+            <Grid Grid.Column="1" MinimumHeightRequest="44">
+                <Label x:Name="ValueLabel"
                        Text="Select date"
                        TextColor="{StaticResource TextSecondary}"
                        InputTransparent="True"
                        VerticalOptions="Center"
                        Margin="4,0,0,0" />
+                <DatePicker x:Name="Picker"
+                            Format="dd MMM yyyy"
+                            Opacity="0.02"
+                            HorizontalOptions="Fill"
+                            VerticalOptions="Fill"
+                            DateSelected="OnDateSelected" />
             </Grid>
             <Button x:Name="ClearButton"
                     Grid.Column="2"

@@ -1,9 +1,11 @@
+using System.Collections.ObjectModel;
 using Basemix.Import.Native;
 using Basemix.Litters.Native;
 using Basemix.Owners.Native;
 using Basemix.OwnerUpdates.Native;
 using Basemix.Rats.Native;
 using Basemix.Settings.Native;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Basemix.Native;
 
@@ -15,6 +17,27 @@ public partial class AppShell : Shell
     {
         this.InitializeComponent();
 
+        this.FlyoutMenuItems = new ObservableCollection<FlyoutMenuItem>
+        {
+            new("Home", "//home", "\ue88a"),
+            new("Rats", "//rats", "\ue91d"),
+            new("Litters", "//litters", "\ue896"),
+            new("Owners", "//owners", "\ue7fb"),
+            new("Statistics", "//statistics", "\ue26b"),
+            new("Tools", "//tools", "\ue869"),
+            new("Settings", "//settings", "\ue8b8")
+        };
+        this.BindingContext = this;
+
+        this.Navigated += (_, e) => this.UpdateSelection(e.Current?.Location?.OriginalString);
+        this.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(this.FlyoutIsPresented) && this.FlyoutIsPresented)
+            {
+                this.UpdateSelection();
+            }
+        };
+
         Routing.RegisterRoute("owner", typeof(OwnerProfilePage));
         Routing.RegisterRoute("owner-edit", typeof(EditOwnerPage));
         Routing.RegisterRoute("rat", typeof(RatProfilePage));
@@ -25,6 +48,8 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("settings-death-reasons", typeof(DeathReasonsPage));
         Routing.RegisterRoute("import-ratrecords", typeof(ImportRatRecordsPage));
     }
+
+    public ObservableCollection<FlyoutMenuItem> FlyoutMenuItems { get; }
 
     protected override void OnSizeAllocated(double width, double height)
     {
@@ -44,8 +69,51 @@ public partial class AppShell : Shell
         }
     }
 
+    private void UpdateSelection(string? location = null)
+    {
+        location ??= this.CurrentState?.Location?.OriginalString ?? string.Empty;
+        foreach (var item in this.FlyoutMenuItems)
+        {
+            item.IsSelected = location.StartsWith(item.Route, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     private void OnCloseFlyoutClicked(object? sender, EventArgs e)
     {
         this.FlyoutIsPresented = false;
+    }
+
+    private async void OnFlyoutItemTapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Parameter is not string route)
+        {
+            return;
+        }
+
+        this.FlyoutIsPresented = false;
+        this.UpdateSelection(route);
+        await this.GoToAsync(route);
+    }
+}
+
+public partial class FlyoutMenuItem : ObservableObject
+{
+    private bool isSelected;
+
+    public FlyoutMenuItem(string title, string route, string glyph)
+    {
+        this.Title = title;
+        this.Route = route;
+        this.Glyph = glyph;
+    }
+
+    public string Title { get; }
+    public string Route { get; }
+    public string Glyph { get; }
+
+    public bool IsSelected
+    {
+        get => this.isSelected;
+        set => this.SetProperty(ref this.isSelected, value);
     }
 }

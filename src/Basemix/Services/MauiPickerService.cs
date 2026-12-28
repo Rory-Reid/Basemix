@@ -3,6 +3,7 @@ using Basemix.Lib.Rats;
 using Basemix.Search;
 using Basemix.Search.Native;
 using Basemix.Shared;
+using Basemix.Shared.Native;
 
 namespace Basemix.Services;
 
@@ -21,7 +22,7 @@ public class MauiPickerService : IPickerService
                 OnPicked = result => tcs.TrySetResult(result)
             };
 
-            await Shell.Current.Navigation.PushModalAsync(new NavigationPage(page));
+            await Shell.Current.Navigation.PushModalAsync(ModalNavigation.Create(page));
             var result = await tcs.Task;
             await Shell.Current.Navigation.PopModalAsync();
             return result;
@@ -40,7 +41,7 @@ public class MauiPickerService : IPickerService
                 OnPicked = result => tcs.TrySetResult(result)
             };
 
-            await Shell.Current.Navigation.PushModalAsync(new NavigationPage(page));
+            await Shell.Current.Navigation.PushModalAsync(ModalNavigation.Create(page));
             var result = await tcs.Task;
             await Shell.Current.Navigation.PopModalAsync();
             return result;

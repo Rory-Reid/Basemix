@@ -125,6 +125,10 @@
                             </Button.ImageSource>
                         </Button>
                     </Grid>
+                    <Label x:Name="NoLittersLabel"
+                           Text="No litters recorded for this rat yet."
+                           Style="{StaticResource MutedText}"
+                           IsVisible="False" />
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding LitterSummaries}" Spacing="8">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate>

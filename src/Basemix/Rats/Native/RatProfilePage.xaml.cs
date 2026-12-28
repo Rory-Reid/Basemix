@@ -88,6 +88,7 @@ public partial class RatProfilePage : ContentPage
         this.SetRow(this.VarietyRow, this.VarietyLabel, rat.Variety, !string.IsNullOrEmpty(rat.Variety));
         this.SetRow(this.NotesRow, this.NotesLabel, rat.Notes, !string.IsNullOrEmpty(rat.Notes));
 
+        this.NoLittersLabel.IsVisible = vm.LitterSummaries.Count == 0;
         this.NoPedigree.IsVisible = !vm.PedigreeLoaded;
         this.PedigreeSection.IsVisible = vm.PedigreeLoaded;
 
@@ -144,7 +145,7 @@ public partial class RatProfilePage : ContentPage
         }
 
         var exportPage = new PedigreeExportPage(this.viewModel);
-        await Shell.Current.Navigation.PushModalAsync(new NavigationPage(exportPage));
+        await Shell.Current.Navigation.PushModalAsync(ModalNavigation.Create(exportPage));
         this.RefreshDetails();
     }
 

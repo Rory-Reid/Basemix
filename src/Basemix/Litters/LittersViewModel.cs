@@ -65,7 +65,7 @@ public class LittersViewModel : ObservableObject, IInitializableViewModel
     private static string BuildDetails(LitterOverview litter)
     {
         var born = litter.DateOfBirth is { } date
-            ? $"Born {date:dd MMM yyyy}"
+            ? $"Born {date:d MMM yyyy}"
             : "Date of birth unknown";
         return $"{born} · {litter.OffspringCount} offspring";
     }

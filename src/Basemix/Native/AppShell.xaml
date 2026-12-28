@@ -11,84 +11,105 @@
        x:Class="Basemix.Native.AppShell"
        Title="Basemix"
        FlyoutBehavior="Flyout"
-       FlyoutBackgroundColor="{StaticResource Surface}"
+       FlyoutWidth="280"
+       FlyoutBackgroundColor="{StaticResource PrimaryDark}"
+       FlyoutBackdrop="#55000000"
        Shell.BackgroundColor="{StaticResource PrimaryDark}"
        Shell.ForegroundColor="White"
        Shell.TitleColor="White">
 
-    <Shell.FlyoutHeader>
-        <Grid BackgroundColor="{StaticResource PrimaryDark}" HeightRequest="88" Padding="20,0" ColumnDefinitions="*,Auto">
-            <Label Text="Basemix"
-                   VerticalOptions="Center"
-                   FontSize="24"
-                   FontAttributes="Bold"
-                   TextColor="White" />
-            <Button x:Name="CloseFlyoutButton"
-                    Grid.Column="1"
-                    Text="&#xE5CD;"
-                    FontFamily="MaterialIcons"
-                    FontSize="20"
-                    TextColor="White"
-                    BackgroundColor="Transparent"
-                    Padding="6"
-                    VerticalOptions="Center"
-                    IsVisible="False"
-                    Clicked="OnCloseFlyoutClicked" />
+    <Shell.FlyoutContent>
+        <Grid ColumnDefinitions="*,1" BackgroundColor="{StaticResource Surface}">
+            <ScrollView Grid.Column="0">
+                <VerticalStackLayout Spacing="0">
+                    <Grid BackgroundColor="{StaticResource PrimaryDark}"
+                          HeightRequest="88"
+                          Padding="20,0"
+                          ColumnDefinitions="*,Auto">
+                        <Label Text="Basemix"
+                               VerticalOptions="Center"
+                               FontSize="24"
+                               FontAttributes="Bold"
+                               TextColor="White" />
+                        <Button x:Name="CloseFlyoutButton"
+                                Grid.Column="1"
+                                Text="&#xE5CD;"
+                                FontFamily="MaterialIcons"
+                                FontSize="20"
+                                TextColor="White"
+                                BackgroundColor="Transparent"
+                                Padding="6"
+                                VerticalOptions="Center"
+                                IsVisible="False"
+                                Clicked="OnCloseFlyoutClicked" />
+                    </Grid>
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding FlyoutMenuItems}" Spacing="0" Padding="0,8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="20,12"
+                                      ColumnDefinitions="28,*"
+                                      ColumnSpacing="14"
+                                      SemanticProperties.Description="{Binding Title}">
+                                    <Grid.Triggers>
+                                        <DataTrigger TargetType="Grid" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource AccentTint}" />
+                                        </DataTrigger>
+                                    </Grid.Triggers>
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnFlyoutItemTapped"
+                                                              CommandParameter="{Binding Route}" />
+                                    </Grid.GestureRecognizers>
+                                    <Label Text="{Binding Glyph}"
+                                           FontFamily="MaterialIcons"
+                                           FontSize="21"
+                                           TextColor="{StaticResource TextSecondary}"
+                                           VerticalOptions="Center" />
+                                    <Label Grid.Column="1"
+                                           Text="{Binding Title}"
+                                           Style="{StaticResource ListTitle}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+            <BoxView Grid.Column="1" Color="{StaticResource BorderColour}" WidthRequest="1" />
         </Grid>
-    </Shell.FlyoutHeader>
+    </Shell.FlyoutContent>
 
     <FlyoutItem Title="Home" Route="home">
-        <FlyoutItem.Icon>
-            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE88A;" Size="22" Color="{StaticResource TextSecondary}" />
-        </FlyoutItem.Icon>
         <ShellContent Title="Home"
                       ContentTemplate="{DataTemplate index:HomePage}" />
     </FlyoutItem>
 
     <FlyoutItem Title="Rats" Route="rats">
-        <FlyoutItem.Icon>
-            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE91D;" Size="22" Color="{StaticResource TextSecondary}" />
-        </FlyoutItem.Icon>
         <ShellContent Title="Rats"
                       ContentTemplate="{DataTemplate rats:RatsPage}" />
     </FlyoutItem>
 
     <FlyoutItem Title="Litters" Route="litters">
-        <FlyoutItem.Icon>
-            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE896;" Size="22" Color="{StaticResource TextSecondary}" />
-        </FlyoutItem.Icon>
         <ShellContent Title="Litters"
                       ContentTemplate="{DataTemplate litters:LittersPage}" />
     </FlyoutItem>
 
     <FlyoutItem Title="Owners" Route="owners">
-        <FlyoutItem.Icon>
-            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE7FB;" Size="22" Color="{StaticResource TextSecondary}" />
-        </FlyoutItem.Icon>
         <ShellContent Title="Owners"
                       ContentTemplate="{DataTemplate owners:OwnersPage}" />
     </FlyoutItem>
 
     <FlyoutItem Title="Statistics" Route="statistics">
-        <FlyoutItem.Icon>
-            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE26B;" Size="22" Color="{StaticResource TextSecondary}" />
-        </FlyoutItem.Icon>
         <ShellContent Title="Statistics"
                       ContentTemplate="{DataTemplate statistics:StatisticsPage}" />
     </FlyoutItem>
 
     <FlyoutItem Title="Tools" Route="tools">
-        <FlyoutItem.Icon>
-            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE869;" Size="22" Color="{StaticResource TextSecondary}" />
-        </FlyoutItem.Icon>
         <ShellContent Title="Tools"
                       ContentTemplate="{DataTemplate tools:ToolsPage}" />
     </FlyoutItem>
 
     <FlyoutItem Title="Settings" Route="settings">
-        <FlyoutItem.Icon>
-            <FontImageSource FontFamily="MaterialIcons" Glyph="&#xE8B8;" Size="22" Color="{StaticResource TextSecondary}" />
-        </FlyoutItem.Icon>
         <ShellContent Title="Settings"
                       ContentTemplate="{DataTemplate settings:SettingsPage}" />
     </FlyoutItem>

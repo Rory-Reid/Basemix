@@ -16,8 +16,7 @@ public partial class NullableDateField : ContentView
     {
         this.InitializeComponent();
         this.Picker.Date = null;
-        this.PlaceholderLabel.IsVisible = true;
-        this.ClearButton.IsVisible = false;
+        this.UpdatePresentation(null);
     }
 
     public DateOnly? Date
@@ -37,8 +36,7 @@ public partial class NullableDateField : ContentView
         field.syncing = true;
         var date = newValue as DateOnly?;
         field.Picker.Date = date?.ToDateTime(TimeOnly.MinValue);
-        field.PlaceholderLabel.IsVisible = date == null;
-        field.ClearButton.IsVisible = date != null;
+        field.UpdatePresentation(date);
         field.syncing = false;
     }
 
@@ -52,8 +50,7 @@ public partial class NullableDateField : ContentView
         this.syncing = true;
         var date = e.NewDate is { } value ? DateOnly.FromDateTime(value) : (DateOnly?)null;
         this.Date = date;
-        this.PlaceholderLabel.IsVisible = date == null;
-        this.ClearButton.IsVisible = date != null;
+        this.UpdatePresentation(date);
         this.syncing = false;
     }
 
@@ -62,8 +59,16 @@ public partial class NullableDateField : ContentView
         this.syncing = true;
         this.Date = null;
         this.Picker.Date = null;
-        this.PlaceholderLabel.IsVisible = true;
-        this.ClearButton.IsVisible = false;
+        this.UpdatePresentation(null);
         this.syncing = false;
+    }
+
+    private void UpdatePresentation(DateOnly? date)
+    {
+        this.ValueLabel.Text = date?.ToString("dd MMM yyyy") ?? "Select date";
+        this.ValueLabel.TextColor = date != null
+            ? Color.FromArgb("#1C1C1E")
+            : Color.FromArgb("#6C6C70");
+        this.ClearButton.IsVisible = date != null;
     }
 }

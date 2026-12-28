@@ -61,10 +61,10 @@ public partial class LitterProfilePage : ContentPage
         this.SireActions.IsVisible = !vm.HasSire;
 
         this.PairingLabel.Text = litter.DateOfPairing is { } pairing
-            ? pairing.ToString("dd MMM yyyy")
+            ? pairing.ToString("d MMM yyyy")
             : "Not set";
         this.BirthLabel.Text = litter.DateOfBirth is { } birth
-            ? birth.ToString("dd MMM yyyy")
+            ? birth.ToString("d MMM yyyy")
             : "Not set";
         this.StillbornLabel.Text = litter.Stillborn.ToString();
         this.StillbornRow.IsVisible = litter.Stillborn > 0;
@@ -73,15 +73,15 @@ public partial class LitterProfilePage : ContentPage
 
         var estimates = vm.Estimates;
         this.EstimatesSection.IsVisible = estimates.IsRelevant(vm.Now);
-        this.EarliestBirthLabel.Text = estimates.EarliestDateOfBirth?.ToString("dd MMM yyyy") ?? string.Empty;
+        this.EarliestBirthLabel.Text = estimates.EarliestDateOfBirth?.ToString("d MMM yyyy") ?? string.Empty;
         this.EarliestBirthRow.IsVisible = estimates.EarliestDateOfBirth.HasValue;
-        this.LatestBirthLabel.Text = estimates.LatestDateOfBirth?.ToString("dd MMM yyyy") ?? string.Empty;
+        this.LatestBirthLabel.Text = estimates.LatestDateOfBirth?.ToString("d MMM yyyy") ?? string.Empty;
         this.LatestBirthRow.IsVisible = estimates.LatestDateOfBirth.HasValue;
-        this.WeanedLabel.Text = estimates.EarliestFullyWeanedDate?.ToString("dd MMM yyyy") ?? string.Empty;
+        this.WeanedLabel.Text = estimates.EarliestFullyWeanedDate?.ToString("d MMM yyyy") ?? string.Empty;
         this.WeanedRow.IsVisible = estimates.EarliestFullyWeanedDate.HasValue;
-        this.SeparateLabel.Text = estimates.EarliestSeparateSexesDate?.ToString("dd MMM yyyy") ?? string.Empty;
+        this.SeparateLabel.Text = estimates.EarliestSeparateSexesDate?.ToString("d MMM yyyy") ?? string.Empty;
         this.SeparateRow.IsVisible = estimates.EarliestSeparateSexesDate.HasValue;
-        this.RehomeLabel.Text = estimates.EarliestRehomeDate?.ToString("dd MMM yyyy") ?? string.Empty;
+        this.RehomeLabel.Text = estimates.EarliestRehomeDate?.ToString("d MMM yyyy") ?? string.Empty;
         this.RehomeRow.IsVisible = estimates.EarliestRehomeDate.HasValue;
 
         this.NoOffspringLabel.IsVisible = litter.Offspring.Count == 0;
