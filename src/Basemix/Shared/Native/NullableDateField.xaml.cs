@@ -35,6 +35,8 @@ public partial class NullableDateField : ContentView
         this.Unloaded += (_, _) => this.datePopover?.Dismiss();
 #endif
         this.Picker.Format = DateDisplay.Format;
+        this.Picker.Opened += this.OnPickerOpened;
+        this.Picker.Closed += this.OnPickerClosed;
         this.Picker.Date = DateTime.Today;
         this.UpdateDescription();
         this.UpdatePresentation(null);
@@ -125,6 +127,19 @@ public partial class NullableDateField : ContentView
         this.syncing = false;
     }
 
+    private void OnPickerOpened(object? sender, DatePickerOpenedEventArgs e)
+    {
+        this.pickerOpened = true;
+    }
+
+    private void OnPickerClosed(object? sender, DatePickerClosedEventArgs e)
+    {
+        // Android confirms a dialog without changing Date when the user accepts the seeded
+        // today value, so DateSelected doesn't fire. Commit the displayed date when the picker
+        // closes while the field is still unset; Clear remains the explicit way back to unknown.
+        this.CommitSeededDateIfUnset();
+    }
+
     private void OnPickerFocused(object? sender, FocusEventArgs e)
     {
         this.pickerOpened = true;
@@ -132,9 +147,12 @@ public partial class NullableDateField : ContentView
 
     private void OnPickerUnfocused(object? sender, FocusEventArgs e)
     {
-        // Native pickers seed an unset field with today's date. Closing the picker commits the
-        // displayed date even when the user did not move the wheel, so opening an empty field and
-        // pressing Done immediately produces today. Clear is the explicit way back to unknown.
+        // iOS closes its picker by resigning focus; commit even when the wheel wasn't moved.
+        this.CommitSeededDateIfUnset();
+    }
+
+    private void CommitSeededDateIfUnset()
+    {
         if (this.pickerOpened && this.Date == null && this.Picker.Date is { } chosen)
         {
             this.syncing = true;
