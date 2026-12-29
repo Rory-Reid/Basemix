@@ -82,6 +82,46 @@ public partial class NullableDateField : ContentView
         this.syncing = false;
     }
 
+    private void OnPickerAreaTapped(object? sender, TappedEventArgs e)
+    {
+#if MACCATALYST
+        // The compact Mac Catalyst UIDatePicker only hit-tests its internal date segment text
+        // fields, which sit in a small part of the field. Focus() does not open this picker on
+        // Mac Catalyst, so route taps anywhere on the field to the first internal text field;
+        // making it first responder triggers the native picker popover.
+        if (this.Picker.Handler?.PlatformView is UIKit.UIView platformView)
+        {
+            foreach (var textField in FindTextFields(platformView))
+            {
+                if (textField.BecomeFirstResponder())
+                {
+                    return;
+                }
+            }
+        }
+
+        this.Picker.Focus();
+#endif
+    }
+
+#if MACCATALYST
+    private static IEnumerable<UIKit.UITextField> FindTextFields(UIKit.UIView view)
+    {
+        foreach (var subview in view.Subviews)
+        {
+            if (subview is UIKit.UITextField textField)
+            {
+                yield return textField;
+            }
+
+            foreach (var nested in FindTextFields(subview))
+            {
+                yield return nested;
+            }
+        }
+    }
+#endif
+
     private void OnPickerFocused(object? sender, FocusEventArgs e)
     {
         this.pickerOpened = true;

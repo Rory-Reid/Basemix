@@ -74,11 +74,26 @@ namespace Basemix
 
             Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("BasemixFieldChrome", (handler, view) =>
             {
-                handler.PlatformView.BackgroundColor = UIKit.UIColor.Clear;
-                handler.PlatformView.Layer.BorderWidth = 1;
-                handler.PlatformView.Layer.BorderColor = UIKit.UIColor.FromRGB(0xC7, 0xC7, 0xCC).CGColor;
-                handler.PlatformView.Layer.CornerRadius = 8;
-                handler.PlatformView.TextContainerInset = new UIKit.UIEdgeInsets(8, 8, 8, 8);
+                var field = handler.PlatformView;
+                field.BackgroundColor = UIKit.UIColor.Clear;
+                field.Layer.BorderWidth = 1;
+                field.Layer.BorderColor = UIKit.UIColor.FromRGB(0xC7, 0xC7, 0xCC).CGColor;
+                field.Layer.CornerRadius = 8;
+                // MAUI positions the placeholder from lineFragmentPadding (ignoring the inset's
+                // left edge) while typed text starts at inset.Left + padding. Keep horizontal
+                // inset at zero and use lineFragmentPadding for both so placeholder, cursor and
+                // text align, matching the Entry's 8pt left inset.
+                field.TextContainerInset = new UIKit.UIEdgeInsets(8, 0, 8, 0);
+                field.TextContainer.LineFragmentPadding = 8;
+#if MACCATALYST
+                // On Mac Catalyst taps below the current text line can miss the text
+                // interaction's hit area. Add a non-cancelling tap recognizer that focuses the
+                // editor and moves the caret to the end when the tap is in blank space below it.
+                if (field.GestureRecognizers?.OfType<EditorFocusTapRecognizer>().Any() != true)
+                {
+                    field.AddGestureRecognizer(new EditorFocusTapRecognizer(field));
+                }
+#endif
             });
 
             Microsoft.Maui.Handlers.DatePickerHandler.Mapper.AppendToMapping("BasemixBorderless", (handler, view) =>
@@ -92,5 +107,41 @@ namespace Basemix
             });
 #endif
         }
-}
+
+#if MACCATALYST
+        private sealed class EditorFocusTapRecognizer : UIKit.UITapGestureRecognizer
+        {
+            private readonly Microsoft.Maui.Platform.MauiTextView field;
+
+            public EditorFocusTapRecognizer(Microsoft.Maui.Platform.MauiTextView field)
+            {
+                this.field = field;
+                this.CancelsTouchesInView = false;
+                this.ShouldRecognizeSimultaneously = (_, _) => true;
+                this.AddTarget(this, new ObjCRuntime.Selector("OnTapped"));
+            }
+
+            [Foundation.Export("OnTapped")]
+            private void OnTapped()
+            {
+                var point = this.LocationInView(this.field);
+                var contentBottom = this.field.TextContainerInset.Top + this.field.ContentSize.Height;
+                if (point.Y <= contentBottom)
+                {
+                    return;
+                }
+
+                if (!this.field.IsFirstResponder)
+                {
+                    this.field.BecomeFirstResponder();
+                }
+
+                if (this.field.Text is { } text)
+                {
+                    this.field.SelectedRange = new Foundation.NSRange(text.Length, 0);
+                }
+            }
+        }
+#endif
+    }
 }

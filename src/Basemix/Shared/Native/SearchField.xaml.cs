@@ -19,18 +19,14 @@ public partial class SearchField : ContentView
 
     private CancellationTokenSource? debounce;
     private bool syncing;
+    private bool suppressDebounce;
 
     public SearchField()
     {
         this.InitializeComponent();
         SemanticProperties.SetDescription(this.Entry, this.Placeholder ?? "Search");
         this.Entry.TextChanged += this.OnEntryTextChanged;
-        this.Unloaded += (_, _) =>
-        {
-            this.debounce?.Cancel();
-            this.debounce?.Dispose();
-            this.debounce = null;
-        };
+        this.Unloaded += (_, _) => this.CancelDebounce();
     }
 
     public event EventHandler? SearchRequested;
@@ -86,13 +82,15 @@ public partial class SearchField : ContentView
         this.ClearButton.IsVisible = !string.IsNullOrEmpty(e.NewTextValue);
         this.syncing = false;
 
-        this.DebounceSearch();
+        if (!this.suppressDebounce)
+        {
+            this.DebounceSearch();
+        }
     }
 
     private async void DebounceSearch()
     {
-        this.debounce?.Cancel();
-        this.debounce?.Dispose();
+        this.CancelDebounce();
         this.debounce = new CancellationTokenSource();
         var token = this.debounce.Token;
         try
@@ -110,14 +108,23 @@ public partial class SearchField : ContentView
 
     private void OnEntryCompleted(object? sender, EventArgs e)
     {
-        this.debounce?.Cancel();
+        this.CancelDebounce();
         this.SearchRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void OnClearClicked(object? sender, EventArgs e)
     {
-        this.debounce?.Cancel();
+        this.CancelDebounce();
+        this.suppressDebounce = true;
         this.Entry.Text = string.Empty;
+        this.suppressDebounce = false;
         this.SearchRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void CancelDebounce()
+    {
+        this.debounce?.Cancel();
+        this.debounce?.Dispose();
+        this.debounce = null;
     }
 }

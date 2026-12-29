@@ -10,7 +10,7 @@ public partial class OwnersPage : ContentPage
     public OwnersPage()
     {
         this.InitializeComponent();
-        this.host = new NativePageHost<OwnersViewModel>(this, PageLoadMode.Always);
+        this.host = new NativePageHost<OwnersViewModel>(this, PageLoadMode.OnReturnFromChild);
     }
 
     private OwnersViewModel ViewModel => this.host.ViewModel;

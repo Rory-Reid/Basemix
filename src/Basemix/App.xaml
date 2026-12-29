@@ -121,36 +121,43 @@
                 <Setter Property="StrokeShape" Value="RoundRectangle 12" />
             </Style>
 
-            <!-- Keep ListCard as an alias of the grouped card look -->
-            <Style x:Key="ListCard" TargetType="Border" BasedOn="{StaticResource Card}" />
+            <!-- List rows are measured in CollectionView cells; a minimum height keeps virtualised
+                 rows stable before bindings/data finish measuring on Apple platforms. -->
+            <Style x:Key="ListCard" TargetType="Border" BasedOn="{StaticResource Card}">
+                <Setter Property="MinimumHeightRequest" Value="60" />
+            </Style>
 
             <Style x:Key="Divider" TargetType="BoxView">
                 <Setter Property="Color" Value="{StaticResource BorderColour}" />
                 <Setter Property="HeightRequest" Value="1" />
             </Style>
 
-            <Style x:Key="PrimaryButton" TargetType="Button">
+            <!-- Disabled buttons dim as a whole control; native disabled styling only dims the
+                 title/image and leaves our handler-painted background at full colour. -->
+            <Style x:Key="BaseButton" TargetType="Button">
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Padding" Value="14,10" />
+                <Setter Property="FontSize" Value="14" />
+                <Style.Triggers>
+                    <Trigger TargetType="Button" Property="IsEnabled" Value="False">
+                        <Setter Property="Opacity" Value="0.4" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
                 <Setter Property="TextColor" Value="{StaticResource OnPrimary}" />
                 <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
-                <Setter Property="CornerRadius" Value="10" />
-                <Setter Property="Padding" Value="14,10" />
-                <Setter Property="FontSize" Value="14" />
             </Style>
 
-            <Style x:Key="DangerButton" TargetType="Button">
+            <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
                 <Setter Property="TextColor" Value="{StaticResource OnPrimary}" />
                 <Setter Property="BackgroundColor" Value="{StaticResource Danger}" />
-                <Setter Property="CornerRadius" Value="10" />
-                <Setter Property="Padding" Value="14,10" />
-                <Setter Property="FontSize" Value="14" />
             </Style>
 
-            <Style x:Key="SecondaryButton" TargetType="Button">
+            <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
                 <Setter Property="TextColor" Value="{StaticResource PrimaryDark}" />
                 <Setter Property="BackgroundColor" Value="{StaticResource AccentTint}" />
-                <Setter Property="CornerRadius" Value="10" />
-                <Setter Property="Padding" Value="14,10" />
-                <Setter Property="FontSize" Value="14" />
             </Style>
 
             <Style x:Key="CompactPrimaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">

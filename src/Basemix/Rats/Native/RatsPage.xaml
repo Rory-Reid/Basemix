@@ -43,13 +43,16 @@
         <CollectionView Grid.Row="2"
                         ItemsSource="{Binding RatListItems}"
                         SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
             <CollectionView.EmptyView>
                 <native:EmptyStateView Title="No rats found"
                                        Message="Try adjusting your search or filters." />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Border Style="{StaticResource ListCard}" Margin="0,0,0,8"
+                    <Border Style="{StaticResource ListCard}"
                                 SemanticProperties.Description="{Binding Name}"
                                 SemanticProperties.Hint="Double tap to open rat profile">
                         <Border.GestureRecognizers>

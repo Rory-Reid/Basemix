@@ -5,7 +5,7 @@ using Basemix.Shared;
 
 namespace Basemix.Owners;
 
-public class OwnersViewModel : ObservableViewModel, IInitializableViewModel
+public class OwnersViewModel : ObservableViewModel, IInitializableViewModel, IDraftPreservingViewModel
 {
     public IOwnersRepository Repository { get; set; } = null!;
     public INavigator Nav { get; set; } = null!;
@@ -40,6 +40,12 @@ public class OwnersViewModel : ObservableViewModel, IInitializableViewModel
         var owner = await Owner.Create(this.Repository);
         this.Nav.NavigateTo($"/owners/{owner.Id.Value}/edit");
     }
+
+    /// <summary>
+    /// Refreshes the list after returning from a child page on the UI thread, keeping the current
+    /// search term and filters owned by this view model.
+    /// </summary>
+    public Task RefreshPreservingDraftAsync() => this.Search();
 
     public async Task Search()
     {

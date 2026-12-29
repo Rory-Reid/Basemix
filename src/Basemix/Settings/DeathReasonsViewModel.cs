@@ -189,14 +189,13 @@ public class DeathReasonsViewModel : ConfirmingViewModel, IInitializableViewMode
         if (result == HideDeathReasonResult.Success)
         {
             this.StatusMessage = $"Hidden \"{reason.Reason}\".";
-        }
-        else
-        {
-            this.ErrorMessage = result == HideDeathReasonResult.NotFound
-                ? "That death reason no longer exists."
-                : "Could not hide the death reason.";
+            this.ApplyHiddenChange(reason.Id, hidden: true);
+            return;
         }
 
+        this.ErrorMessage = result == HideDeathReasonResult.NotFound
+            ? "That death reason no longer exists."
+            : "Could not hide the death reason.";
         await this.LoadReasons();
     }
 
@@ -207,15 +206,75 @@ public class DeathReasonsViewModel : ConfirmingViewModel, IInitializableViewMode
         if (result == RestoreDeathReasonResult.Success)
         {
             this.StatusMessage = $"Restored \"{reason.Reason}\".";
-        }
-        else
-        {
-            this.ErrorMessage = result == RestoreDeathReasonResult.NotFound
-                ? "That death reason no longer exists."
-                : "Could not restore the death reason.";
+            this.ApplyHiddenChange(reason.Id, hidden: false);
+            return;
         }
 
+        this.ErrorMessage = result == RestoreDeathReasonResult.NotFound
+            ? "That death reason no longer exists."
+            : "Could not restore the death reason.";
         await this.LoadReasons();
+    }
+
+    /// <summary>
+    /// Applies a successful hide/restore to just the affected row instead of rebuilding the whole
+    /// list for every toggle. Hiding a visible row removes it; when hidden rows are shown the row
+    /// updates in place so its glyph/badge changes without a CollectionView reload.
+    /// </summary>
+    private void ApplyHiddenChange(long reasonId, bool hidden)
+    {
+        var rowIndex = -1;
+        for (var i = 0; i < this.Rows.Count; i++)
+        {
+            if (this.Rows[i].Source.Id == reasonId)
+            {
+                rowIndex = i;
+                break;
+            }
+        }
+
+        var reasonIndex = -1;
+        for (var i = 0; i < this.Reasons.Count; i++)
+        {
+            if (this.Reasons[i].Id == reasonId)
+            {
+                reasonIndex = i;
+                break;
+            }
+        }
+
+        var row = rowIndex >= 0 ? this.Rows[rowIndex] : null;
+        var reason = row?.Source ?? (reasonIndex >= 0 ? this.Reasons[reasonIndex] : null);
+        if (reason == null)
+        {
+            return;
+        }
+
+        var updated = reason with { Hidden = hidden };
+        var removeFromVisibleList = hidden && !this.ShowHidden;
+        if (rowIndex >= 0)
+        {
+            if (removeFromVisibleList)
+            {
+                this.Rows.RemoveAt(rowIndex);
+            }
+            else
+            {
+                row!.Update(updated);
+            }
+        }
+
+        if (reasonIndex >= 0)
+        {
+            if (removeFromVisibleList)
+            {
+                this.Reasons.RemoveAt(reasonIndex);
+            }
+            else
+            {
+                this.Reasons[reasonIndex] = updated;
+            }
+        }
     }
 
     public ConfirmationPrompt DeleteReasonPrompt(DeathReason reason) => new(

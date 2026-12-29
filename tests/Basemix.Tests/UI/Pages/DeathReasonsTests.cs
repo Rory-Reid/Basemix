@@ -270,4 +270,28 @@ public class DeathReasonsTests : ViewModelTests<DeathReasonsViewModel>
             "\"Old age\" is used by at least one rat and cannot be deleted. Hide it instead.");
         this.backplane.DeathReasons.ShouldContainKey(reason.Id);
     }
+
+    [Fact]
+    public async Task Hiding_and_restoring_updates_the_existing_row_when_hidden_rows_are_shown()
+    {
+        var reason = this.faker.DeathReason(name: "Accident", isBuiltin: true);
+        this.backplane.Seed(reason);
+        this.Page.ShowHidden = true;
+        await this.Page.InitializeAsync();
+        var row = this.Page.Rows.ShouldHaveSingleItem();
+
+        await this.Page.HideReason(row.Source);
+
+        this.Page.Rows.ShouldHaveSingleItem().ShouldBeSameAs(row);
+        row.IsHidden.ShouldBeTrue();
+        row.Source.Hidden.ShouldBeTrue();
+        this.Page.Reasons.ShouldHaveSingleItem().Hidden.ShouldBeTrue();
+
+        await this.Page.RestoreReason(row.Source);
+
+        this.Page.Rows.ShouldHaveSingleItem().ShouldBeSameAs(row);
+        row.IsHidden.ShouldBeFalse();
+        row.Source.Hidden.ShouldBeFalse();
+        this.Page.Reasons.ShouldHaveSingleItem().Hidden.ShouldBeFalse();
+    }
 }

@@ -24,13 +24,16 @@
         <CollectionView Grid.Row="1"
                         ItemsSource="{Binding OwnerItems}"
                         SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
             <CollectionView.EmptyView>
                 <native:EmptyStateView Title="No owners found"
                                        Message="Try adjusting your search." />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Border Style="{StaticResource ListCard}" Margin="0,0,0,8">
+                    <Border Style="{StaticResource ListCard}">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8"
                                   SemanticProperties.Description="{Binding DisplayName}"
                                   SemanticProperties.Hint="Double tap to open owner">

@@ -6,7 +6,7 @@ using Basemix.Shared;
 
 namespace Basemix.Litters;
 
-public class LittersViewModel : ObservableViewModel, IInitializableViewModel
+public class LittersViewModel : ObservableViewModel, IInitializableViewModel, IDraftPreservingViewModel
 {
     public ILittersRepository Repository { get; set; } = null!;
     public INavigator Nav { get; set; } = null!;
@@ -63,6 +63,12 @@ public class LittersViewModel : ObservableViewModel, IInitializableViewModel
         var litter = await Litter.Create(this.Repository);
         this.Nav.NavigateTo($"/litters/{litter.Id.Value}/edit");
     }
+
+    /// <summary>
+    /// Refreshes the list after returning from a child page on the UI thread, keeping the current
+    /// search term and filters owned by this view model.
+    /// </summary>
+    public Task RefreshPreservingDraftAsync() => this.Search();
 
     public async Task Search()
     {

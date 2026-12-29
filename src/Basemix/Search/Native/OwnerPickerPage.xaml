@@ -22,6 +22,9 @@
                             SearchRequested="OnSearchPressed" />
 
         <CollectionView Grid.Row="1" ItemsSource="{Binding ResultItems}" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
             <CollectionView.EmptyView>
                 <native:EmptyStateView Title="No owners found"
                                        Message="Try a different search term." />
@@ -30,7 +33,7 @@
                 <DataTemplate>
                     <Border Style="{StaticResource ListCard}"
                             Padding="12,10"
-                            Margin="0,0,0,8"
+                           
                             SemanticProperties.Description="{Binding AccessibleDescription}"
                             SemanticProperties.Hint="Double tap to select">
                         <Border.GestureRecognizers>

@@ -10,7 +10,7 @@ public partial class LittersPage : ContentPage
     public LittersPage()
     {
         this.InitializeComponent();
-        this.host = new NativePageHost<LittersViewModel>(this, PageLoadMode.Always);
+        this.host = new NativePageHost<LittersViewModel>(this, PageLoadMode.OnReturnFromChild);
     }
 
     private LittersViewModel ViewModel => this.host.ViewModel;

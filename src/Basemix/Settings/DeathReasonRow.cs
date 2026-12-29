@@ -8,15 +8,28 @@ namespace Basemix.Settings;
 /// </summary>
 public sealed class DeathReasonRow : ObservableViewModel
 {
+    private DeathReason source;
+
     public DeathReasonRow(DeathReason source)
     {
-        this.Source = source;
+        this.source = source;
     }
 
-    public DeathReason Source { get; }
+    public DeathReason Source => this.source;
     public string Reason => this.Source.Reason;
-    public bool IsHidden => this.Source.Hidden;
+    public bool IsHidden => this.source.Hidden;
     public bool CanRename => !this.Source.IsBuiltin;
     public bool CanDelete => !this.Source.IsBuiltin;
     public string TypeLabel => this.Source.IsBuiltin ? "Built-in" : "Custom";
+
+    /// <summary>
+    /// Applies an updated death reason (for example hide/restore) without replacing the bound row
+    /// instance, so CollectionView only re-renders that one row.
+    /// </summary>
+    public void Update(DeathReason updated)
+    {
+        this.source = updated;
+        this.OnPropertyChanged(nameof(this.Source));
+        this.OnPropertyChanged(nameof(this.IsHidden));
+    }
 }

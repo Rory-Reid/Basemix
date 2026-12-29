@@ -10,7 +10,7 @@ public partial class RatsPage : ContentPage
     public RatsPage()
     {
         this.InitializeComponent();
-        this.host = new NativePageHost<RatsViewModel>(this, PageLoadMode.Always);
+        this.host = new NativePageHost<RatsViewModel>(this, PageLoadMode.OnReturnFromChild);
     }
 
     private RatsViewModel ViewModel => this.host.ViewModel;
