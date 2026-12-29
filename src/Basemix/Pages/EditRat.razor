@@ -1,11 +1,11 @@
-@page "/rats/{Id:long}/edit"
+﻿@page "/rats/{Id:long}/edit"
 @using Basemix.Lib
 @using Basemix.Lib.Media
 @using Basemix.Lib.Rats
 @using Basemix.Lib.Settings.Persistence
 
 
-@if (!RatLoaded)
+@if (!Vm.RatLoaded)
 {
     <BackButton/>
     <hr/>
@@ -13,43 +13,43 @@
 }
 else
 {
-    <SaveHeader OnSave="SaveAndGoBack"/>
+    <SaveHeader OnSave="Vm.SaveAndGoBack"/>
 
-    <h1>Editing @RatForm.Name</h1>
+    <h1>Editing @Vm.RatForm.Name</h1>
 
     <dt class="col-sm-2">Photo</dt>
     <dd class="col-sm-9">
-        @if (Photo != null)
+        @if (Vm.Photo != null)
         {
             <div>
-                <img src="@Photo.ToDataUri()" alt="@RatForm.Name"
+                <img src="@Vm.Photo.ToDataUri()" alt="@Vm.RatForm.Name"
                      style="width: 100%; max-width: 400px; aspect-ratio: 1; object-fit: cover; border-radius: 8px;" />
             </div>
             <div style="margin-top: 0.5rem;">
-                <button class="btn btn-primary" @onclick="UploadPhoto">
+                <button class="btn btn-primary" @onclick="Vm.UploadPhoto">
                     <span class="oi oi-loop-circular"></span> Replace photo
                 </button>
-                <button class="btn btn-danger" @onclick="RequestDeletePhoto">
+                <button class="btn btn-danger" @onclick="Vm.RequestDeletePhoto">
                     <span class="oi oi-circle-x"></span> Remove photo
                 </button>
             </div>
         }
-        else if (PhotoMissing)
+        else if (Vm.PhotoMissing)
         {
             <MissingPhoto/>
             <p><small class="text-muted">This rat's photo is missing — it may have failed to save or been lost during a backup restore. You can upload a replacement, or remove the broken reference.</small></p>
             <div style="margin-top: 0.5rem;">
-                <button class="btn btn-primary" @onclick="UploadPhoto">
+                <button class="btn btn-primary" @onclick="Vm.UploadPhoto">
                     <span class="oi oi-loop-circular"></span> Replace photo
                 </button>
-                <button class="btn btn-danger" @onclick="RequestDeletePhoto">
+                <button class="btn btn-danger" @onclick="Vm.RequestDeletePhoto">
                     <span class="oi oi-circle-x"></span> Remove photo
                 </button>
             </div>
         }
         else
         {
-            <button class="btn btn-primary" @onclick="UploadPhoto">
+            <button class="btn btn-primary" @onclick="Vm.UploadPhoto">
                 <span class="oi oi-plus"></span> Add photo
             </button>
         }
@@ -58,59 +58,59 @@ else
     <dl class="row">
         <dt class="col-sm-2">Name</dt>
         <dd class="col-sm-9">
-            <input required class="form-control" @bind="RatForm.Name"/>
+            <input required class="form-control" @bind="Vm.RatForm.Name"/>
         </dd>
 
-        @if (Rat.OwnerId == null)
+        @if (Vm.Rat.OwnerId == null)
         {
             <dt class="col-sm-2">Owned by me</dt>
             <dd class="col-sm-9">
-                <input required type="checkbox" @bind="RatForm.Owned"/>
+                <input required type="checkbox" @bind="Vm.RatForm.Owned"/>
             </dd>
         }
         
-        @if (!RatForm.Owned)
+        @if (!Vm.RatForm.Owned)
         {
             <dt class="col-sm-2">Owner</dt>
             <dd class="col-sm-9">
-                @if (this.Rat.OwnerId != null)
+                @if (Vm.Rat.OwnerId != null)
                 {
                     <div>
-                        <a href="/owners/@Rat.OwnerId?.Value/edit">@(Rat.OwnerName ?? "Unnamed Owner")</a>
-                        <button class="btn btn-danger" @onclick="@RequestRemoveOwner">
+                        <a href="/owners/@Vm.Rat.OwnerId?.Value/edit">@(Vm.Rat.OwnerName ?? "Unnamed Owner")</a>
+                        <button class="btn btn-danger" @onclick="@Vm.RequestRemoveOwner">
                             <span class="oi oi-circle-x"></span> Remove Owner
                         </button>
                     </div>
                 }
                 else
                 {
-                    <AddOrSearchButtons OnAdd="AddOwner" OnSearch="OpenOwnerSearch"/>
+                    <AddOrSearchButtons OnAdd="Vm.AddOwner" OnSearch="Vm.OpenOwnerSearch"/>
                 }
             </dd>
         }
 
         <dt class="col-sm-2">Date of Birth</dt>
         <dd class="col-sm-9">
-            <input required class="form-control" type="date" id="dateOfBirthInput" @bind="RatForm.DateOfBirth"/>
+            <input required class="form-control" type="date" id="dateOfBirthInput" @bind="Vm.RatForm.DateOfBirth"/>
         </dd>
         
         <dt class="col-sm-2">Dead</dt>
         <dd class="col-sm-9">
-            <input required type="checkbox" @bind="RatForm.Dead"/>
+            <input required type="checkbox" @bind="Vm.RatForm.Dead"/>
         </dd>
         
-        @if (RatForm.Dead)
+        @if (Vm.RatForm.Dead)
         {
             <dt class="col-sm-2">Date of Death</dt>
             <dd class="col-sm-9">
-                <input class="form-control" type="date" id="dateOfDeathInput" @bind="RatForm.DateOfDeath"/>
+                <input class="form-control" type="date" id="dateOfDeathInput" @bind="Vm.RatForm.DateOfDeath"/>
             </dd>
 
             <dt class="col-sm-2">Cause of Death</dt>
             <dd class="col-sm-9">
-                <select id="causeOfDeathInput" @bind="RatForm.DeathReasonId">
+                <select id="causeOfDeathInput" @bind="Vm.RatForm.DeathReasonId">
                     <option value="">-</option>
-                    @foreach (var reason in DeathReasonOptions)
+                    @foreach (var reason in Vm.DeathReasonOptions)
                     {
                         <option value="@reason.Id">@reason.Reason</option>
                     }
@@ -120,7 +120,7 @@ else
 
         <dt class="col-sm-2">Sex</dt>
         <dd class="col-sm-9">
-            <select id="sexInput" @bind="RatForm.Sex">
+            <select id="sexInput" @bind="Vm.RatForm.Sex">
                 <option value="">-</option>
                 <option value="Buck">Buck</option>
                 <option value="Doe">Doe</option>
@@ -129,12 +129,12 @@ else
 
         <dt class="col-sm-2">Variety</dt>
         <dd class="col-sm-9">
-            <input class="form-control" @bind="RatForm.Variety"/>
+            <input class="form-control" @bind="Vm.RatForm.Variety"/>
         </dd>
 
         <dt class="col-sm-2">Notes</dt>
         <dd class="col-sm-9">
-            <textarea style="box-sizing: border-box;width: 100%" wrap="hard" id="notesInput" rows="5" @bind="RatForm.Notes"></textarea>
+            <textarea style="box-sizing: border-box;width: 100%" wrap="hard" id="notesInput" rows="5" @bind="Vm.RatForm.Notes"></textarea>
         </dd>
     </dl>
 
@@ -145,7 +145,7 @@ else
         <tr>
             <th scope="col">DoB</th>
             <th scope="col">
-                @(Rat.Sex switch
+                @(Vm.Rat.Sex switch
                 {
                     Sex.Buck => "Dam",
                     Sex.Doe => "Sire",
@@ -156,9 +156,9 @@ else
         </tr>
         </thead>
         <tbody>
-        @foreach (var litter in Rat.Litters)
+        @foreach (var litter in Vm.Rat.Litters)
         {
-            <tr onclick="@(() => this.EditLitter(litter.Id))">
+            <tr onclick="@(() => Vm.EditLitter(litter.Id))">
                 <th scope="row">@(litter.DateOfBirth.ToLocalizedString())</th>
                 <td>@(litter.PairedWith ?? "Unnamed")</td>
                 <td>@litter.OffspringCount</td>
@@ -167,16 +167,16 @@ else
         </tbody>
     </table>
 
-    <button class="btn btn-primary" @onclick="NewLitter" disabled="@DisableCreateLitter">
+    <button class="btn btn-primary" @onclick="Vm.NewLitter" disabled="@Vm.DisableCreateLitter">
         <span class="oi oi-plus"></span> Create litter
     </button>
 
-    <SaveDeleteFooter OnSave="SaveAndGoBack" OnDelete="RequestDeleteRat"/>
+    <SaveDeleteFooter OnSave="Vm.SaveAndGoBack" OnDelete="Vm.RequestDeleteRat"/>
 
-    <ConfirmDialog Prompt="PendingConfirmation" OnConfirm="ConfirmPendingAction" OnCancel="CancelPendingAction"/>
+    <ConfirmDialog Prompt="Vm.PendingConfirmation" OnConfirm="Vm.ConfirmPendingAction" OnCancel="Vm.CancelPendingAction"/>
 }
 
-@if (ShowOwnerSearch)
+@if (Vm.ShowOwnerSearch)
 {
     <div class="modal" tabindex="-1" style="display:block" role="dialog">
         <div class="modal-dialog">
@@ -184,15 +184,15 @@ else
                 <div class="modal-header">
                     <h3 class="modal-title">Find an Owner</h3>
                     <button type="button" class="btn btn-close"
-                            @onclick="@(() => ShowOwnerSearch = false)">
+                            @onclick="@(() => Vm.ShowOwnerSearch = false)">
                     </button>
                 </div>
 
                 <div class="modal-body">
                     <div class="input-group mb-3">
-                        <input id="ratSearchInput" type="text" class="form-control" @bind="OwnerSearchTerm" placeholder="Search for an owner here"/>
+                        <input id="ratSearchInput" type="text" class="form-control" @bind="Vm.OwnerSearchTerm" placeholder="Search for an owner here"/>
                         <div class="input-group-append">
-                            <button class="btn btn-primary" @onclick="SearchOwner">
+                            <button class="btn btn-primary" @onclick="Vm.SearchOwner">
                                 <span class="oi oi-magnifying-glass"></span>
                             </button>
                         </div>
@@ -205,9 +205,9 @@ else
                         </tr>
                         </thead>
                         <tbody>
-                        @foreach (var owner in OwnerSearchResults)
+                        @foreach (var owner in Vm.OwnerSearchResults)
                         {
-                            <tr @onclick="@(() => SetResult(owner))">
+                            <tr @onclick="@(() => Vm.SetResult(owner))">
                                 <th scope="row">@(owner.Name ?? "Unnamed")</th>
                             </tr>
                         }

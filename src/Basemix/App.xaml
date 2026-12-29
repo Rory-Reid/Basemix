@@ -2,23 +2,224 @@
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:Basemix"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
              x:Class="Basemix.App">
     <Application.Resources>
         <ResourceDictionary>
 
+            <!-- Classic Blazor host colours -->
             <Color x:Key="PageBackgroundColor">#0496b0</Color>
             <Color x:Key="PrimaryTextColor">White</Color>
 
-            <Style TargetType="Label">
-                <Setter Property="TextColor" Value="{DynamicResource PrimaryTextColor}" />
-                <Setter Property="FontFamily" Value="OpenSansRegular" />
+            <!-- Native palette: system-grouped look with teal brand accent -->
+            <Color x:Key="PageBg">#F2F2F7</Color>
+            <Color x:Key="Surface">#FFFFFF</Color>
+            <Color x:Key="BorderColour">#E5E5EA</Color>
+            <Color x:Key="FieldBorder">#C7C7CC</Color>
+            <Color x:Key="TextPrimary">#1C1C1E</Color>
+            <Color x:Key="TextSecondary">#6C6C70</Color>
+            <Color x:Key="Unknown">#8E8E93</Color>
+            <Color x:Key="Primary">#08B1CF</Color>
+            <Color x:Key="PrimaryDark">#0692AA</Color>
+            <Color x:Key="Link">#0692AA</Color>
+            <Color x:Key="AccentTint">#E4F5F9</Color>
+            <Color x:Key="Danger">#C62828</Color>
+            <Color x:Key="ErrorSurface">#FDECEC</Color>
+            <Color x:Key="ErrorBorder">#F5C2C2</Color>
+            <Color x:Key="Success">#2E7D32</Color>
+            <Color x:Key="SuccessSurface">#E8F5E9</Color>
+            <Color x:Key="SuccessBorder">#A5D6A7</Color>
+            <Color x:Key="OnPrimary">White</Color>
+            <Color x:Key="OverlayBackdrop">#55000000</Color>
+            <Color x:Key="ModalBar">#0692AA</Color>
+            <Color x:Key="Buck">#0A53BE</Color>
+            <Color x:Key="Doe">#D63384</Color>
+
+            <!-- Shared converter instances and layout tokens -->
+            <x:Double x:Key="DetailCaptionWidth">110</x:Double>
+            <native:DepthToIndentConverter x:Key="Indent" />
+            <native:NullableDateDisplayConverter x:Key="NullableDateDisplay" />
+            <native:HasTextConverter x:Key="HasText" />
+            <native:PhotoToImageSourceConverter x:Key="PhotoSource" />
+
+            <Style TargetType="Switch">
+                <Setter Property="OnColor" Value="{StaticResource Primary}" />
             </Style>
 
-            <Style TargetType="Button">
-                <Setter Property="TextColor" Value="{DynamicResource PrimaryTextColor}" />
-                <Setter Property="FontFamily" Value="OpenSansRegular" />
-                <Setter Property="BackgroundColor" Value="#0496b0" />
+
+            <Style TargetType="Entry">
+                <Setter Property="MinimumHeightRequest" Value="44" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <Style TargetType="Picker">
+                <Setter Property="MinimumHeightRequest" Value="44" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <Style TargetType="Editor">
+                <Setter Property="MinimumHeightRequest" Value="88" />
+            </Style>
+
+            <!-- Text styles (no implicit overrides of native controls) -->
+            <Style x:Key="PageTitle" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+                <Setter Property="FontSize" Value="28" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+            </Style>
+
+            <Style x:Key="SectionTitle" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+                <Setter Property="FontSize" Value="20" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
+            </Style>
+
+            <Style x:Key="SectionHeader" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource PrimaryDark}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
+            </Style>
+
+            <Style x:Key="BodyText" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+                <Setter Property="FontSize" Value="15" />
+            </Style>
+
+            <Style x:Key="MutedText" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+                <Setter Property="FontSize" Value="13" />
+            </Style>
+
+            <Style x:Key="ListTitle" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+                <Setter Property="FontSize" Value="16" />
+            </Style>
+
+            <Style x:Key="FormLabel" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+                <Setter Property="FontSize" Value="13" />
+            </Style>
+
+            <Style x:Key="DetailCaption" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+                <Setter Property="FontSize" Value="13" />
+            </Style>
+
+            <Style x:Key="DetailValue" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+                <Setter Property="FontSize" Value="16" />
+            </Style>
+
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
+                <Setter Property="Stroke" Value="{StaticResource BorderColour}" />
+                <Setter Property="StrokeThickness" Value="1" />
                 <Setter Property="Padding" Value="14,10" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+            </Style>
+
+            <!-- List rows are measured in CollectionView cells; a minimum height keeps virtualised
+                 rows stable before bindings/data finish measuring on Apple platforms. -->
+            <Style x:Key="ListCard" TargetType="Border" BasedOn="{StaticResource Card}">
+                <Setter Property="MinimumHeightRequest" Value="60" />
+            </Style>
+
+            <Style x:Key="Divider" TargetType="BoxView">
+                <Setter Property="Color" Value="{StaticResource BorderColour}" />
+                <Setter Property="HeightRequest" Value="1" />
+            </Style>
+
+            <!-- Disabled buttons dim as a whole control; native disabled styling only dims the
+                 title/image and leaves our handler-painted background at full colour. -->
+            <Style x:Key="BaseButton" TargetType="Button">
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Padding" Value="14,10" />
+                <Setter Property="FontSize" Value="14" />
+                <Style.Triggers>
+                    <Trigger TargetType="Button" Property="IsEnabled" Value="False">
+                        <Setter Property="Opacity" Value="0.4" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+                <Setter Property="TextColor" Value="{StaticResource OnPrimary}" />
+                <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+            </Style>
+
+            <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+                <Setter Property="TextColor" Value="{StaticResource OnPrimary}" />
+                <Setter Property="BackgroundColor" Value="{StaticResource Danger}" />
+            </Style>
+
+            <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+                <Setter Property="TextColor" Value="{StaticResource PrimaryDark}" />
+                <Setter Property="BackgroundColor" Value="{StaticResource AccentTint}" />
+            </Style>
+
+            <Style x:Key="CompactPrimaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                <Setter Property="Padding" Value="10,6" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="ContentLayout" Value="Left,4" />
+            </Style>
+
+            <Style x:Key="CompactSecondaryButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+                <Setter Property="Padding" Value="10,6" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="ContentLayout" Value="Left,4" />
+            </Style>
+
+            <Style x:Key="CompactDangerButton" TargetType="Button" BasedOn="{StaticResource DangerButton}">
+                <Setter Property="Padding" Value="10,6" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="ContentLayout" Value="Left,4" />
+            </Style>
+
+            <Style x:Key="IconButton" TargetType="Button">
+                <Setter Property="TextColor" Value="{StaticResource PrimaryDark}" />
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="FontFamily" Value="MaterialIcons" />
+                <Setter Property="FontSize" Value="22" />
+                <Setter Property="Padding" Value="4" />
+                <Setter Property="MinimumWidthRequest" Value="40" />
+                <Setter Property="MinimumHeightRequest" Value="40" />
+            </Style>
+
+            <Style x:Key="DangerIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+                <Setter Property="TextColor" Value="{StaticResource Danger}" />
+            </Style>
+
+            <Style x:Key="StatusBanner" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="{StaticResource ErrorSurface}" />
+                <Setter Property="Stroke" Value="{StaticResource ErrorBorder}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="Padding" Value="12,8" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+            </Style>
+
+            <Style x:Key="SuccessStatusBanner" TargetType="Border" BasedOn="{StaticResource StatusBanner}">
+                <Setter Property="BackgroundColor" Value="{StaticResource SuccessSurface}" />
+                <Setter Property="Stroke" Value="{StaticResource SuccessBorder}" />
+            </Style>
+
+            <Style x:Key="StatusBannerText" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource Danger}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontAttributes" Value="Bold" />
+            </Style>
+
+            <Style x:Key="SuccessStatusBannerText" TargetType="Label" BasedOn="{StaticResource StatusBannerText}">
+                <Setter Property="TextColor" Value="{StaticResource Success}" />
+            </Style>
+
+            <Style x:Key="Photo" TargetType="Image">
+                <Setter Property="Aspect" Value="AspectFill" />
+                <Setter Property="WidthRequest" Value="220" />
+                <Setter Property="HeightRequest" Value="220" />
+                <Setter Property="HorizontalOptions" Value="Start" />
             </Style>
 
         </ResourceDictionary>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
+             x:Class="Basemix.Rats.Native.RatsPage"
+             Title="Rats"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Add" Clicked="OnAddClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="22" Color="{StaticResource OnPrimary}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10" Padding="16">
+        <native:SearchField Grid.Row="0"
+                            Text="{Binding SearchTerm, Mode=TwoWay}"
+                            Placeholder="Search for a rat here"
+                            SearchRequested="OnSearchPressed" />
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
+            <HorizontalStackLayout Spacing="4">
+                <Switch x:Name="HideDeceasedSwitch"
+                        IsToggled="{Binding HideDeceased, Mode=OneWay}"
+                        SemanticProperties.Description="Hide deceased"
+                        Toggled="OnFilterChanged"
+                        VerticalOptions="Center" />
+                <Label Text="Hide deceased" VerticalOptions="Center" Style="{StaticResource BodyText}" FontSize="14" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Grid.Column="1" Spacing="4">
+                <Switch x:Name="HideUnownedSwitch"
+                        IsToggled="{Binding HideUnowned, Mode=OneWay}"
+                        SemanticProperties.Description="Hide unowned"
+                        Toggled="OnFilterChanged"
+                        VerticalOptions="Center" />
+                <Label Text="Hide unowned" VerticalOptions="Center" Style="{StaticResource BodyText}" FontSize="14" />
+            </HorizontalStackLayout>
+        </Grid>
+
+        <CollectionView Grid.Row="2"
+                        ItemsSource="{Binding RatListItems}"
+                        SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.EmptyView>
+                <native:EmptyStateView Title="No rats found"
+                                       Message="Try adjusting your search or filters." />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource ListCard}"
+                                SemanticProperties.Description="{Binding Name}"
+                                SemanticProperties.Hint="Double tap to open rat profile">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnRatTapped"
+                                                  CommandParameter="{Binding Id}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2" ColumnSpacing="8">
+                            <Label Text="{Binding Name}"
+                                   Style="{StaticResource ListTitle}"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Grid.Row="1"
+                                   Text="{Binding Subtitle}"
+                                   Style="{StaticResource MutedText}"
+                                   IsVisible="{Binding HasSubtitle}"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Grid.Column="1"
+                                   Grid.RowSpan="2"
+                                   Text="{x:Static shared:Icons.ChevronRight}"
+                                   FontFamily="MaterialIcons"
+                                   FontSize="20"
+                                   TextColor="{StaticResource TextSecondary}"
+                                   VerticalOptions="Center"
+                   AutomationProperties.ExcludedWithChildren="True" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

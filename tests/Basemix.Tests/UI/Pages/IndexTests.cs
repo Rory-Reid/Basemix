@@ -1,11 +1,11 @@
 using System.Reflection;
 using Basemix.Tests.sdk;
 using Shouldly;
-using IndexPage = Basemix.Pages.Index;
+using IndexPage = Basemix.Index.IndexViewModel;
 
 namespace Basemix.Tests.UI.Pages;
 
-public class IndexTests : RazorPageTests<IndexPage>
+public class IndexTests : ViewModelTests<IndexPage>
 {
     protected override IndexPage CreatePage() => new();
 

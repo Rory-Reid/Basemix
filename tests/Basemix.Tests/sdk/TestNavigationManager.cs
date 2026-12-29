@@ -1,11 +1,21 @@
-using Microsoft.AspNetCore.Components;
+using Basemix.Shared;
 
 namespace Basemix.Tests.sdk;
 
-internal class TestNavigationManager : NavigationManager
+internal class TestNavigationManager : INavigator
 {
-    public TestNavigationManager() => this.Initialize("/", "/");
     public string CurrentUri { get; private set; } = "";
-    protected override void NavigateToCore(string uri, bool forceLoad) => this.CurrentUri = uri;
-    protected override void NavigateToCore(string uri, NavigationOptions options) => this.CurrentUri = uri;
+    public int BackCount { get; private set; }
+
+    public Task NavigateToAsync(string uri)
+    {
+        this.CurrentUri = uri;
+        return Task.CompletedTask;
+    }
+
+    public Task BackAsync()
+    {
+        this.BackCount++;
+        return Task.CompletedTask;
+    }
 }

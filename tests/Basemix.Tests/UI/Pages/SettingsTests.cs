@@ -1,28 +1,26 @@
 using System.Diagnostics.CodeAnalysis;
 using Basemix.Lib.Pedigrees;
-using Basemix.Pages;
+using Basemix.Settings;
+using Basemix.Shared;
 using Basemix.Tests.sdk;
 using Bogus;
 using Shouldly;
 
 namespace Basemix.Tests.UI.Pages;
 
-public class SettingsTests : RazorPageTests<Settings>
+public class SettingsTests : ViewModelTests<SettingsViewModel>
 {
     private readonly Faker faker = new();
     private readonly MemoryPersistenceBackplane backplane = new();
     private MemoryProfileRepository profileRepository = null!;
+    private readonly FakeUiModeStore uiModeStore = new();
     
     [SuppressMessage("Usage", "BL0005:Component parameter should not be set outside of its component.")]
-    protected override Settings CreatePage()
+    protected override SettingsViewModel CreatePage()
     {
         this.profileRepository = new MemoryProfileRepository(this.backplane);
 
-        return new()
-        {
-            Repository = this.profileRepository,
-            JsRuntime = new NullJsRuntime()
-        };
+        return new(this.profileRepository, this.uiModeStore, new TestNavigationManager());
     }
 
     [Fact]
@@ -30,7 +28,7 @@ public class SettingsTests : RazorPageTests<Settings>
     {
         var defaultProfile = await this.profileRepository.GetDefaultProfile();
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.Profile.ShouldBeEquivalentTo(defaultProfile);
     }
@@ -252,5 +250,56 @@ public class SettingsTests : RazorPageTests<Settings>
         var savedProfile = await this.profileRepository.GetDefaultProfile();
         savedProfile.Photo.MaxResolution.ShouldBe(expectedResolution);
         savedProfile.Photo.CompressionEnabled.ShouldBe(expectedCompression);
+    }
+
+    [Fact]
+    public async Task Toggling_new_ui_requires_confirmation_and_applies_on_next_launch()
+    {
+        await this.Page.InitializeAsync();
+
+        this.Page.RequestToggleUi();
+
+        this.Page.PendingConfirmation.ShouldNotBeNull();
+        this.Page.PendingConfirmation.Title.ShouldBe("Switch to the new interface?");
+        this.uiModeStore.Mode.ShouldBe(UiMode.Classic);
+
+        await this.Page.ConfirmPendingAction();
+
+        this.Page.PendingConfirmation.ShouldBeNull();
+        this.uiModeStore.Mode.ShouldBe(UiMode.Native);
+        this.Page.UsingNewUi.ShouldBeTrue();
+        this.Page.UiChangeMessage.ShouldNotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
+    public async Task Cancelling_interface_toggle_keeps_current_interface()
+    {
+        await this.Page.InitializeAsync();
+
+        this.Page.RequestToggleUi();
+        this.Page.CancelPendingAction();
+
+        this.uiModeStore.Mode.ShouldBe(UiMode.Classic);
+        this.Page.UsingNewUi.ShouldBeFalse();
+        this.Page.UiChangeMessage.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Refresh_preserving_draft_reloads_profile_without_replacing_draft_form()
+    {
+        await this.Page.InitializeAsync();
+        var persisted = await this.profileRepository.GetDefaultProfile();
+        persisted.RatteryName = "Persisted Name";
+        await this.profileRepository.UpdateProfileSettings(persisted);
+
+        this.Page.Form.RatteryName = "Draft Name";
+        var formBefore = this.Page.Form;
+
+        await this.Page.RefreshPreservingDraftAsync();
+
+        this.Page.Form.ShouldBeSameAs(formBefore);
+        this.Page.Form.RatteryName.ShouldBe("Draft Name");
+        this.Page.Profile.RatteryName.ShouldBe("Persisted Name");
+        this.Page.SettingsLoaded.ShouldBeTrue();
     }
 }

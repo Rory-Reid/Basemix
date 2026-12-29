@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:owners="clr-namespace:Basemix.Owners.Native"
+       xmlns:settings="clr-namespace:Basemix.Settings.Native"
+       xmlns:rats="clr-namespace:Basemix.Rats.Native"
+       xmlns:litters="clr-namespace:Basemix.Litters.Native"
+       xmlns:index="clr-namespace:Basemix.Index.Native"
+       xmlns:statistics="clr-namespace:Basemix.Statistics.Native"
+       xmlns:tools="clr-namespace:Basemix.Tools.Native"
+       xmlns:native="clr-namespace:Basemix.Shared.Native"
+       xmlns:shared="clr-namespace:Basemix.Shared"
+       x:Class="Basemix.Native.AppShell"
+       Title="Basemix"
+       FlyoutBehavior="Flyout"
+       FlyoutWidth="280"
+       FlyoutBackgroundColor="{StaticResource Primary}"
+       FlyoutBackdrop="{StaticResource OverlayBackdrop}"
+       Shell.BackgroundColor="{StaticResource Primary}"
+       Shell.ForegroundColor="{StaticResource OnPrimary}"
+       Shell.TitleColor="{StaticResource OnPrimary}">
+
+    <Shell.FlyoutContent>
+        <Grid BackgroundColor="{StaticResource Surface}">
+            <ScrollView>
+                <VerticalStackLayout Spacing="0">
+                    <Grid BackgroundColor="{StaticResource Primary}"
+                          HeightRequest="88"
+                          Padding="20,0"
+                          ColumnDefinitions="*,Auto">
+                        <Label Text="Basemix"
+                               Style="{StaticResource PageTitle}"
+                               FontSize="24"
+                               TextColor="{StaticResource OnPrimary}"
+                               VerticalOptions="Center" />
+                        <native:IconButton x:Name="CloseFlyoutButton"
+                                           Grid.Column="1"
+                                           Glyph="{x:Static shared:Icons.Close}"
+                                           Description="Close navigation menu"
+                                           TextColor="{StaticResource OnPrimary}"
+                                           VerticalOptions="Center"
+                                           IsVisible="True"
+                                           Clicked="OnCloseFlyoutClicked" />
+                    </Grid>
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding FlyoutMenuItems}" Spacing="0" Padding="0,8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="20,12"
+                                      ColumnDefinitions="28,*"
+                                      ColumnSpacing="14"
+                                      SemanticProperties.Description="{Binding Title}"
+                                      SemanticProperties.Hint="Opens page">
+                                    <Grid.Triggers>
+                                        <DataTrigger TargetType="Grid" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource AccentTint}" />
+                                        </DataTrigger>
+                                    </Grid.Triggers>
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnFlyoutItemTapped"
+                                                              CommandParameter="{Binding Route}" />
+                                    </Grid.GestureRecognizers>
+                                    <Label Text="{Binding Glyph}"
+                                           FontFamily="MaterialIcons"
+                                           FontSize="21"
+                                           TextColor="{StaticResource TextSecondary}"
+                                           VerticalOptions="Center"
+                   AutomationProperties.ExcludedWithChildren="True" />
+                                    <Label Grid.Column="1"
+                                           Text="{Binding Title}"
+                                           Style="{StaticResource ListTitle}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+    </Shell.FlyoutContent>
+
+    <FlyoutItem Title="Home" Route="home">
+        <ShellContent Title="Home"
+                      ContentTemplate="{DataTemplate index:HomePage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Rats" Route="rats">
+        <ShellContent Title="Rats"
+                      ContentTemplate="{DataTemplate rats:RatsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Litters" Route="litters">
+        <ShellContent Title="Litters"
+                      ContentTemplate="{DataTemplate litters:LittersPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Owners" Route="owners">
+        <ShellContent Title="Owners"
+                      ContentTemplate="{DataTemplate owners:OwnersPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Statistics" Route="statistics">
+        <ShellContent Title="Statistics"
+                      ContentTemplate="{DataTemplate statistics:StatisticsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Tools" Route="tools">
+        <ShellContent Title="Tools"
+                      ContentTemplate="{DataTemplate tools:ToolsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Settings" Route="settings">
+        <ShellContent Title="Settings"
+                      ContentTemplate="{DataTemplate settings:SettingsPage}" />
+    </FlyoutItem>
+
+</Shell>

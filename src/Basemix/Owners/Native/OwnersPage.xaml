@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
+             x:Class="Basemix.Owners.Native.OwnersPage"
+             Title="Owners"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Add" Clicked="OnAddClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="22" Color="{StaticResource OnPrimary}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="10" Padding="16">
+        <native:SearchField Grid.Row="0"
+                            Text="{Binding SearchTerm, Mode=TwoWay}"
+                            Placeholder="Search for an owner here"
+                            SearchRequested="OnSearchPressed" />
+
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding OwnerItems}"
+                        SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.EmptyView>
+                <native:EmptyStateView Title="No owners found"
+                                       Message="Try adjusting your search." />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource ListCard}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8"
+                                  SemanticProperties.Description="{Binding DisplayName}"
+                                  SemanticProperties.Hint="Double tap to open owner">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnOwnerTapped"
+                                                      CommandParameter="{Binding Id}" />
+                            </Grid.GestureRecognizers>
+                            <Label Text="{Binding DisplayName}"
+                                   Style="{StaticResource ListTitle}"
+                                   VerticalOptions="Center"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Grid.Column="1"
+                                   Text="{x:Static shared:Icons.ChevronRight}"
+                                   FontFamily="MaterialIcons"
+                                   FontSize="20"
+                                   TextColor="{StaticResource TextSecondary}"
+                                   VerticalOptions="Center"
+                   AutomationProperties.ExcludedWithChildren="True" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

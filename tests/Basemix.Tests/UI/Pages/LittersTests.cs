@@ -1,30 +1,26 @@
 using Basemix.Lib.Litters;
+using Basemix.Litters;
 using Basemix.Tests.sdk;
 using Bogus;
 using Shouldly;
 
 namespace Basemix.Tests.UI.Pages;
 
-public class LittersTests : RazorPageTests<Basemix.Pages.Litters>
+public class LittersTests : ViewModelTests<LittersViewModel>
 {
     private readonly Faker faker = new();
     private readonly MemoryLittersRepository repository = new();
     private readonly TestNavigationManager nav = new();
 
-    protected override Basemix.Pages.Litters CreatePage() =>
-        new()
-        {
-            Repository = this.repository,
-            Nav = this.nav,
-            Filter = new FilterContext()
-        };
+    protected override LittersViewModel CreatePage() =>
+        new(this.repository, new FilterContext(), this.nav);
 
     [Fact]
     public async Task Loads_litters_from_repo_on_parameters_set()
     {
         this.faker.Make(100, () => this.repository.CreateLitter());
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.LitterList.Count.ShouldBe(100);
     }
@@ -68,7 +64,7 @@ public class LittersTests : RazorPageTests<Basemix.Pages.Litters>
             BredByMe = true
         });
         
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.LitterList.ShouldHaveSingleItem().LitterName.ShouldBe(expectedLitterName);
     }

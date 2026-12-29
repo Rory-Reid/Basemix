@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
+             x:Class="Basemix.Search.Native.OwnerPickerPage"
+             Title="{Binding Request.Title}"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Cancel" Clicked="OnCancelClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Close}" Size="22" Color="{StaticResource OnPrimary}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="12" Padding="16">
+        <native:SearchField Grid.Row="0"
+                            Text="{Binding SearchTerm, Mode=TwoWay}"
+                            Placeholder="Search for an owner here"
+                            SearchRequested="OnSearchPressed" />
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding ResultItems}" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.EmptyView>
+                <native:EmptyStateView Title="No owners found"
+                                       Message="Try a different search term." />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource ListCard}"
+                            Padding="12,10"
+                           
+                            SemanticProperties.Description="{Binding AccessibleDescription}"
+                            SemanticProperties.Hint="Double tap to select">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnOwnerTapped" CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Label Text="{Binding Name}"
+                                   Style="{StaticResource ListTitle}"
+                                   LineBreakMode="TailTruncation"
+                                   VerticalOptions="Center" />
+                            <Label Grid.Column="1"
+                                   Text="{x:Static shared:Icons.ChevronRight}"
+                                   FontFamily="MaterialIcons"
+                                   FontSize="20"
+                                   TextColor="{StaticResource TextSecondary}"
+                                   VerticalOptions="Center"
+                   AutomationProperties.ExcludedWithChildren="True" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

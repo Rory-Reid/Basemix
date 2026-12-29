@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
+             x:Class="Basemix.Owners.Native.EditOwnerPage"
+             Title="Edit Owner"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Save" Clicked="OnSaveClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Save}" Size="22" Color="{StaticResource OnPrimary}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <Grid Padding="16">
+        <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+        <Label Text="Loading owner..." IsVisible="{Binding IsLoading}" Style="{StaticResource MutedText}"
+               HorizontalOptions="Center" VerticalOptions="Center" Margin="0,40,0,0" />
+        <native:EmptyStateView Title="Owner not found"
+                               Message="This owner may have been deleted or no longer exists."
+                               ActionText="Go back"
+                               ActionClicked="OnMissingBackClicked"
+                               IsVisible="{Binding ShowOwnerNotFound}" />
+
+        <ScrollView IsEnabled="{Binding IsInteractionEnabled}" IsVisible="{Binding ShowOwnerContent}">
+            <VerticalStackLayout Padding="0" Spacing="14">
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Contact details" Style="{StaticResource SectionHeader}" />
+
+                        <native:FormField Label="Name">
+                            <Entry Text="{Binding OwnerForm.Name, Mode=TwoWay}" Placeholder="Owner name" />
+                        </native:FormField>
+
+                        <native:FormField Label="Email">
+                            <Entry Text="{Binding OwnerForm.Email, Mode=TwoWay}"
+                                   Keyboard="Email"
+                                   Placeholder="Email address" />
+                        </native:FormField>
+
+                        <native:FormField Label="Phone">
+                            <Entry Text="{Binding OwnerForm.Phone, Mode=TwoWay}"
+                                   Keyboard="Telephone"
+                                   Placeholder="Phone number" />
+                        </native:FormField>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <native:FormField Label="Notes">
+                        <Editor Text="{Binding OwnerForm.Notes, Mode=TwoWay}"
+                                HeightRequest="120"
+                                Placeholder="Notes" />
+                    </native:FormField>
+                </Border>
+
+                <Button Text="Delete owner"
+                        Style="{StaticResource DangerButton}"
+                        Clicked="OnDeleteClicked"
+                        ContentLayout="Left,6"
+                        Margin="0,8,0,0">
+                    <Button.ImageSource>
+                        <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Delete}" Size="18" Color="{StaticResource OnPrimary}" />
+                    </Button.ImageSource>
+                </Button>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
+             x:Class="Basemix.OwnerUpdates.Native.OwnerUpdatesPage"
+             Title="Owner updates"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <Grid Padding="16">
+        <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+        <Label Text="Loading updates..." IsVisible="{Binding IsLoading}" Style="{StaticResource MutedText}"
+               HorizontalOptions="Center" VerticalOptions="Center" Margin="0,40,0,0" />
+        <native:EmptyStateView Title="Rat not found"
+                               Message="This rat may have been deleted or no longer exists."
+                               ActionText="Go back"
+                               ActionClicked="OnMissingBackClicked"
+                               IsVisible="{Binding ShowRatNotFound}" />
+
+        <ScrollView IsEnabled="{Binding IsInteractionEnabled}" IsVisible="{Binding ShowUpdatesContent}">
+            <VerticalStackLayout Padding="0,0,0,16" Spacing="14">
+                <Label Text="{Binding RatDisplayName}" Style="{StaticResource PageTitle}" />
+
+                <Border Style="{StaticResource StatusBanner}"
+                        IsVisible="{Binding HasError}">
+                    <Label Text="{Binding ErrorMessage}"
+                           Style="{StaticResource StatusBannerText}" />
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{Binding FormHeader}" Style="{StaticResource SectionHeader}" />
+
+                        <native:FormField Label="Date (optional)">
+                            <native:NullableDateField Date="{Binding FormDate, Mode=TwoWay}" />
+                        </native:FormField>
+
+                        <native:FormField Label="Update">
+                            <Editor Text="{Binding FormText, Mode=TwoWay}"
+                                    HeightRequest="110"
+                                    Placeholder="Write an update..." />
+                        </native:FormField>
+
+                        <HorizontalStackLayout Spacing="8">
+                            <Button Text="{Binding SaveButtonText}"
+                                    Style="{StaticResource PrimaryButton}"
+                                    ContentLayout="Left,6"
+                                    Clicked="OnSaveUpdateClicked">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Save}" Size="18" Color="{StaticResource OnPrimary}" />
+                                </Button.ImageSource>
+                            </Button>
+                            <Button Text="Cancel"
+                                    Style="{StaticResource SecondaryButton}"
+                                    IsVisible="{Binding ShowCancelEdit}"
+                                    Clicked="OnCancelEditClicked" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="Updates" Style="{StaticResource SectionTitle}" Margin="0,4,0,0" />
+
+                <native:EmptyStateView Title="No updates yet"
+                                       Message="Add an update above to keep a record for this rat."
+                                       IsVisible="{Binding ShowNoUpdates}" />
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding UpdateItems}" Spacing="10">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource ListCard}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <VerticalStackLayout Spacing="4">
+                                        <Label Text="{Binding DateText}" Style="{StaticResource MutedText}" />
+                                        <Label Text="{Binding Text}"
+                                               Style="{StaticResource BodyText}"
+                                               LineBreakMode="WordWrap" />
+                                    </VerticalStackLayout>
+                                    <HorizontalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Start">
+                                        <native:IconButton Glyph="{x:Static shared:Icons.Edit}"
+                                                           Description="Edit update"
+                                                           IconSize="20"
+                                                           Clicked="OnEditUpdateClicked"
+                                                           CommandParameter="{Binding Id}" />
+                                        <native:IconButton Glyph="{x:Static shared:Icons.Delete}"
+                                                           Description="Delete update"
+                                                           IsDanger="True"
+                                                           IconSize="20"
+                                                           Clicked="OnDeleteUpdateClicked"
+                                                           CommandParameter="{Binding Id}" />
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

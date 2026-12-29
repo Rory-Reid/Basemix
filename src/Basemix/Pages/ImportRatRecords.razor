@@ -1,12 +1,4 @@
 @page "/import/ratrecords"
-@using Basemix.Lib.Ingestion.RatRecordsSpreadsheet
-@using Basemix.Lib.Ingestion
-@using Basemix.Lib.Litters.Persistence
-@using Basemix.Lib.Owners.Persistence
-@using Basemix.Lib.Rats.Persistence
-@inject ILittersRepository LittersRepository;
-@inject IRatsRepository RatsRepository;
-@inject IOwnersRepository OwnersRepository;
 
 <div>
     <div class="d-flex justify-content-between">
@@ -30,33 +22,33 @@
     change the spreadsheet and load it again, or edit the rats and litters in Basemix once imported.
 </p>
 
-<button class="btn btn-primary" @onclick="LoadSpreadsheet">Load spreadsheet</button>
+<button class="btn btn-primary" @onclick="Vm.LoadSpreadsheet">Load spreadsheet</button>
 
-@if (!string.IsNullOrEmpty(this.LoadError))
+@if (!string.IsNullOrEmpty(Vm.LoadError))
 {
     <div class="alert alert-danger" role="alert">
-        @this.LoadError
+        @Vm.LoadError
     </div>
 }
 
-@if (ValidationResult != null)
+@if (Vm.ValidationResult != null)
 {
     <h2>Loaded Spreadsheet</h2>
     
     <dl class="row">
         <dt class="col-sm-2">Loaded rats</dt>
-        <dd class="col-sm-9">@ValidationResult.NumberOfRatsToAdd</dd>
+        <dd class="col-sm-9">@Vm.ValidationResult.NumberOfRatsToAdd</dd>
         <dt class="col-sm-2">Loaded litters</dt>
-        <dd class="col-sm-9">@ValidationResult.NumberOfLittersToAdd</dd>
+        <dd class="col-sm-9">@Vm.ValidationResult.NumberOfLittersToAdd</dd>
         <dt class="col-sm-2">Loaded Owners</dt>
-        <dd class="col-sm-2">@ValidationResult.NumberOfOwnersToAdd</dd>
+        <dd class="col-sm-2">@Vm.ValidationResult.NumberOfOwnersToAdd</dd>
     </dl>
     
-    @if (ValidationResult.Problems.Any())
+    @if (Vm.ValidationResult.Problems.Any())
     {
-        <p>The following @(ValidationResult.Problems.Count) problems were noted in the loaded file:</p>
+        <p>The following @(Vm.ValidationResult.Problems.Count) problems were noted in the loaded file:</p>
         <ul>
-            @foreach(var problem in ValidationResult.Problems)
+            @foreach(var problem in Vm.ValidationResult.Problems)
             {
                 <li>@problem.Message</li>
             }
@@ -64,7 +56,7 @@
     }
 }
 
-@if (LoadedData != null)
+@if (Vm.LoadedData != null)
 {
     <p>
         If you've used your own name or your rattery name under "Owner" in the "Rat Summary" sheet, you can enter it in
@@ -73,7 +65,7 @@
     
     <div class="form-group">
         <label for="ownerName">Your name</label>
-        <input type="text" class="form-control" id="ownerName" @bind="OwnerName" />
+        <input type="text" class="form-control" id="ownerName" @bind="Vm.OwnerName" />
     </div>
     
     <p>
@@ -81,15 +73,15 @@
         I recommend you make a backup of your database before doing this.
     </p>
     
-    <button class="btn btn-primary" @onclick="@Import" disabled="@Importing">Import into Basemix</button>
+    <button class="btn btn-primary" @onclick="Vm.Import" disabled="@Vm.Importing">Import into Basemix</button>
     
-    @if (!Imported)
+    @if (!Vm.Imported)
     {
         <p>Click the button above, wait, and you'll see an import status here.</p>
     }
 }
 
-@if (Imported)
+@if (Vm.Imported)
 {
     <br />
     <div class="alert alert-success" role="alert">
@@ -99,63 +91,4 @@
             the imported rats, and the <a href="/litters">Litters</a> page to see the imported litters.
         </p>
     </div>
-}
-
-@code
-{
-    public RatRecords? LoadedData { get; set; }
-    public ValidationResult? ValidationResult { get; set; }
-    public string? LoadError { get; set; }
-    public string? OwnerName { get; set; }
-    public bool Importing { get; set; } = false;
-    public bool Imported { get; set; } = false;
-
-    public async Task LoadSpreadsheet()
-    {
-        this.LoadedData = null;
-        this.ValidationResult = null;
-        this.LoadError = null;
-        
-        try
-        {
-            var result = await FilePicker.Default.PickAsync(new PickOptions
-            {
-                FileTypes = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
-                {
-                    { DevicePlatform.iOS, new[] { "com.microsoft.excel.xls", "org.openxmlformats.spreadsheetml.sheet" } }, // UTType values
-                    { DevicePlatform.Android, new[] { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" } }, // MIME type
-                    { DevicePlatform.WinUI, new[] { ".xlsx" } }, // file extension
-                    { DevicePlatform.macOS, new[] { "xlsx" } }, // UTType values
-                    { DevicePlatform.MacCatalyst, new[] { "xlsx" } }, // UTType values
-                })
-            });
-            
-            if (result != null)
-            {
-                if (result.FileName.EndsWith("xlsx", StringComparison.OrdinalIgnoreCase))
-                {
-                    await using var stream = await result.OpenReadAsync();
-                    var parser = new Parser();
-                    this.LoadedData = parser.ParseFile(stream);
-                    var validator = new Validator();
-                    this.ValidationResult = validator.Validate(this.LoadedData);
-                }
-            }
-        }
-        catch (Exception e)
-        {
-            LoadError = $"An unexpected error occurred: {e}";
-        }
-    }
-
-    public async Task Import()
-    {
-        this.Importing = true;
-        var mapper = new DataMapper();
-        var data = mapper.Map(this.LoadedData!, new RatIngestionOptions { UserOwnerName = this.OwnerName });
-        
-        var importer = new Ingestor(this.LittersRepository, this.RatsRepository, this.OwnersRepository);
-        await importer.Ingest(data);
-        this.Imported = true;
-    }
 }

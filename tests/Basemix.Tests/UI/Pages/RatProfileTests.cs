@@ -3,7 +3,7 @@ using Basemix.Lib;
 using Basemix.Lib.Media;
 using Basemix.Lib.Pedigrees;
 using Basemix.Lib.Rats;
-using Basemix.Pages;
+using Basemix.Rats;
 using Basemix.Tests.sdk;
 using Bogus;
 using Bogus.DataSets;
@@ -11,7 +11,7 @@ using Shouldly;
 
 namespace Basemix.Tests.UI.Pages;
 
-public class RatProfileTests : RazorPageTests<RatProfile>
+public class RatProfileTests : ViewModelTests<RatProfileViewModel>
 {
     private readonly Faker faker = new();
     private readonly TestNavigationManager nav = new();
@@ -22,7 +22,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
     private MemoryMediaRepository mediaRepository = null!;
 
     [SuppressMessage("Usage", "BL0005:Component parameter should not be set outside of its component.")]
-    protected override RatProfile CreatePage()
+    protected override RatProfileViewModel CreatePage()
     {
         var backplane = new MemoryPersistenceBackplane();
         this.repository = new MemoryRatsRepository(backplane);
@@ -30,19 +30,21 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         this.pedigreesRepository = new MemoryPedigreesRepository(backplane);
         this.profileRepository = new MemoryProfileRepository(backplane);
         this.mediaRepository = new MemoryMediaRepository();
-        return new()
+        return new RatProfileViewModel(
+            this.repository,
+            this.littersRepository,
+            this.pedigreesRepository,
+            this.profileRepository,
+            this.nav,
+            new PedigreeSvgGenerator(),
+            Delegates.HumaniseDateSpan,
+            Delegates.HumaniseDateSpan,
+            () => this.Now,
+            new ErrorContext(),
+            new NullHtmlPrinter(),
+            this.mediaRepository)
         {
-            Id = this.faker.Id(),
-            Repository = this.repository,
-            LittersRepository = this.littersRepository,
-            PedigreeRepository = this.pedigreesRepository,
-            ProfileRepository = this.profileRepository,
-            MediaRepository = this.mediaRepository,
-            Nav = this.nav,
-            DateSpanToString = Delegates.HumaniseDateSpan,
-            RatAgeToString = Delegates.HumaniseDateSpan,
-            NowDateOnly = () => this.Now,
-            ErrorContext = new ErrorContext(),
+            Id = this.faker.Id()
         };
     }
 
@@ -54,7 +56,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         var rat = this.faker.Rat(id: this.Page.Id);
         this.repository.Rats[this.Page.Id] = rat;
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.Rat.ShouldBe(rat);
     }
@@ -64,7 +66,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
     {
         var rat = this.faker.Rat(id: this.Page.Id, sex: Sex.Doe);
         this.repository.Rats[this.Page.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         await this.Page.NewLitter();
         
@@ -80,7 +82,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
     {
         var rat = this.faker.Rat(id: this.Page.Id, sex: Sex.Buck);
         this.repository.Rats[this.Page.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         await this.Page.NewLitter();
         
@@ -108,7 +110,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         this.Now = new DateOnly(2001, 2, 2);
         var rat = this.faker.Rat(id: this.Page.Id, dateOfBirth: dob);
         this.repository.Rats[this.Page.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RatAge.ShouldBe(Delegates.HumaniseDateSpan(dob, this.Now));
     }
@@ -123,7 +125,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         var rat = this.faker.Rat(id: this.Page.Id, dateOfBirth: dob);
         this.repository.Rats[this.Page.Id] = rat;
         this.pedigreesRepository.Pedigrees[this.Page.Id] = new Node();
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Now = dob.AddDays(14 * 7);
         this.Page.RatAge.ShouldBe("14 weeks, 0 days");
@@ -142,7 +144,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         var rat = this.faker.Rat(id: this.Page.Id, dateOfBirth: dob);
         this.repository.Rats[this.Page.Id] = rat;
         this.pedigreesRepository.Pedigrees[this.Page.Id] = new Node();
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Now = dob.AddYears(5);
         this.Page.RatAge.ShouldBe("260 weeks, 6 days");
@@ -156,7 +158,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         this.Now = new DateOnly(2023, 4, 8);
         var rat = this.faker.Rat(id: this.Page.Id, dateOfBirth: dob, dateOfDeath: dod);
         this.repository.Rats[this.Page.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RatAge.ShouldBe(Delegates.HumaniseDateSpan(dob, dod));
     }
@@ -169,7 +171,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         var dob = this.faker.Date.PastDateOnly();
         var rat = this.faker.Rat(id: this.Page.Id, dateOfBirth: dob);
         this.repository.Rats[this.Page.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Now = dob.AddYears(years);
         this.Page.RatIsSenior.ShouldBeTrue($"Rat dob: {dob}, now: {this.Now}");
@@ -181,7 +183,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         var dob = this.faker.Date.PastDateOnly();
         var rat = this.faker.Rat(id: this.Page.Id, dateOfBirth: dob);
         this.repository.Rats[this.Page.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Now = dob.AddYears(3).AddDays(-1);
         this.Page.RatIsSenior.ShouldBeFalse();
@@ -198,7 +200,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         var rat = this.faker.Rat(id: this.Page.Id, dateOfBirth: dob, dateOfDeath: dob.AddYears(3));
         this.Now = dob.AddYears(3).AddMonths(6); // 6 months after death
         this.repository.Rats[this.Page.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
             
         this.Page.RatIsSenior.ShouldBeFalse();
     }
@@ -209,7 +211,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         var dob = this.faker.Date.PastDateOnly();
         var rat = this.faker.Rat(id: this.Page.Id, dateOfBirth: dob);
         this.repository.Rats[this.Page.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Now = dob.AddYears(4).AddDays(1);
         this.Page.RatTooOld.ShouldBeTrue();
@@ -221,7 +223,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         var dob = this.faker.Date.PastDateOnly();
         var rat = this.faker.Rat(id: this.Page.Id, dateOfBirth: dob);
         this.repository.Rats[this.Page.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Now = dob.AddYears(4).AddDays(-1);
         this.Page.RatTooOld.ShouldBeFalse();
@@ -239,7 +241,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         this.Now = dob.AddYears(10);
         var rat = this.faker.Rat(id: this.Page.Id, dateOfBirth: dob, dateOfDeath: dob.AddYears(4).AddDays(1));
         this.repository.Rats[this.Page.Id] = rat;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RatTooOld.ShouldBeFalse();
     }
@@ -254,7 +256,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         {
             LitterName = litterName,
         };
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.LitterName.ShouldBe(litterName);
     }
@@ -276,7 +278,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
             }
         };
         this.pedigreesRepository.Pedigrees[this.Page.Id] = familyTree;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.LitterName.ShouldBe($"{familyTree.Dam.Name} & {familyTree.Sire.Name}'s litter");
     }
@@ -297,7 +299,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
             Sire = hasSire ? new Node {Name = string.Empty} : null
         };
         this.pedigreesRepository.Pedigrees[this.Page.Id] = familyTree;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.LitterName.ShouldBe($"{familyTree.Dam.Name} & Unknown Sire's litter");
     }    
@@ -318,7 +320,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
             Dam = hasDam ? new Node {Name = string.Empty} : null
         };
         this.pedigreesRepository.Pedigrees[this.Page.Id] = familyTree;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.LitterName.ShouldBe($"{familyTree.Sire.Name} & Unknown Dam's litter");
     }
@@ -339,7 +341,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
             Sire = hasSire ? new Node {Name = string.Empty} : null
         };
         this.pedigreesRepository.Pedigrees[this.Page.Id] = familyTree;
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.LitterName.ShouldBeNull();
         
@@ -358,7 +360,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         var rat = this.faker.Rat(id: this.Page.Id);
         this.repository.Rats[this.Page.Id] = rat;
         this.pedigreesRepository.Pedigrees[this.Page.Id] = new Node();
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.PedigreeContext.Orientation.ShouldBe(orientation);
     }
@@ -369,7 +371,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         var rat = this.faker.Rat(id: this.Page.Id);
         this.repository.Rats[this.Page.Id] = rat;
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.Photo.ShouldBeNull();
         this.Page.PhotoMissing.ShouldBeFalse();
@@ -391,7 +393,7 @@ public class RatProfileTests : RazorPageTests<RatProfile>
             Data = new byte[] { 1, 2, 3 }
         };
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.Photo.ShouldNotBeNull();
         this.Page.Photo.Id.ShouldBe(photoId);
@@ -406,9 +408,53 @@ public class RatProfileTests : RazorPageTests<RatProfile>
         rat.PhotoId = photoId;
         this.repository.Rats[this.Page.Id] = rat;
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.Photo.ShouldBeNull();
         this.Page.PhotoMissing.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Rat_loaded_is_published_after_all_profile_state_is_ready()
+    {
+        var photoId = MediaIds.RatProfilePhoto(this.Page.Id);
+        var photo = new RatPhoto
+        {
+            Id = photoId,
+            ImageFormat = "jpeg",
+            StoredWidth = 100,
+            StoredHeight = 100,
+            Data = new byte[] { 1, 2, 3 }
+        };
+        var rat = this.faker.Rat(id: this.Page.Id);
+        rat.PhotoId = photoId;
+        rat.Litters.Add(this.faker.RatLitter());
+        this.repository.Rats[this.Page.Id] = rat;
+        this.pedigreesRepository.Pedigrees[this.Page.Id] = new Node();
+        this.mediaRepository.Photos[photoId] = photo;
+        var loadedNotifications = 0;
+        this.Page.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(this.Page.RatLoaded) || !this.Page.RatLoaded)
+            {
+                return;
+            }
+
+            loadedNotifications++;
+            this.Page.Photo.ShouldBeSameAs(photo);
+            this.Page.PedigreeLoaded.ShouldBeTrue();
+            this.Page.PedigreeContext.ShouldNotBeNull();
+            this.Page.LitterSummaries.ShouldHaveSingleItem();
+            this.Page.Display.ShowPedigree.ShouldBeTrue();
+        };
+
+        await this.Page.InitializeAsync();
+
+        loadedNotifications.ShouldBe(1);
+    }
+
+    private sealed class NullHtmlPrinter : IHtmlPrinter
+    {
+        public Task PrintHtmlAsync(string html, string jobName) => Task.CompletedTask;
     }
 }

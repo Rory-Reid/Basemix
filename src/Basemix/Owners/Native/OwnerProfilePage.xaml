@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
+             x:Class="Basemix.Owners.Native.OwnerProfilePage"
+             Title="Owner"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Edit" Clicked="OnEditClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Edit}" Size="22" Color="{StaticResource OnPrimary}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <Grid Padding="16">
+        <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+        <Label Text="Loading owner..." IsVisible="{Binding IsLoading}" Style="{StaticResource MutedText}"
+               HorizontalOptions="Center" VerticalOptions="Center" Margin="0,40,0,0" />
+        <native:EmptyStateView Title="Owner not found"
+                               Message="This owner may have been deleted or no longer exists."
+                               ActionText="Go back"
+                               ActionClicked="OnMissingBackClicked"
+                               IsVisible="{Binding ShowOwnerNotFound}" />
+
+        <ScrollView IsEnabled="{Binding IsInteractionEnabled}" IsVisible="{Binding ShowOwnerContent}">
+            <VerticalStackLayout Spacing="14" Padding="0,0,0,16">
+                <Label Text="{Binding Display.DisplayName}" Style="{StaticResource PageTitle}" />
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <native:DetailRow Caption="Email"
+                                          Value="{Binding Display.Email}"
+                                          ValueColor="{StaticResource Link}"
+                                          Wrap="True"
+                                          IsValueTappable="True"
+                                          IsVisible="{Binding Display.ShowEmailRow}"
+                                          ValueTapped="OnEmailTapped" />
+
+                        <native:DetailRow Caption="Phone"
+                                          Value="{Binding Display.Phone}"
+                                          ValueColor="{StaticResource Link}"
+                                          Wrap="True"
+                                          IsValueTappable="True"
+                                          IsVisible="{Binding Display.ShowPhoneRow}"
+                                          ValueTapped="OnPhoneTapped" />
+
+                        <native:DetailRow Caption="Notes"
+                                          Value="{Binding Display.Notes}"
+                                          Wrap="True"
+                                          IsVisible="{Binding Display.ShowNotesRow}" />
+
+                        <Label Text="No contact details yet."
+                               Style="{StaticResource MutedText}"
+                               IsVisible="{Binding Display.ShowNoContact}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="Rats"
+                       Style="{StaticResource SectionTitle}"
+                       Margin="0,6,0,0" />
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Display.Rats}" Spacing="0">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,10"
+                                              SemanticProperties.Description="{Binding DisplayName}"
+                                              SemanticProperties.Hint="Double tap to open rat profile">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnRatTapped"
+                                                                  CommandParameter="{Binding Id}" />
+                                        </Grid.GestureRecognizers>
+                                        <Label Text="{Binding DisplayName}"
+                                               Style="{StaticResource ListTitle}"
+                                               VerticalOptions="Center"
+                                               LineBreakMode="TailTruncation" />
+                                        <Label Grid.Column="1"
+                                               Text="{x:Static shared:Icons.ChevronRight}"
+                                               FontFamily="MaterialIcons"
+                                               FontSize="20"
+                                               TextColor="{StaticResource TextSecondary}"
+                                               VerticalOptions="Center"
+                   AutomationProperties.ExcludedWithChildren="True" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <native:EmptyStateView Title="No rats"
+                                               Message="No rats are recorded for this owner."
+                                               IsVisible="{Binding Display.ShowNoRats}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
+             x:Class="Basemix.Rats.Native.PedigreeExportPage"
+             Title="Export Pedigree"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Close" Clicked="OnCloseClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Close}" Size="22" Color="{StaticResource OnPrimary}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Pedigree Details" Style="{StaticResource SectionHeader}" />
+
+                    <native:FormField Label="Rattery Name">
+                        <Entry Text="{Binding PedigreeContext.RatteryName, Mode=TwoWay}" Placeholder="Rattery name" />
+                    </native:FormField>
+
+                    <native:FormField Label="Litter Name">
+                        <Entry Text="{Binding LitterName, Mode=TwoWay}" Placeholder="Litter name" />
+                    </native:FormField>
+
+                    <native:FormField Label="Footer Text">
+                        <Entry Text="{Binding PedigreeContext.FooterText, Mode=TwoWay}" Placeholder="Footer text" />
+                    </native:FormField>
+
+                    <HorizontalStackLayout Spacing="8">
+                        <Switch IsToggled="{Binding PedigreeContext.ShowSex, Mode=TwoWay}"
+                                SemanticProperties.Description="Show rat sex"
+                                VerticalOptions="Center" />
+                        <Label Text="Show rat sex" Style="{StaticResource BodyText}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Export"
+                    Style="{StaticResource PrimaryButton}"
+                    Clicked="OnExportClicked"
+                    Margin="0,4,0,0">
+                <Button.ImageSource>
+                    <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Export}" Size="18" Color="{StaticResource OnPrimary}" />
+                </Button.ImageSource>
+            </Button>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

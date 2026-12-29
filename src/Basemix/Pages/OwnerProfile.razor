@@ -1,6 +1,6 @@
-@page "/owners/{Id:long}"
+﻿@page "/owners/{Id:long}"
 
-@if (!OwnerLoaded)
+@if (!Vm.OwnerLoaded)
 {
     <BackButton />
     <hr />
@@ -8,32 +8,32 @@
 }
 else
 {
-    <EditHeader OnEdit="@Edit" />
+    <EditHeader OnEdit="Vm.Edit" />
     
-    <h1>@(Owner.Name ?? "Unnamed Owner")</h1>
+    <h1>@(Vm.Owner.Name ?? "Unnamed Owner")</h1>
     
     <dl class="row">
-        @if (!string.IsNullOrEmpty(Owner.Email))
+        @if (!string.IsNullOrEmpty(Vm.Owner.Email))
         {
             <dt class="col-sm-2">Email</dt>
             <dd class="col-sm-9">
-                <a href="@($"mailto:{Owner.Email}")">@Owner.Email</a>
+                <a href="@($"mailto:{Vm.Owner.Email}")">@Vm.Owner.Email</a>
             </dd>
         }
         
-        @if (!string.IsNullOrEmpty(Owner.Phone))
+        @if (!string.IsNullOrEmpty(Vm.Owner.Phone))
         {
             <dt class="col-sm-2">Phone</dt>
             <dd class="col-sm-9">
-                <a href="@($"tel:{Owner.Phone}")">@Owner.Phone</a>
+                <a href="@($"tel:{Vm.Owner.Phone}")">@Vm.Owner.Phone</a>
             </dd>
         }
         
-        @if (!string.IsNullOrEmpty(Owner.Notes))
+        @if (!string.IsNullOrEmpty(Vm.Owner.Notes))
         {
             <dt class="col-sm-2">Notes</dt>
             <dd class="col-sm-9">
-                @foreach (var line in Owner.Notes.Split("\n"))
+                @foreach (var line in Vm.Owner.Notes.Split("\n"))
                 {
                     <p>@line</p>
                 }
@@ -41,7 +41,7 @@ else
         }
     </dl>
     
-    @if (Owner.Rats.Any())
+    @if (Vm.Owner.Rats.Any())
     {
         <h2>Rats</h2>
         <table class="table table-hover">
@@ -51,9 +51,9 @@ else
             </tr>
             </thead>
             <tbody>
-            @foreach (var rat in Owner.Rats)
+            @foreach (var rat in Vm.Owner.Rats)
             {
-                <tr @onclick="@(() => OpenRatProfile(rat.Id))">
+                <tr @onclick="@(() => Vm.OpenRatProfile(rat.Id))">
                     <td>@(rat.Name ?? "Unnamed")</td>
                 </tr>
             }

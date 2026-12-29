@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
+             x:Class="Basemix.Settings.Native.SettingsPage"
+             Title="Settings"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Save" Clicked="OnSaveClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Save}" Size="22" Color="{StaticResource OnPrimary}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <Grid>
+        <ActivityIndicator IsRunning="{Binding ShowLoading}" IsVisible="{Binding ShowLoading}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+        <Label Text="Loading settings..." IsVisible="{Binding ShowLoading}"
+               Style="{StaticResource MutedText}"
+               HorizontalOptions="Center" VerticalOptions="Center"
+               Margin="0,40,0,0" />
+
+        <ScrollView IsEnabled="{Binding IsInteractionEnabled}" IsVisible="{Binding SettingsLoaded}">
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <Border Style="{StaticResource StatusBanner}"
+                    IsVisible="{Binding ShowError}">
+                <Label Text="{Binding ErrorMessage}"
+                       Style="{StaticResource StatusBannerText}" />
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Rattery" Style="{StaticResource SectionHeader}" />
+                    <native:FormField Label="Rattery name">
+                        <Entry Text="{Binding Form.RatteryName, Mode=TwoWay}" />
+                    </native:FormField>
+                    <Button Text="Manage death reasons"
+                            Style="{StaticResource CompactSecondaryButton}"
+                            HorizontalOptions="Start"
+                            Clicked="OnDeathReasonsClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Edit}" Size="16" Color="{StaticResource PrimaryDark}" />
+                        </Button.ImageSource>
+                    </Button>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Age display" Style="{StaticResource SectionHeader}" />
+                    <native:FormField Label="Show age in weeks up to">
+                        <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8">
+                            <Entry Text="{Binding Form.AgeWeeksBeforeMonths, Mode=TwoWay}"
+                                   Keyboard="Numeric"
+                                   WidthRequest="100"
+                                   HorizontalOptions="Start" />
+                            <Label Grid.Column="1"
+                                   Text="weeks"
+                                   Style="{StaticResource MutedText}"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                    </native:FormField>
+                    <Label Text="Set to 0 to always use months and years." Style="{StaticResource MutedText}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Pedigree" Style="{StaticResource SectionHeader}" />
+                    <native:FormField Label="Footer text">
+                        <Entry Text="{Binding Form.PedigreeFooter, Mode=TwoWay}" />
+                    </native:FormField>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Text="Show rat sex"
+                               Style="{StaticResource BodyText}"
+                               VerticalOptions="Center" />
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding Form.ShowRatSex, Mode=TwoWay}"
+                                SemanticProperties.Description="Show rat sex"
+                                VerticalOptions="Center" />
+                    </Grid>
+                    <native:FormField Label="PDF orientation">
+                        <Picker ItemsSource="{Binding Form.OrientationOptions}"
+                                SelectedIndex="{Binding Form.SelectedOrientationIndex, Mode=TwoWay}" />
+                    </native:FormField>
+                    <Label Text="{Binding Form.FontLabel}" Style="{StaticResource MutedText}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Photo" Style="{StaticResource SectionHeader}" />
+                    <native:FormField Label="Max resolution (longest edge, px)">
+                        <Entry Text="{Binding Form.PhotoMaxResolution, Mode=TwoWay}"
+                               Keyboard="Numeric" />
+                    </native:FormField>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Text="Compress photos"
+                               Style="{StaticResource BodyText}"
+                               VerticalOptions="Center" />
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding Form.CompressPhotos, Mode=TwoWay}"
+                                SemanticProperties.Description="Compress photos"
+                                VerticalOptions="Center" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Litter estimation" Style="{StaticResource SectionHeader}" />
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+                        <native:FormField Grid.Row="0" Grid.Column="0" Label="DOB after pairing (min)">
+                            <Entry Text="{Binding Form.MinBirthDaysAfterPairing, Mode=TwoWay}"
+                                   Keyboard="Numeric" />
+                        </native:FormField>
+                        <native:FormField Grid.Row="0" Grid.Column="1" Label="DOB after pairing (max)">
+                            <Entry Text="{Binding Form.MaxBirthDaysAfterPairing, Mode=TwoWay}"
+                                   Keyboard="Numeric" />
+                        </native:FormField>
+                        <native:FormField Grid.Row="1" Grid.Column="0" Label="Fully weaned after (days)">
+                            <Entry Text="{Binding Form.MinWeaningDaysAfterBirth, Mode=TwoWay}"
+                                   Keyboard="Numeric" />
+                        </native:FormField>
+                        <native:FormField Grid.Row="1" Grid.Column="1" Label="Sex separated after (days)">
+                            <Entry Text="{Binding Form.MinSeparationDaysAfterBirth, Mode=TwoWay}"
+                                   Keyboard="Numeric" />
+                        </native:FormField>
+                        <native:FormField Grid.Row="2" Grid.Column="0" Label="Rehomed after (days)">
+                            <Entry Text="{Binding Form.MinRehomeDaysAfterBirth, Mode=TwoWay}"
+                                   Keyboard="Numeric" />
+                        </native:FormField>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Interface" Style="{StaticResource SectionHeader}" />
+                    <Label Text="{Binding InterfaceStatus}" Style="{StaticResource BodyText}" />
+                    <Label Text="{Binding UiChangeMessage}"
+                           Style="{StaticResource MutedText}"
+                           IsVisible="{Binding UiChangeMessage, Converter={StaticResource HasText}}" />
+                    <Button Text="{Binding ToggleButtonText}"
+                            Style="{StaticResource CompactSecondaryButton}"
+                            HorizontalOptions="Start"
+                            Clicked="OnToggleInterfaceClicked" />
+                    <Label Text="Applies next time you open Basemix. Your data is kept." Style="{StaticResource MutedText}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

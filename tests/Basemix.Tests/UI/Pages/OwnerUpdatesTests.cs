@@ -1,13 +1,13 @@
 using System.Diagnostics.CodeAnalysis;
 using Basemix.Lib.Rats;
-using Basemix.Pages;
+using Basemix.OwnerUpdates;
 using Basemix.Tests.sdk;
 using Bogus;
 using Shouldly;
 
 namespace Basemix.Tests.UI.Pages;
 
-public class OwnerUpdatesTests : RazorPageTests<OwnerUpdates>
+public class OwnerUpdatesTests : ViewModelTests<OwnerUpdatesViewModel>
 {
     private readonly Faker faker = new();
     private readonly MemoryPersistenceBackplane backplane = new();
@@ -15,17 +15,16 @@ public class OwnerUpdatesTests : RazorPageTests<OwnerUpdates>
     private Rat rat = null!;
 
     [SuppressMessage("Usage", "BL0005:Component parameter should not be set outside of its component.")]
-    protected override OwnerUpdates CreatePage()
+    protected override OwnerUpdatesViewModel CreatePage()
     {
         this.updatesRepository = new MemoryOwnerUpdatesRepository(this.backplane);
 
         this.rat = this.faker.Rat(id: this.faker.Id());
         this.backplane.Seed(this.rat);
 
-        return new()
+        return new(this.updatesRepository)
         {
-            RatId = this.rat.Id,
-            UpdatesRepository = this.updatesRepository
+            RatId = this.rat.Id
         };
     }
 
@@ -34,7 +33,7 @@ public class OwnerUpdatesTests : RazorPageTests<OwnerUpdates>
     {
         var expected = await this.updatesRepository.AddUpdate(this.rat.Id, this.faker.Lorem.Sentence());
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RatLoaded.ShouldBeTrue();
         this.Page.RatName.ShouldBe(this.rat.Name);
@@ -61,7 +60,7 @@ public class OwnerUpdatesTests : RazorPageTests<OwnerUpdates>
         await this.updatesRepository.AddUpdate(otherRat.Id, "other rat update");
         var expected = await this.updatesRepository.AddUpdate(this.rat.Id, "this rat update");
 
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.Updates.ShouldHaveSingleItem().Id.ShouldBe(expected.Id);
     }
@@ -128,7 +127,7 @@ public class OwnerUpdatesTests : RazorPageTests<OwnerUpdates>
     public async Task Can_edit_update_text_and_date()
     {
         var update = await this.updatesRepository.AddUpdate(this.rat.Id, "original", new DateOnly(2026, 1, 1));
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.BeginEdit(this.Page.Updates.ShouldHaveSingleItem());
         this.Page.EditingUpdateText.ShouldBe("original");
@@ -150,7 +149,7 @@ public class OwnerUpdatesTests : RazorPageTests<OwnerUpdates>
     public async Task Can_remove_an_updates_date_while_editing()
     {
         await this.updatesRepository.AddUpdate(this.rat.Id, "original", new DateOnly(2026, 1, 1));
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.BeginEdit(this.Page.Updates.ShouldHaveSingleItem());
         this.Page.EditingUpdateDate = null;
@@ -163,7 +162,7 @@ public class OwnerUpdatesTests : RazorPageTests<OwnerUpdates>
     public async Task Rejects_empty_text_while_editing()
     {
         await this.updatesRepository.AddUpdate(this.rat.Id, "original", new DateOnly(2026, 1, 1));
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.BeginEdit(this.Page.Updates.ShouldHaveSingleItem());
         this.Page.EditingUpdateText = "   ";
@@ -178,7 +177,7 @@ public class OwnerUpdatesTests : RazorPageTests<OwnerUpdates>
     public async Task Cancelling_edit_leaves_update_unchanged()
     {
         await this.updatesRepository.AddUpdate(this.rat.Id, "original", new DateOnly(2026, 1, 1));
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.BeginEdit(this.Page.Updates.ShouldHaveSingleItem());
         this.Page.EditingUpdateText = "changed";
@@ -194,7 +193,7 @@ public class OwnerUpdatesTests : RazorPageTests<OwnerUpdates>
     public async Task Can_delete_update()
     {
         await this.updatesRepository.AddUpdate(this.rat.Id, "delete me");
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         var update = this.Page.Updates.ShouldHaveSingleItem();
 
         await this.Page.DeleteUpdate(update);
@@ -207,7 +206,7 @@ public class OwnerUpdatesTests : RazorPageTests<OwnerUpdates>
     public async Task Requesting_delete_update_requires_confirmation_before_deleting()
     {
         await this.updatesRepository.AddUpdate(this.rat.Id, "delete me", new DateOnly(2026, 2, 3));
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         var update = this.Page.Updates.ShouldHaveSingleItem();
 
         this.Page.RequestDeleteUpdate(update);
@@ -228,7 +227,7 @@ public class OwnerUpdatesTests : RazorPageTests<OwnerUpdates>
     public async Task Cancelling_delete_update_leaves_update_in_place()
     {
         await this.updatesRepository.AddUpdate(this.rat.Id, "keep me");
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         var update = this.Page.Updates.ShouldHaveSingleItem();
 
         this.Page.RequestDeleteUpdate(update);

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
+             x:Class="Basemix.Statistics.Native.StatisticsPage"
+             Title="Statistics"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <Border Style="{StaticResource Card}"
+                    IsVisible="{Binding Display.ShowBredSection}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="My litters" Style="{StaticResource SectionTitle}" />
+
+                    <native:DetailRow Caption="Total bred"
+                                      Value="{Binding Display.BredSummary}"
+                                      Wrap="True" />
+                    <native:DetailRow Caption="Not recorded dead"
+                                      Value="{Binding Display.BredNotRecordedDead}" />
+                    <native:DetailRow Caption="Average gestation"
+                                      Value="{Binding Display.BredAverageGestation}" />
+                    <native:DetailRow Caption="Total rehomed"
+                                      Value="{Binding Display.BredRehomed}" />
+
+                    <VerticalStackLayout Spacing="10"
+                                         IsVisible="{Binding Display.ShowBredLifespanSection}">
+                        <native:DetailRow Caption="Longest life"
+                                          Value="{Binding Display.BredLongestLife}"
+                                          Wrap="True"
+                                          IsVisible="{Binding Display.ShowBredLongestLife}" />
+                        <native:DetailRow Caption="Average age"
+                                          Value="{Binding Display.BredAverageAge}"
+                                          Wrap="True"
+                                          IsVisible="{Binding Display.ShowBredAverageAge}" />
+                    </VerticalStackLayout>
+
+                    <BoxView Style="{StaticResource Divider}" />
+
+                    <native:DetailRow Caption="Smallest litter"
+                                      Value="{Binding Display.BredSmallestLitter}" />
+                    <native:DetailRow Caption="Biggest litter"
+                                      Value="{Binding Display.BredBiggestLitter}" />
+                    <native:DetailRow Caption="Average litter size"
+                                      Value="{Binding Display.BredAverageLitterSize}" />
+                    <native:DetailRow Caption="Stillborn"
+                                      Value="{Binding Display.BredStillborn}"
+                                      IsVisible="{Binding Display.ShowBredStillborn}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}"
+                    IsVisible="{Binding Display.ShowOwnedSection}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="My rats" Style="{StaticResource SectionTitle}" />
+
+                    <native:DetailRow Caption="Total"
+                                      Value="{Binding Display.OwnedSummary}"
+                                      Wrap="True" />
+                    <native:DetailRow Caption="Not recorded dead"
+                                      Value="{Binding Display.OwnedNotRecordedDead}" />
+
+                    <VerticalStackLayout Spacing="10"
+                                         IsVisible="{Binding Display.ShowOwnedLifespanSection}">
+                        <native:DetailRow Caption="Longest life"
+                                          Value="{Binding Display.OwnedLongestLife}"
+                                          Wrap="True"
+                                          IsVisible="{Binding Display.ShowOwnedLongestLife}" />
+                        <native:DetailRow Caption="Average age"
+                                          Value="{Binding Display.OwnedAverageAge}"
+                                          Wrap="True"
+                                          IsVisible="{Binding Display.ShowOwnedAverageAge}" />
+                    </VerticalStackLayout>
+
+                    <BoxView Style="{StaticResource Divider}" />
+
+                    <native:DetailRow Caption="Most common variety"
+                                      Value="{Binding Display.OwnedVariety}"
+                                      Wrap="True" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}"
+                    IsVisible="{Binding Display.ShowOwnersSection}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Top owners" Style="{StaticResource SectionTitle}" />
+                    <Label Text="{Binding Display.TopOwnersText}"
+                           Style="{StaticResource BodyText}"
+                           LineHeight="1.3" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="System stats" Style="{StaticResource SectionTitle}" />
+
+                    <native:DetailRow Caption="Rats in database"
+                                      Value="{Binding Display.SystemTotalRats}" />
+                    <native:DetailRow Caption="Litters in database"
+                                      Value="{Binding Display.SystemTotalLitters}" />
+                    <native:DetailRow Caption="Owners in database"
+                                      Value="{Binding Display.SystemTotalOwners}" />
+                    <native:DetailRow Caption="Database created"
+                                      Value="{Binding Display.SystemCreatedOn}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

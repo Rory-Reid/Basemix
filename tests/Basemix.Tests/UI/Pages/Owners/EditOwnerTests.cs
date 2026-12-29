@@ -1,12 +1,12 @@
 using System.Diagnostics.CodeAnalysis;
-using Basemix.Pages;
+using Basemix.Owners;
 using Basemix.Tests.sdk;
 using Bogus;
 using Shouldly;
 
 namespace Basemix.Tests.UI.Pages.Owners;
 
-public class EditOwnerTests : RazorPageTests<EditOwner>
+public class EditOwnerTests : ViewModelTests<EditOwnerViewModel>
 {
     private readonly Faker faker = new();
     private readonly MemoryPersistenceBackplane backplane = new();
@@ -14,15 +14,12 @@ public class EditOwnerTests : RazorPageTests<EditOwner>
     private MemoryOwnersRepository ownersRepository = null!;
     
     [SuppressMessage("Usage", "BL0005:Component parameter should not be set outside of its component.")]
-    protected override EditOwner CreatePage()
+    protected override EditOwnerViewModel CreatePage()
     {
         this.ownersRepository = new MemoryOwnersRepository(this.backplane);
-        return new()
+        return new(this.ownersRepository, this.nav)
         {
-            Id = this.faker.Id(),
-            Repository = this.ownersRepository,
-            Nav = this.nav,
-            JsRuntime = new NullJsRuntime()
+            Id = this.faker.Id()
         };
     }
 
@@ -32,7 +29,7 @@ public class EditOwnerTests : RazorPageTests<EditOwner>
         var owner = this.faker.Owner(id: this.Page.Id);
         this.ownersRepository.Seed(owner);
         
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.Owner.ShouldBeEquivalentTo(owner);
     }
@@ -47,7 +44,7 @@ public class EditOwnerTests : RazorPageTests<EditOwner>
     public async Task OwnerLoaded_is_true_if_owner_exists()
     {
         this.ownersRepository.Seed(this.faker.Owner(id: this.Page.Id));
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.OwnerLoaded.ShouldBeTrue();
     }
@@ -56,7 +53,7 @@ public class EditOwnerTests : RazorPageTests<EditOwner>
     public async Task Save_saves_owner()
     {
         this.ownersRepository.Seed(this.faker.Owner(id: this.Page.Id));
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         var name = this.faker.Person.FullName;
         this.Page.Owner.Name = name;
@@ -80,7 +77,7 @@ public class EditOwnerTests : RazorPageTests<EditOwner>
     public async Task Delete_deletes_owner_and_navigates_to_owners_page()
     {
         this.ownersRepository.Seed(this.faker.Owner(id: this.Page.Id));
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         await this.Page.Delete();
         
@@ -93,7 +90,7 @@ public class EditOwnerTests : RazorPageTests<EditOwner>
     {
         var owner = this.faker.Owner(id: this.Page.Id);
         this.ownersRepository.Seed(owner);
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RequestDelete();
 
@@ -115,7 +112,7 @@ public class EditOwnerTests : RazorPageTests<EditOwner>
     public async Task Cancelling_delete_owner_leaves_owner_in_place()
     {
         this.ownersRepository.Seed(this.faker.Owner(id: this.Page.Id));
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
 
         this.Page.RequestDelete();
         this.Page.CancelPendingAction();

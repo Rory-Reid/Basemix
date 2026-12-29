@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
+             x:Class="Basemix.Rats.Native.RatProfilePage"
+             Title="Rat"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Edit" Clicked="OnEditClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Edit}" Size="22" Color="{StaticResource OnPrimary}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <Grid Padding="16">
+        <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+        <Label Text="Loading rat..." IsVisible="{Binding IsLoading}" Style="{StaticResource MutedText}"
+               HorizontalOptions="Center" VerticalOptions="Center" Margin="0,40,0,0" />
+        <native:EmptyStateView Title="Rat not found"
+                               Message="This rat may have been deleted or no longer exists."
+                               ActionText="Go back"
+                               ActionClicked="OnMissingBackClicked"
+                               IsVisible="{Binding ShowRatNotFound}" />
+
+        <ScrollView IsEnabled="{Binding IsInteractionEnabled}" IsVisible="{Binding ShowRatContent}">
+            <VerticalStackLayout Spacing="16" Padding="0,0,0,16">
+                <VerticalStackLayout Spacing="10">
+                    <Border Style="{StaticResource Card}"
+                            Padding="0"
+                            StrokeThickness="0"
+                            BackgroundColor="{StaticResource AccentTint}"
+                            StrokeShape="RoundRectangle 16"
+                            HorizontalOptions="Start"
+                            IsVisible="{Binding Display.HasPhoto}">
+                        <Image Source="{Binding Photo, Converter={StaticResource PhotoSource}}"
+                               Style="{StaticResource Photo}"
+                               IsVisible="{Binding Display.HasPhoto}" />
+                    </Border>
+                    <Label Text="This rat's photo is missing."
+                           Style="{StaticResource MutedText}"
+                           IsVisible="{Binding Display.ShowMissingPhoto}" />
+                    <Label Text="{Binding Rat.Name}" Style="{StaticResource PageTitle}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="OWNER" Style="{StaticResource SectionHeader}" />
+                    <Border Style="{StaticResource Card}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                <Label Text="Owner" Style="{StaticResource DetailCaption}" />
+                                <Label Text="{Binding Display.OwnerText}" Style="{StaticResource DetailValue}"
+                                       SemanticProperties.Hint="Double tap to open owner profile">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Display.CanOpenOwner}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource Link}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnOwnerTapped" />
+                                    </Label.GestureRecognizers>
+                                </Label>
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1"
+                                    Text="Owner updates"
+                                    Style="{StaticResource CompactSecondaryButton}"
+                                    VerticalOptions="Center"
+                                    IsVisible="{Binding Display.ShowOwnerUpdates}"
+                                    Clicked="OnOwnerUpdatesClicked">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.OwnerUpdates}" Size="16" Color="{StaticResource PrimaryDark}" />
+                                </Button.ImageSource>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="DETAILS" Style="{StaticResource SectionHeader}" />
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="10">
+                            <native:DetailRow Caption="Sex"
+                                              Value="{Binding Display.SexText}"
+                                              IsVisible="{Binding Display.HasSex}" />
+                            <native:DetailRow Caption="Date of birth"
+                                              Value="{Binding Display.DateOfBirthText}"
+                                              IsVisible="{Binding Display.HasDateOfBirth}" />
+                            <native:DetailRow Caption="Age"
+                                              Value="{Binding Display.AgeText}"
+                                              IsVisible="{Binding Display.ShowAge}" />
+                            <native:DetailRow Caption="Date of death"
+                                              Value="{Binding Display.DateOfDeathText}"
+                                              IsVisible="{Binding Display.HasDateOfDeath}" />
+                            <native:DetailRow Caption="Cause of death"
+                                              Value="{Binding Display.CauseOfDeathText}"
+                                              IsVisible="{Binding Display.HasCauseOfDeath}" />
+                            <native:DetailRow Caption="Variety"
+                                              Value="{Binding Display.VarietyText}"
+                                              IsVisible="{Binding Display.HasVariety}" />
+                            <native:DetailRow Caption="Notes"
+                                              Value="{Binding Display.NotesText}"
+                                              Wrap="True"
+                                              IsVisible="{Binding Display.HasNotes}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Text="Litters" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                        <Button Grid.Column="1"
+                                Text="New litter"
+                                Style="{StaticResource CompactSecondaryButton}"
+                                Clicked="OnNewLitterClicked">
+                            <Button.ImageSource>
+                                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="16" Color="{StaticResource PrimaryDark}" />
+                            </Button.ImageSource>
+                        </Button>
+                    </Grid>
+                    <native:EmptyStateView Title="No litters yet"
+                                           Message="Create a litter to see it listed here."
+                                           IsVisible="{Binding Display.ShowNoLitters}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding LitterSummaries}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card}" Padding="12,10"
+                                            SemanticProperties.Description="{Binding Title}"
+                                            SemanticProperties.Hint="Double tap to open litter">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnLitterTapped" CommandParameter="{Binding Id}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label Text="{Binding Title}" Style="{StaticResource ListTitle}" />
+                                            <Label Text="{Binding Subtitle}" Style="{StaticResource MutedText}" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="1"
+                                               Text="{x:Static shared:Icons.ChevronRight}"
+                                               FontFamily="MaterialIcons"
+                                               FontSize="20"
+                                               TextColor="{StaticResource TextSecondary}"
+                                               VerticalOptions="Center"
+                   AutomationProperties.ExcludedWithChildren="True" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Text="Pedigree" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                        <Button Grid.Column="1"
+                                Text="Export"
+                                Style="{StaticResource CompactSecondaryButton}"
+                                Clicked="OnExportClicked">
+                            <Button.ImageSource>
+                                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Export}" Size="16" Color="{StaticResource PrimaryDark}" />
+                            </Button.ImageSource>
+                        </Button>
+                    </Grid>
+                    <Label Text="No pedigree is available for this rat yet."
+                           Style="{StaticResource MutedText}"
+                           IsVisible="{Binding Display.ShowNoPedigree}" />
+
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding Display.ShowPedigree}">
+                        <HorizontalStackLayout Spacing="6">
+                            <Button Text="Expand all"
+                                    Style="{StaticResource CompactSecondaryButton}"
+                                    Clicked="OnExpandAllClicked">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.ExpandMore}" Size="16" Color="{StaticResource PrimaryDark}" />
+                                </Button.ImageSource>
+                            </Button>
+                            <Button Text="Collapse all"
+                                    Style="{StaticResource CompactSecondaryButton}"
+                                    Clicked="OnCollapseAllClicked">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.ChevronRight}" Size="16" Color="{StaticResource PrimaryDark}" />
+                                </Button.ImageSource>
+                            </Button>
+                        </HorizontalStackLayout>
+
+                        <Border Style="{StaticResource Card}" Padding="6">
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding PedigreeTree.Rows}" Spacing="2">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="28,*"
+                                              ColumnSpacing="4"
+                                              Margin="{Binding Depth, Converter={StaticResource Indent}}">
+                                            <native:IconButton Grid.Column="0"
+                                                               Glyph="{x:Static shared:Icons.ChevronRight}"
+                                                               Description="{Binding DisplayName, StringFormat='Toggle {0} ancestors'}"
+                                                               TextColor="{StaticResource TextSecondary}"
+                                                               IconSize="18"
+                                                               Padding="0"
+                                                               WidthRequest="28"
+                                                               HeightRequest="28"
+                                                               MinimumWidthRequest="28"
+                                                               MinimumHeightRequest="28"
+                                                               VerticalOptions="Center"
+                                                               HorizontalOptions="Center"
+                                                               IsVisible="{Binding HasChildren}"
+                                                               Clicked="OnPedigreeToggleClicked"
+                                                               CommandParameter="{Binding Path}">
+                                                <native:IconButton.Triggers>
+                                                    <DataTrigger TargetType="native:IconButton" Binding="{Binding IsExpanded}" Value="True">
+                                                        <Setter Property="Glyph" Value="{x:Static shared:Icons.ExpandMore}" />
+                                                    </DataTrigger>
+                                                </native:IconButton.Triggers>
+                                            </native:IconButton>
+                                            <Border Grid.Column="1"
+                                                    Style="{StaticResource Card}"
+                                                    Padding="0"
+                                                    StrokeShape="RoundRectangle 10">
+                                                <Grid ColumnDefinitions="4,*,Auto" ColumnSpacing="8">
+                                                    <BoxView Grid.Column="0"
+                                                             WidthRequest="4"
+                                                             Color="{StaticResource Buck}">
+                                                        <BoxView.Triggers>
+                                                            <DataTrigger TargetType="BoxView" Binding="{Binding IsDoe}" Value="True">
+                                                                <Setter Property="Color" Value="{StaticResource Doe}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="BoxView" Binding="{Binding IsUnknown}" Value="True">
+                                                                <Setter Property="Color" Value="{StaticResource Unknown}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="BoxView" Binding="{Binding IsRoot}" Value="True">
+                                                                <Setter Property="Color" Value="{StaticResource Primary}" />
+                                                            </DataTrigger>
+                                                        </BoxView.Triggers>
+                                                    </BoxView>
+                                                    <VerticalStackLayout Grid.Column="1" Spacing="1" Padding="0,8">
+                                                        <Label Text="{Binding RelationshipLabel}"
+                                                               FontSize="12"
+                                                               FontAttributes="Bold"
+                                                               TextColor="{StaticResource Buck}">
+                                                            <Label.Triggers>
+                                                                <DataTrigger TargetType="Label" Binding="{Binding IsDoe}" Value="True">
+                                                                    <Setter Property="TextColor" Value="{StaticResource Doe}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger TargetType="Label" Binding="{Binding IsUnknown}" Value="True">
+                                                                    <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger TargetType="Label" Binding="{Binding IsRoot}" Value="True">
+                                                                    <Setter Property="TextColor" Value="{StaticResource PrimaryDark}" />
+                                                                </DataTrigger>
+                                                            </Label.Triggers>
+                                                        </Label>
+                                                        <Label Text="{Binding DisplayName}"
+                                                               FontSize="15"
+                                                               FontAttributes="Bold"
+                                                               TextColor="{StaticResource TextPrimary}"
+                                                               LineBreakMode="TailTruncation" />
+                                                        <Label Text="{Binding Variety}"
+                                                               Style="{StaticResource MutedText}"
+                                                               IsVisible="{Binding HasVariety}" />
+                                                    </VerticalStackLayout>
+                                                    <native:IconButton Grid.Column="2"
+                                                                       Glyph="{x:Static shared:Icons.ChevronRight}"
+                                                                       Description="{Binding DisplayName, StringFormat='View {0}'}"
+                                                                       IconSize="20"
+                                                                       Padding="0"
+                                                                       WidthRequest="32"
+                                                                       HeightRequest="32"
+                                                                       MinimumWidthRequest="32"
+                                                                       MinimumHeightRequest="32"
+                                                                       VerticalOptions="Center"
+                                                                       IsVisible="{Binding HasRatLink}"
+                                                                       Clicked="OnPedigreeRatClicked"
+                                                                       CommandParameter="{Binding RatId}" />
+                                                </Grid>
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

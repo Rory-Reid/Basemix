@@ -24,6 +24,8 @@
     <div class="modal-backdrop show"></div>
 }
 
+@using Basemix.Shared
+
 @code {
     [Parameter] public ConfirmationPrompt? Prompt { get; set; }
     [Parameter] public EventCallback OnConfirm { get; set; }

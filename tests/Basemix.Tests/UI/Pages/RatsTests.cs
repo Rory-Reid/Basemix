@@ -1,23 +1,19 @@
 using Basemix.Lib.Rats;
+using Basemix.Rats;
 using Basemix.Tests.sdk;
 using Bogus;
 using Shouldly;
 
 namespace Basemix.Tests.UI.Pages;
 
-public class RatsTests : RazorPageTests<Basemix.Pages.Rats>
+public class RatsTests : ViewModelTests<RatsViewModel>
 {
     private readonly Faker faker = new();
     private readonly MemoryRatsRepository repository = new();
     private readonly TestNavigationManager nav = new();
     
-    protected override Basemix.Pages.Rats CreatePage() =>
-        new()
-        {
-            Repository = this.repository,
-            Nav = this.nav,
-            Filter = new FilterContext()
-        };
+    protected override RatsViewModel CreatePage() =>
+        new(this.repository, new FilterContext(), this.nav);
     
     [Fact]
     public async Task Loads_rats_from_repo_into_rat_list_on_parameters_set()
@@ -25,7 +21,7 @@ public class RatsTests : RazorPageTests<Basemix.Pages.Rats>
         var rat = await Rat.Create(this.repository);
         var otherRat = await Rat.Create(this.repository);
         
-        await RazorEngine.InvokeOnParametersSetAsync(this.Page);
+        await this.Page.InitializeAsync();
         
         this.Page.RatsList.ShouldBeEquivalentTo(new List<RatSearchResult> {rat.ToSearchResult(), otherRat.ToSearchResult()});
     }

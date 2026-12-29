@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
+             x:Class="Basemix.Import.Native.ImportRatRecordsPage"
+             Title="Import Rat Records spreadsheet"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="This tool is experimental. Make a backup of your database before using it."
+                           Style="{StaticResource MutedText}" />
+                    <Button Text="Load spreadsheet"
+                            Style="{StaticResource CompactSecondaryButton}"
+                            HorizontalOptions="Start"
+                            Clicked="OnLoadClicked" />
+                    <Border Style="{StaticResource StatusBanner}"
+                            IsVisible="{Binding HasLoadError}">
+                        <Label Text="{Binding LoadError}"
+                               Style="{StaticResource StatusBannerText}" />
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasSummary}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Loaded spreadsheet" Style="{StaticResource SectionTitle}" />
+
+                    <native:DetailRow Caption="Rats to add" Value="{Binding RatsCountText}" CaptionWidth="160" />
+                    <native:DetailRow Caption="Litters to add" Value="{Binding LittersCountText}" CaptionWidth="160" />
+                    <native:DetailRow Caption="Owners to add" Value="{Binding OwnersCountText}" CaptionWidth="160" />
+
+                    <VerticalStackLayout Spacing="6" IsVisible="{Binding HasProblems}">
+                        <BoxView Style="{StaticResource Divider}" />
+                        <Label Text="{Binding ProblemsHeaderText}" Style="{StaticResource BodyText}" />
+                        <VerticalStackLayout Spacing="4"
+                                             BindableLayout.ItemsSource="{Binding Problems}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <Label Text="{Binding Text}"
+                                           FontSize="13"
+                                           TextColor="{StaticResource TextSecondary}"
+                                           LineBreakMode="WordWrap" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasLoadedData}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Import" Style="{StaticResource SectionTitle}" />
+                    <native:FormField Label="Your name (optional)">
+                        <Entry Text="{Binding OwnerName, Mode=TwoWay}"
+                               SemanticProperties.Description="Your name (optional)" />
+                    </native:FormField>
+                    <Button Text="Import into Basemix"
+                            Style="{StaticResource PrimaryButton}"
+                            HorizontalOptions="Start"
+                            IsEnabled="{Binding CanImport}"
+                            Clicked="OnImportClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Save}" Size="18" Color="{StaticResource OnPrimary}" />
+                        </Button.ImageSource>
+                    </Button>
+                    <HorizontalStackLayout Spacing="8" IsVisible="{Binding Importing}">
+                        <ActivityIndicator IsRunning="{Binding Importing}"
+                                           Color="{StaticResource Primary}"
+                                           SemanticProperties.Description="Importing"
+                                           WidthRequest="20"
+                                           HeightRequest="20"
+                                           VerticalOptions="Center" />
+                        <Label Text="Importing..." Style="{StaticResource BodyText}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <Border Style="{StaticResource SuccessStatusBanner}"
+                            IsVisible="{Binding Imported}">
+                        <Label Text="Import complete." Style="{StaticResource SuccessStatusBannerText}" />
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

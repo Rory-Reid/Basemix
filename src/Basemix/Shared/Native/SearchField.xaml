@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
+             x:Class="Basemix.Shared.Native.SearchField"
+             MinimumHeightRequest="44">
+    <Border Style="{StaticResource Card}" Padding="10,0" StrokeShape="RoundRectangle 10">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+            <Label Grid.Column="0"
+                   Text="{x:Static shared:Icons.Search}"
+                   FontFamily="MaterialIcons"
+                   FontSize="20"
+                   TextColor="{StaticResource TextSecondary}"
+                   VerticalOptions="Center"
+                   AutomationProperties.ExcludedWithChildren="True" />
+            <Entry x:Name="Entry"
+                   ClassId="Borderless"
+                   Grid.Column="1"
+                   Placeholder="Search"
+                   SemanticProperties.Description="Search"
+                   ClearButtonVisibility="Never"
+                   BackgroundColor="Transparent"
+                   TextColor="{StaticResource TextPrimary}"
+                   ReturnType="Search"
+                   Completed="OnEntryCompleted" />
+            <native:IconButton x:Name="ClearButton"
+                              Grid.Column="2"
+                              Glyph="{x:Static shared:Icons.Close}"
+                              Description="Clear search"
+                              IconSize="18"
+                              Padding="2"
+                              MinimumWidthRequest="32"
+                              MinimumHeightRequest="32"
+                              IsVisible="False"
+                              Clicked="OnClearClicked" />
+        </Grid>
+    </Border>
+</ContentView>

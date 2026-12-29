@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shared="clr-namespace:Basemix.Shared"
+             x:Class="Basemix.Index.Native.HomePage"
+             Title="Basemix"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Basemix" Style="{StaticResource PageTitle}" />
+                <Label Text="An application for UK rat breeders." Style="{StaticResource BodyText}" />
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Links" Style="{StaticResource SectionHeader}" />
+                    <Button Text="Basemix website  ›"
+                            Style="{StaticResource CompactSecondaryButton}"
+                            HorizontalOptions="Start"
+                            Clicked="OnWebsiteClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Home}" Size="16" Color="{StaticResource PrimaryDark}" />
+                        </Button.ImageSource>
+                    </Button>
+                    <Button Text="Basemix user group on Facebook  ›"
+                            Style="{StaticResource CompactSecondaryButton}"
+                            HorizontalOptions="Start"
+                            Clicked="OnFacebookClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Owners}" Size="16" Color="{StaticResource PrimaryDark}" />
+                        </Button.ImageSource>
+                    </Button>
+                    <Button Text="Discuss Basemix on the NFRS forum  ›"
+                            Style="{StaticResource CompactSecondaryButton}"
+                            HorizontalOptions="Start"
+                            Clicked="OnNfrsThreadClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Owners}" Size="16" Color="{StaticResource PrimaryDark}" />
+                        </Button.ImageSource>
+                    </Button>
+                    <Button Text="PM Rory on the NFRS forum  ›"
+                            Style="{StaticResource CompactSecondaryButton}"
+                            HorizontalOptions="Start"
+                            Clicked="OnNfrsPmClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Owners}" Size="16" Color="{StaticResource PrimaryDark}" />
+                        </Button.ImageSource>
+                    </Button>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Data &amp; privacy" Style="{StaticResource SectionHeader}" />
+                    <Label Text="Basemix does not back up your data. Export a backup from Tools regularly. Clearing app data or deleting the app will lose your data."
+                           Style="{StaticResource MutedText}" />
+                    <Label Text="Basemix is not affiliated with or endorsed by the National Fancy Rat Society (NFRS)."
+                           Style="{StaticResource MutedText}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding VersionText}"
+                   Style="{StaticResource MutedText}"
+                   HorizontalOptions="Center"
+                   Margin="0,4,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

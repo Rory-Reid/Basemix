@@ -1,15 +1,15 @@
-@page "/owners"
+﻿@page "/owners"
 
-<CreateHeader OnCreate="CreateOwner" />
+<CreateHeader OnCreate="Vm.CreateOwner" />
 
 <h1>Owners</h1>
 
 <p>Click any owner to view their profile</p>
 
 <div class="input-group mb-3">
-    <input id="ratSearchInput" type="text" class="form-control" @bind="SearchTerm" placeholder="Search for an owner here"/>
+    <input id="ratSearchInput" type="text" class="form-control" @bind="Vm.SearchTerm" placeholder="Search for an owner here"/>
     <div class="input-group-append">
-        <button class="btn btn-primary" @onclick="Search">
+        <button class="btn btn-primary" @onclick="Vm.Search">
             <span class="oi oi-magnifying-glass"></span>
         </button>
     </div>
@@ -22,9 +22,9 @@
     </tr>
     </thead>
     <tbody>
-    @foreach (var owner in OwnersList)
+    @foreach (var owner in Vm.OwnersList)
     {
-        <tr @onclick="@(() => OpenOwnerProfile(owner.Id))">
+        <tr @onclick="@(() => Vm.OpenOwnerProfile(owner.Id))">
             <th scope="row">@(owner.Name ?? "Unnamed owner")</th>
         </tr>
     }
