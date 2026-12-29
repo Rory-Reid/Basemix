@@ -23,14 +23,14 @@ public class LitterProfileTests : ViewModelTests<LitterProfileViewModel>
         this.littersRepository = new MemoryLittersRepository(this.backplane);
         this.ratsRepository = new MemoryRatsRepository(this.backplane);
         
-        return new LitterProfileViewModel
+        return new LitterProfileViewModel(
+            this.littersRepository,
+            this.ratsRepository,
+            this.nav,
+            () => this.Now,
+            this.estimator)
         {
-            Id = this.faker.Id(),
-            Repository = this.littersRepository,
-            RatsRepository = this.ratsRepository,
-            Nav = this.nav,
-            Now = () => this.Now,
-            Estimator = this.estimator
+            Id = this.faker.Id()
         };
     }
 

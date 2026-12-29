@@ -17,12 +17,10 @@ public partial class Litters
 
     protected override async Task OnParametersSetAsync()
     {
-        this.Vm = new LittersViewModel
-        {
-            Repository = this.Repository,
-            Filter = this.Filter,
-            Nav = new BlazorNavigator(this.Nav, this.JsRuntime)
-        };
+        this.Vm = new LittersViewModel(
+            this.Repository,
+            this.Filter,
+            new BlazorNavigator(this.Nav, this.JsRuntime));
         await this.Vm.InitializeAsync();
     }
 }

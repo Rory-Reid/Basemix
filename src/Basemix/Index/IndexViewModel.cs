@@ -3,7 +3,7 @@ using Basemix.Shared;
 
 namespace Basemix.Index;
 
-public class IndexViewModel : ObservableViewModel, IInitializableViewModel
+public class IndexViewModel : PageViewModel, IInitializableViewModel
 {
     public string Version { get; } = GetVersion();
 

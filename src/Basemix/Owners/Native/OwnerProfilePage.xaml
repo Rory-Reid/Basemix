@@ -16,13 +16,17 @@
     </ContentPage.ToolbarItems>
 
     <Grid Padding="16">
+        <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+        <Label Text="Loading owner..." IsVisible="{Binding IsLoading}" Style="{StaticResource MutedText}"
+               HorizontalOptions="Center" VerticalOptions="Center" Margin="0,40,0,0" />
         <native:EmptyStateView Title="Owner not found"
                                Message="This owner may have been deleted or no longer exists."
                                ActionText="Go back"
                                ActionClicked="OnMissingBackClicked"
                                IsVisible="{Binding ShowOwnerNotFound}" />
 
-        <ScrollView IsVisible="{Binding ShowOwnerContent}">
+        <ScrollView IsEnabled="{Binding IsInteractionEnabled}" IsVisible="{Binding ShowOwnerContent}">
             <VerticalStackLayout Spacing="14" Padding="0,0,0,16">
                 <Label Text="{Binding Display.DisplayName}" Style="{StaticResource PageTitle}" />
 

@@ -22,16 +22,14 @@ public partial class Tools : IDisposable
 
     protected override async Task OnInitializedAsync()
     {
-        this.Vm = new ToolsViewModel
-        {
-            GetDataDirectory = this.GetDataDirectory,
-            GetDatabasePath = this.GetDatabasePath,
-            Migrator = this.Migrator,
-            MediaMigrator = this.MediaMigrator,
-            ErrorContext = this.ErrorContext,
-            FileService = this.FileService,
-            Nav = new BlazorNavigator(this.Nav, this.JsRuntime)
-        };
+        this.Vm = new ToolsViewModel(
+            this.GetDataDirectory,
+            this.GetDatabasePath,
+            this.Migrator,
+            this.MediaMigrator,
+            this.ErrorContext,
+            this.FileService,
+            new BlazorNavigator(this.Nav, this.JsRuntime));
         await this.Vm.InitializeAsync();
     }
 

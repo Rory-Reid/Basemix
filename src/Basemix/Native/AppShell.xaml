@@ -14,9 +14,9 @@
        Title="Basemix"
        FlyoutBehavior="Flyout"
        FlyoutWidth="280"
-       FlyoutBackgroundColor="{StaticResource PrimaryDark}"
+       FlyoutBackgroundColor="{StaticResource Primary}"
        FlyoutBackdrop="{StaticResource OverlayBackdrop}"
-       Shell.BackgroundColor="{StaticResource PrimaryDark}"
+       Shell.BackgroundColor="{StaticResource Primary}"
        Shell.ForegroundColor="{StaticResource OnPrimary}"
        Shell.TitleColor="{StaticResource OnPrimary}">
 
@@ -24,7 +24,7 @@
         <Grid BackgroundColor="{StaticResource Surface}">
             <ScrollView>
                 <VerticalStackLayout Spacing="0">
-                    <Grid BackgroundColor="{StaticResource PrimaryDark}"
+                    <Grid BackgroundColor="{StaticResource Primary}"
                           HeightRequest="88"
                           Padding="20,0"
                           ColumnDefinitions="*,Auto">

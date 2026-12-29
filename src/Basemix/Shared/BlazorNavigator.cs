@@ -8,7 +8,11 @@ namespace Basemix.Shared;
 /// </summary>
 public class BlazorNavigator(NavigationManager navigationManager, IJSRuntime jsRuntime) : INavigator
 {
-    public void NavigateTo(string uri) => navigationManager.NavigateTo(uri);
+    public Task NavigateToAsync(string uri)
+    {
+        navigationManager.NavigateTo(uri);
+        return Task.CompletedTask;
+    }
 
-    public void Back() => _ = jsRuntime.GoBackAsync();
+    public async Task BackAsync() => await jsRuntime.GoBackAsync();
 }

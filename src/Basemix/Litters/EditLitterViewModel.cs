@@ -10,9 +10,9 @@ namespace Basemix.Litters;
 
 public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel, IDraftPreservingViewModel
 {
-    public ILittersRepository Repository { get; set; } = null!;
-    public IRatsRepository RatsRepository { get; set; } = null!;
-    public INavigator Nav { get; set; } = null!;
+    private ILittersRepository Repository { get; }
+    private IRatsRepository RatsRepository { get; }
+    private INavigator Nav { get; }
 
     public long Id { get; set; }
 
@@ -29,8 +29,11 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel,
     private bool mirroringForm;
     private string? statusMessage;
 
-    public EditLitterViewModel()
+    public EditLitterViewModel(ILittersRepository repository, IRatsRepository ratsRepository, INavigator nav)
     {
+        this.Repository = repository;
+        this.RatsRepository = ratsRepository;
+        this.Nav = nav;
         this.litterForm.PropertyChanged += this.OnLitterFormPropertyChanged;
     }
 
@@ -94,8 +97,14 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel,
         }
     }
 
-    public bool ShowLitterContent => this.LitterLoaded;
-    public bool ShowLitterNotFound => !this.LitterLoaded;
+    public bool ShowLitterContent => this.HasCompletedLoad && !this.IsLoading && this.LitterLoaded;
+    public bool ShowLitterNotFound => this.HasCompletedLoad && !this.IsLoading && !this.LitterLoaded;
+
+    protected override void OnPageLoadStateChanged()
+    {
+        this.OnPropertyChanged(nameof(this.ShowLitterContent));
+        this.OnPropertyChanged(nameof(this.ShowLitterNotFound));
+    }
     public bool ShowNoOffspring => this.OffspringItems.Count == 0;
 
     public bool ShowRatSearch
@@ -284,7 +293,7 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel,
         });
 
         this.RefreshPresentation();
-        this.Nav.NavigateTo($"/rats/{rat.Id.Value}/edit");
+        await this.Nav.NavigateToAsync($"/rats/{rat.Id.Value}/edit");
     }
 
     public async Task RemoveParent(Sex sex)
@@ -312,15 +321,12 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel,
 
         await this.Litter.AddOffspring(this.Repository, rat);
         this.RefreshPresentation();
-        this.Nav.NavigateTo($"/rats/{rat.Id.Value}/edit");
+        await this.Nav.NavigateToAsync($"/rats/{rat.Id.Value}/edit");
     }
 
-    public void EditOffspring(long ratId)
-    {
-        this.Nav.NavigateTo($"/rats/{ratId}/edit");
-    }
+    public Task EditOffspring(long ratId) => this.Nav.NavigateToAsync($"/rats/{ratId}/edit");
 
-    public void EditRat(long ratId) => this.EditOffspring(ratId);
+    public Task EditRat(long ratId) => this.EditOffspring(ratId);
 
     public async Task Search()
     {
@@ -410,7 +416,7 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel,
 
         this.ErrorMessage = null;
         await this.Litter.Save(this.Repository);
-        this.Nav.Back();
+        await this.Nav.BackAsync();
     }
 
     public ConfirmationPrompt DeleteLitterPrompt => new(
@@ -424,7 +430,7 @@ public class EditLitterViewModel : ConfirmingViewModel, IInitializableViewModel,
     public async Task Delete()
     {
         await this.Repository.DeleteLitter(this.Litter.Id);
-        this.Nav.NavigateTo("/litters");
+        await this.Nav.NavigateToAsync("/litters");
     }
 
     public ConfirmationPrompt RemoveParentPrompt(Sex sex)

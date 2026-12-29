@@ -5,9 +5,12 @@ using Basemix.Shared;
 
 namespace Basemix.Search;
 
-public class OwnerPickerViewModel : ObservableViewModel, IInitializableViewModel
+public class OwnerPickerViewModel : PageViewModel, IInitializableViewModel
 {
-    public IOwnersRepository Repository { get; set; } = null!;
+    private IOwnersRepository Repository { get; }
+
+    public OwnerPickerViewModel(IOwnersRepository repository) => this.Repository = repository;
+
     public OwnerPickerRequest Request { get; set; } = new();
 
     private string? searchTerm;

@@ -20,12 +20,7 @@ public class SettingsTests : ViewModelTests<SettingsViewModel>
     {
         this.profileRepository = new MemoryProfileRepository(this.backplane);
 
-        return new()
-        {
-            Repository = this.profileRepository,
-            UiModeStore = this.uiModeStore,
-            Nav = new TestNavigationManager(),
-        };
+        return new(this.profileRepository, this.uiModeStore, new TestNavigationManager());
     }
 
     [Fact]

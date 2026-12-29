@@ -13,11 +13,7 @@ public class OwnersTests : ViewModelTests<OwnersViewModel>
     private readonly TestNavigationManager nav = new();
     
     protected override OwnersViewModel CreatePage() =>
-        new()
-        {
-            Repository = this.repository,
-            Nav = this.nav
-        };
+        new(this.repository, this.nav);
 
     [Fact]
     public async Task Loads_owners_from_repository_into_owner_list_on_parameters_set()

@@ -4,9 +4,12 @@ using Basemix.Shared;
 
 namespace Basemix.Statistics;
 
-public class StatisticsViewModel : ObservableViewModel, IInitializableViewModel
+public class StatisticsViewModel : PageViewModel, IInitializableViewModel
 {
-    public IStatisticsRepository StatisticsRepository { get; set; } = null!;
+    private IStatisticsRepository StatisticsRepository { get; }
+
+    public StatisticsViewModel(IStatisticsRepository statisticsRepository) =>
+        this.StatisticsRepository = statisticsRepository;
 
     private StatisticsOverview stats = new();
     private StatisticsDisplay display = StatisticsDisplay.Empty;

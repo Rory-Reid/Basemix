@@ -20,12 +20,12 @@ public partial class EditLitter
 
     protected override async Task OnParametersSetAsync()
     {
-        this.Vm = new EditLitterViewModel
+        this.Vm = new EditLitterViewModel(
+            this.Repository,
+            this.RatsRepository,
+            new BlazorNavigator(this.Nav, this.JsRuntime))
         {
-            Id = this.Id,
-            Repository = this.Repository,
-            RatsRepository = this.RatsRepository,
-            Nav = new BlazorNavigator(this.Nav, this.JsRuntime)
+            Id = this.Id
         };
         await this.Vm.InitializeAsync();
     }

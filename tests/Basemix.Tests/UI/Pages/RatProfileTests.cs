@@ -30,19 +30,21 @@ public class RatProfileTests : ViewModelTests<RatProfileViewModel>
         this.pedigreesRepository = new MemoryPedigreesRepository(backplane);
         this.profileRepository = new MemoryProfileRepository(backplane);
         this.mediaRepository = new MemoryMediaRepository();
-        return new()
+        return new RatProfileViewModel(
+            this.repository,
+            this.littersRepository,
+            this.pedigreesRepository,
+            this.profileRepository,
+            this.nav,
+            new PedigreeSvgGenerator(),
+            Delegates.HumaniseDateSpan,
+            Delegates.HumaniseDateSpan,
+            () => this.Now,
+            new ErrorContext(),
+            new NullHtmlPrinter(),
+            this.mediaRepository)
         {
-            Id = this.faker.Id(),
-            Repository = this.repository,
-            LittersRepository = this.littersRepository,
-            PedigreeRepository = this.pedigreesRepository,
-            ProfileRepository = this.profileRepository,
-            MediaRepository = this.mediaRepository,
-            Nav = this.nav,
-            DateSpanToString = Delegates.HumaniseDateSpan,
-            RatAgeToString = Delegates.HumaniseDateSpan,
-            NowDateOnly = () => this.Now,
-            ErrorContext = new ErrorContext(),
+            Id = this.faker.Id()
         };
     }
 
@@ -410,5 +412,49 @@ public class RatProfileTests : ViewModelTests<RatProfileViewModel>
 
         this.Page.Photo.ShouldBeNull();
         this.Page.PhotoMissing.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Rat_loaded_is_published_after_all_profile_state_is_ready()
+    {
+        var photoId = MediaIds.RatProfilePhoto(this.Page.Id);
+        var photo = new RatPhoto
+        {
+            Id = photoId,
+            ImageFormat = "jpeg",
+            StoredWidth = 100,
+            StoredHeight = 100,
+            Data = new byte[] { 1, 2, 3 }
+        };
+        var rat = this.faker.Rat(id: this.Page.Id);
+        rat.PhotoId = photoId;
+        rat.Litters.Add(this.faker.RatLitter());
+        this.repository.Rats[this.Page.Id] = rat;
+        this.pedigreesRepository.Pedigrees[this.Page.Id] = new Node();
+        this.mediaRepository.Photos[photoId] = photo;
+        var loadedNotifications = 0;
+        this.Page.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(this.Page.RatLoaded) || !this.Page.RatLoaded)
+            {
+                return;
+            }
+
+            loadedNotifications++;
+            this.Page.Photo.ShouldBeSameAs(photo);
+            this.Page.PedigreeLoaded.ShouldBeTrue();
+            this.Page.PedigreeContext.ShouldNotBeNull();
+            this.Page.LitterSummaries.ShouldHaveSingleItem();
+            this.Page.Display.ShowPedigree.ShouldBeTrue();
+        };
+
+        await this.Page.InitializeAsync();
+
+        loadedNotifications.ShouldBe(1);
+    }
+
+    private sealed class NullHtmlPrinter : IHtmlPrinter
+    {
+        public Task PrintHtmlAsync(string html, string jobName) => Task.CompletedTask;
     }
 }

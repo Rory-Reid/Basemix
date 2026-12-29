@@ -35,8 +35,8 @@ public partial class SettingsPage : ContentPage
             }
         });
 
-    private void OnDeathReasonsClicked(object? sender, EventArgs e) =>
-        this.ViewModel.OpenDeathReasons();
+    private async void OnDeathReasonsClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(this.ViewModel.OpenDeathReasons);
 
     private async void OnToggleInterfaceClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(async () =>

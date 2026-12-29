@@ -12,10 +12,7 @@ public partial class Statistics
 
     protected override async Task OnParametersSetAsync()
     {
-        this.Vm = new StatisticsViewModel
-        {
-            StatisticsRepository = this.StatisticsRepository
-        };
+        this.Vm = new StatisticsViewModel(this.StatisticsRepository);
         await this.Vm.InitializeAsync();
     }
 }

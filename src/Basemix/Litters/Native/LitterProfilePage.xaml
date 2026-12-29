@@ -16,13 +16,17 @@
     </ContentPage.ToolbarItems>
 
     <Grid Padding="16">
+        <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+        <Label Text="Loading litter..." IsVisible="{Binding IsLoading}" Style="{StaticResource MutedText}"
+               HorizontalOptions="Center" VerticalOptions="Center" Margin="0,40,0,0" />
         <native:EmptyStateView Title="Litter not found"
                                Message="This litter may have been deleted or no longer exists."
                                ActionText="Go back"
                                ActionClicked="OnMissingBackClicked"
                                IsVisible="{Binding ShowLitterNotFound}" />
 
-        <ScrollView IsVisible="{Binding ShowLitterContent}">
+        <ScrollView IsEnabled="{Binding IsInteractionEnabled}" IsVisible="{Binding ShowLitterContent}">
             <VerticalStackLayout Spacing="14">
                 <Label Text="{Binding Display.Title}" Style="{StaticResource PageTitle}" />
 

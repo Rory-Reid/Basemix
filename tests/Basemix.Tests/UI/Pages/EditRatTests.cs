@@ -38,18 +38,18 @@ public class EditRatTests : ViewModelTests<EditRatViewModel>
         var rat = this.faker.Rat(id: this.faker.Id());
         this.ratsRepository.Rats[rat.Id] = rat;
 
-        return new()
+        return new EditRatViewModel(
+            this.ratsRepository,
+            this.littersRepository,
+            this.ownersRepository,
+            this.optionsRepository,
+            this.profileRepository,
+            this.mediaRepository,
+            this.photoPicker,
+            new ErrorContext(),
+            this.nav)
         {
-            Id = rat.Id,
-            Repository = this.ratsRepository,
-            LittersRepository = this.littersRepository,
-            OwnersRepository = this.ownersRepository,
-            OptionsRepository = this.optionsRepository,
-            ProfileRepository = this.profileRepository,
-            MediaRepository = this.mediaRepository,
-            PhotoPicker = this.photoPicker,
-            ErrorContext = new ErrorContext(),
-            Nav = this.nav
+            Id = rat.Id
         };
     }
 

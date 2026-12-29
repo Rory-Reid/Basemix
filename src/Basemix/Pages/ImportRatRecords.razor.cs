@@ -18,13 +18,11 @@ public partial class ImportRatRecords
 
     protected override async Task OnParametersSetAsync()
     {
-        this.Vm = new ImportRatRecordsViewModel
-        {
-            LittersRepository = this.LittersRepository,
-            RatsRepository = this.RatsRepository,
-            OwnersRepository = this.OwnersRepository,
-            FileService = this.FileService
-        };
+        this.Vm = new ImportRatRecordsViewModel(
+            this.LittersRepository,
+            this.RatsRepository,
+            this.OwnersRepository,
+            this.FileService);
         await this.Vm.InitializeAsync();
     }
 }

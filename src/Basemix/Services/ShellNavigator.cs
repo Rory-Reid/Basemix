@@ -7,45 +7,13 @@ namespace Basemix.Services;
 /// </summary>
 public class ShellNavigator : INavigator
 {
-    private readonly ErrorContext errorContext;
-
-    public ShellNavigator(ErrorContext errorContext)
-    {
-        this.errorContext = errorContext;
-    }
-
-    public void NavigateTo(string uri)
-    {
-        MainThread.BeginInvokeOnMainThread(() => _ = this.NavigateToAsync(uri));
-    }
-
-    public void Back()
-    {
-        MainThread.BeginInvokeOnMainThread(() => _ = this.BackAsync());
-    }
-
-    private async Task NavigateToAsync(string uri)
-    {
-        try
+    public Task NavigateToAsync(string uri) =>
+        MainThread.InvokeOnMainThreadAsync(async () =>
         {
             var route = RouteMap.Map(uri);
             await Shell.Current.GoToAsync(route);
-        }
-        catch (Exception e)
-        {
-            this.errorContext.LastError = $"Navigation to '{uri}' failed: {e}";
-        }
-    }
+        });
 
-    private async Task BackAsync()
-    {
-        try
-        {
-            await Shell.Current.GoToAsync("..");
-        }
-        catch (Exception e)
-        {
-            this.errorContext.LastError = $"Navigation back failed: {e}";
-        }
-    }
+    public Task BackAsync() =>
+        MainThread.InvokeOnMainThreadAsync(async () => await Shell.Current.GoToAsync(".."));
 }

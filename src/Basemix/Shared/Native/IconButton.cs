@@ -53,7 +53,7 @@ public class IconButton : Button
         this.MinimumHeightRequest = 40;
         this.FontSize = 22;
         this.ImageSource = this.fontSource;
-        this.ApplyDefaultColor();
+        this.UpdateIconColor();
     }
 
     public string Glyph
@@ -87,6 +87,10 @@ public class IconButton : Button
         {
             this.Opacity = this.IsEnabled ? 1 : 0.4;
         }
+        else if (propertyName == TextColorProperty.PropertyName)
+        {
+            this.UpdateIconColor();
+        }
         else if (propertyName == FontSizeProperty.PropertyName)
         {
             this.fontSource.Size = this.FontSize;
@@ -103,7 +107,7 @@ public class IconButton : Button
         SemanticProperties.SetDescription((IconButton)bindable, newValue as string ?? string.Empty);
 
     private static void OnIsDangerChanged(BindableObject bindable, object oldValue, object newValue) =>
-        ((IconButton)bindable).ApplyDefaultColor();
+        ((IconButton)bindable).UpdateIconColor();
 
     private static void OnIconSizeChanged(BindableObject bindable, object oldValue, object newValue)
     {
@@ -111,6 +115,8 @@ public class IconButton : Button
         button.fontSource.Size = newValue is double size ? size : 22;
     }
 
-    private void ApplyDefaultColor() =>
-        this.fontSource.Color = ThemeHelper.GetColor(this.IsDanger ? "Danger" : "PrimaryDark");
+    private void UpdateIconColor() =>
+        this.fontSource.Color = this.IsSet(TextColorProperty) && this.TextColor is { } textColor
+            ? textColor
+            : ThemeHelper.GetColor(this.IsDanger ? "Danger" : "PrimaryDark");
 }

@@ -31,11 +31,7 @@ public class LitterSearchGenerationTests
 
             return Task.FromResult(secondResults);
         });
-        var viewModel = new LittersViewModel
-        {
-            Repository = repository,
-            Filter = new FilterContext()
-        };
+        var viewModel = new LittersViewModel(repository, new FilterContext(), new TestNavigationManager());
 
         var firstSearch = viewModel.Search();
         await firstStarted.Task;

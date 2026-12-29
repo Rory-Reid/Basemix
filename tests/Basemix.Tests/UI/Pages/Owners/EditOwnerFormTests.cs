@@ -18,11 +18,9 @@ public class EditOwnerFormTests : ViewModelTests<EditOwnerViewModel>
     protected override EditOwnerViewModel CreatePage()
     {
         this.ownersRepository = new MemoryOwnersRepository(this.backplane);
-        return new()
+        return new(this.ownersRepository, this.nav)
         {
-            Id = this.faker.Id(),
-            Repository = this.ownersRepository,
-            Nav = this.nav,
+            Id = this.faker.Id()
         };
     }
 

@@ -23,7 +23,7 @@
                HorizontalOptions="Center" VerticalOptions="Center"
                Margin="0,40,0,0" />
 
-        <ScrollView IsVisible="{Binding SettingsLoaded}">
+        <ScrollView IsEnabled="{Binding IsInteractionEnabled}" IsVisible="{Binding SettingsLoaded}">
         <VerticalStackLayout Padding="16" Spacing="12">
             <Border Style="{StaticResource StatusBanner}"
                     IsVisible="{Binding ShowError}">

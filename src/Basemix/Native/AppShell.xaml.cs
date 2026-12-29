@@ -6,6 +6,7 @@ using Basemix.OwnerUpdates.Native;
 using Basemix.Rats.Native;
 using Basemix.Settings.Native;
 using Basemix.Shared;
+using Basemix.Shared.Native;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Basemix.Native;
@@ -13,10 +14,13 @@ namespace Basemix.Native;
 public partial class AppShell : Shell
 {
     private const double LockedFlyoutWidth = 900;
+    private readonly ErrorContext errorContext;
+    private bool flyoutNavigationInProgress;
 
-    public AppShell()
+    public AppShell(ErrorContext errorContext)
     {
         this.InitializeComponent();
+        this.errorContext = errorContext;
 
         this.FlyoutMenuItems = new ObservableCollection<FlyoutMenuItem>
         {
@@ -30,7 +34,7 @@ public partial class AppShell : Shell
         };
         this.BindingContext = this;
 
-        this.Navigated += (_, e) => this.UpdateSelection(e.Current?.Location?.OriginalString);
+        this.Navigated += this.OnNavigated;
         this.SizeChanged += (_, _) => this.UpdateLayoutForWidth(this.Width);
         this.Loaded += (_, _) => this.UpdateLayoutForWidth(this.Width);
         this.PropertyChanged += (_, e) =>
@@ -77,12 +81,12 @@ public partial class AppShell : Shell
         this.CloseFlyoutButton.IsVisible = !wide;
     }
 
-    protected override void OnAppearing()
+    private void OnNavigated(object? sender, ShellNavigatedEventArgs e)
     {
-        base.OnAppearing();
 #if ANDROID || IOS || MACCATALYST || WINDOWS
         Preferences.Default.Set("native_launch_pending", false);
 #endif
+        this.UpdateSelection(e.Current?.Location?.OriginalString);
     }
 
     private void UpdateSelection(string? location = null)
@@ -101,14 +105,28 @@ public partial class AppShell : Shell
 
     private async void OnFlyoutItemTapped(object? sender, TappedEventArgs e)
     {
-        if (e.Parameter is not string route)
+        if (e.Parameter is not string route || this.flyoutNavigationInProgress)
         {
             return;
         }
 
-        this.FlyoutIsPresented = false;
-        this.UpdateSelection(route);
-        await this.GoToAsync(route);
+        this.flyoutNavigationInProgress = true;
+        try
+        {
+            this.FlyoutIsPresented = false;
+            this.UpdateSelection(route);
+            await this.GoToAsync(route);
+        }
+        catch (Exception exception)
+        {
+            this.errorContext.LastError = exception.ToString();
+            await this.ShowErrorAsync("Navigation failed. Details have been saved under Tools.");
+            this.UpdateSelection();
+        }
+        finally
+        {
+            this.flyoutNavigationInProgress = false;
+        }
     }
 }
 

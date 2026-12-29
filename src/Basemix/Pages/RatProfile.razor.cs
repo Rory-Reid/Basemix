@@ -34,21 +34,21 @@ public partial class RatProfile
 
     protected override async Task OnParametersSetAsync()
     {
-        this.Vm = new RatProfileViewModel
+        this.Vm = new RatProfileViewModel(
+            this.Repository,
+            this.LittersRepository,
+            this.PedigreeRepository,
+            this.ProfileRepository,
+            new BlazorNavigator(this.Nav, this.JsRuntime),
+            this.SvgGenerator,
+            this.DateSpanToString,
+            this.RatAgeToString,
+            this.NowDateOnly,
+            this.ErrorContext,
+            this.HtmlPrinter,
+            this.MediaRepository)
         {
-            Id = this.Id,
-            Repository = this.Repository,
-            LittersRepository = this.LittersRepository,
-            PedigreeRepository = this.PedigreeRepository,
-            ProfileRepository = this.ProfileRepository,
-            MediaRepository = this.MediaRepository,
-            SvgGenerator = this.SvgGenerator,
-            DateSpanToString = this.DateSpanToString,
-            RatAgeToString = this.RatAgeToString,
-            NowDateOnly = this.NowDateOnly,
-            ErrorContext = this.ErrorContext,
-            HtmlPrinter = this.HtmlPrinter,
-            Nav = new BlazorNavigator(this.Nav, this.JsRuntime)
+            Id = this.Id
         };
         await this.Vm.InitializeAsync();
     }

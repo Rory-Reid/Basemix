@@ -30,15 +30,13 @@ public partial class OwnerProfilePage : ContentPage
         await this.host.OnAppearingAsync();
     }
 
-    private void OnEditClicked(object? sender, EventArgs e) => this.ViewModel.Edit();
+    private async void OnEditClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(this.ViewModel.Edit);
 
-    private void OnRatTapped(object? sender, TappedEventArgs e)
-    {
-        if (e.Parameter is long ratId)
-        {
-            this.ViewModel.OpenRatProfile(ratId);
-        }
-    }
+    private async void OnRatTapped(object? sender, TappedEventArgs e) =>
+        await this.host.RunSafeAsync(() => e.Parameter is long ratId
+            ? this.ViewModel.OpenRatProfile(ratId)
+            : Task.CompletedTask);
 
     private async void OnEmailTapped(object? sender, TappedEventArgs e) =>
         await this.host.RunSafeAsync(async () =>

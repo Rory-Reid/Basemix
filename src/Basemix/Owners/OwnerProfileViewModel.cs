@@ -4,10 +4,16 @@ using Basemix.Shared;
 
 namespace Basemix.Owners;
 
-public class OwnerProfileViewModel : ObservableViewModel, IInitializableViewModel
+public class OwnerProfileViewModel : PageViewModel, IInitializableViewModel
 {
-    public IOwnersRepository Repository { get; set; } = null!;
-    public INavigator Nav { get; set; } = null!;
+    private IOwnersRepository Repository { get; }
+    private INavigator Nav { get; }
+
+    public OwnerProfileViewModel(IOwnersRepository repository, INavigator nav)
+    {
+        this.Repository = repository;
+        this.Nav = nav;
+    }
 
     public long Id { get; set; }
 
@@ -28,8 +34,14 @@ public class OwnerProfileViewModel : ObservableViewModel, IInitializableViewMode
         }
     }
 
-    public bool ShowOwnerContent => this.OwnerLoaded;
-    public bool ShowOwnerNotFound => !this.OwnerLoaded;
+    public bool ShowOwnerContent => this.HasCompletedLoad && !this.IsLoading && this.OwnerLoaded;
+    public bool ShowOwnerNotFound => this.HasCompletedLoad && !this.IsLoading && !this.OwnerLoaded;
+
+    protected override void OnPageLoadStateChanged()
+    {
+        this.OnPropertyChanged(nameof(this.ShowOwnerContent));
+        this.OnPropertyChanged(nameof(this.ShowOwnerNotFound));
+    }
 
     public Owner Owner
     {
@@ -54,18 +66,12 @@ public class OwnerProfileViewModel : ObservableViewModel, IInitializableViewMode
             return;
         }
 
-        this.OwnerLoaded = true;
         this.Owner = owner;
         this.Display = OwnerProfileDisplay.Create(owner);
+        this.OwnerLoaded = true;
     }
 
-    public void Edit()
-    {
-        this.Nav.NavigateTo($"/owners/{this.Id}/edit");
-    }
+    public Task Edit() => this.Nav.NavigateToAsync($"/owners/{this.Id}/edit");
 
-    public void OpenRatProfile(long ratId)
-    {
-        this.Nav.NavigateTo($"/rats/{ratId}");
-    }
+    public Task OpenRatProfile(long ratId) => this.Nav.NavigateToAsync($"/rats/{ratId}");
 }

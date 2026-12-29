@@ -16,10 +16,7 @@ public class DeathReasonsTests : ViewModelTests<DeathReasonsViewModel>
     protected override DeathReasonsViewModel CreatePage()
     {
         this.repository = new MemoryOptionsRepository(this.backplane);
-        return new DeathReasonsViewModel()
-        {
-            Repository = this.repository
-        };
+        return new DeathReasonsViewModel(this.repository);
     }
 
     [Fact]

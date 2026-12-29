@@ -6,7 +6,9 @@ namespace Basemix.Settings;
 
 public class DeathReasonsViewModel : ConfirmingViewModel, IInitializableViewModel
 {
-    public IOptionsRepository Repository { get; set; } = null!;
+    private IOptionsRepository Repository { get; }
+
+    public DeathReasonsViewModel(IOptionsRepository repository) => this.Repository = repository;
 
     private ObservableCollection<DeathReason> reasons = new();
     private ObservableCollection<DeathReasonRow> rows = new();

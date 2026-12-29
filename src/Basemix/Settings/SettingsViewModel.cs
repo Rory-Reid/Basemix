@@ -7,9 +7,16 @@ namespace Basemix.Settings;
 
 public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel, IDraftPreservingViewModel
 {
-    public IProfileRepository Repository { get; set; } = null!;
-    public IUiModeStore UiModeStore { get; set; } = null!;
-    public INavigator Nav { get; set; } = null!;
+    private IProfileRepository Repository { get; }
+    private IUiModeStore UiModeStore { get; }
+    private INavigator Nav { get; }
+
+    public SettingsViewModel(IProfileRepository repository, IUiModeStore uiModeStore, INavigator nav)
+    {
+        this.Repository = repository;
+        this.UiModeStore = uiModeStore;
+        this.Nav = nav;
+    }
 
     private bool settingsLoaded;
     private Profile profile = null!;
@@ -29,7 +36,9 @@ public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel, I
         }
     }
 
-    public bool ShowLoading => !this.SettingsLoaded;
+    public bool ShowLoading => !this.SettingsLoaded || this.IsLoading;
+
+    protected override void OnPageLoadStateChanged() => this.OnPropertyChanged(nameof(this.ShowLoading));
 
     public ObservableCollection<string> ErrorMessages { get; } = new();
     public bool ShowError => this.ErrorMessages.Count > 0;
@@ -118,7 +127,7 @@ public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel, I
     {
         if (await this.SaveAsync())
         {
-            this.Nav.Back();
+            await this.Nav.BackAsync();
         }
     }
 
@@ -167,7 +176,7 @@ public class SettingsViewModel : ConfirmingViewModel, IInitializableViewModel, I
         return Task.CompletedTask;
     }
 
-    public void OpenDeathReasons() => this.Nav.NavigateTo("/settings/death-reasons");
+    public Task OpenDeathReasons() => this.Nav.NavigateToAsync("/settings/death-reasons");
 
     public bool ValidateSettings()
     {

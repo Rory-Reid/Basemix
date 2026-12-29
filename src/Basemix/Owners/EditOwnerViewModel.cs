@@ -6,8 +6,14 @@ namespace Basemix.Owners;
 
 public class EditOwnerViewModel : ConfirmingViewModel, IInitializableViewModel, IDraftPreservingViewModel
 {
-    public IOwnersRepository Repository { get; set; } = null!;
-    public INavigator Nav { get; set; } = null!;
+    private IOwnersRepository Repository { get; }
+    private INavigator Nav { get; }
+
+    public EditOwnerViewModel(IOwnersRepository repository, INavigator nav)
+    {
+        this.Repository = repository;
+        this.Nav = nav;
+    }
 
     public long Id { get; set; }
 
@@ -27,8 +33,14 @@ public class EditOwnerViewModel : ConfirmingViewModel, IInitializableViewModel, 
         }
     }
 
-    public bool ShowOwnerContent => this.OwnerLoaded;
-    public bool ShowOwnerNotFound => !this.OwnerLoaded;
+    public bool ShowOwnerContent => this.HasCompletedLoad && !this.IsLoading && this.OwnerLoaded;
+    public bool ShowOwnerNotFound => this.HasCompletedLoad && !this.IsLoading && !this.OwnerLoaded;
+
+    protected override void OnPageLoadStateChanged()
+    {
+        this.OnPropertyChanged(nameof(this.ShowOwnerContent));
+        this.OnPropertyChanged(nameof(this.ShowOwnerNotFound));
+    }
 
     public Owner Owner
     {
@@ -54,8 +66,8 @@ public class EditOwnerViewModel : ConfirmingViewModel, IInitializableViewModel, 
         }
 
         this.Owner = owner;
-        this.OwnerLoaded = true;
         this.OwnerForm.Bind(owner);
+        this.OwnerLoaded = true;
     }
 
     /// <summary>
@@ -81,7 +93,7 @@ public class EditOwnerViewModel : ConfirmingViewModel, IInitializableViewModel, 
         }
 
         await this.Owner.Save(this.Repository);
-        this.Nav.Back();
+        await this.Nav.BackAsync();
     }
 
     public ConfirmationPrompt DeletePrompt
@@ -109,7 +121,7 @@ public class EditOwnerViewModel : ConfirmingViewModel, IInitializableViewModel, 
         }
 
         await this.Repository.DeleteOwner(this.Owner.Id);
-        this.Nav.NavigateTo("/owners");
+        await this.Nav.NavigateToAsync("/owners");
     }
 
     private sealed record EditOwnerDraft(string? Name, string? Email, string? Phone, string? Notes)

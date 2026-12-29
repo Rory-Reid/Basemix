@@ -38,11 +38,8 @@ public partial class LittersPage : ContentPage
         });
     }
 
-    private void OnLitterTapped(object? sender, TappedEventArgs e)
-    {
-        if (e.Parameter is long litterId)
-        {
-            this.ViewModel.OpenLitterProfile(litterId);
-        }
-    }
+    private async void OnLitterTapped(object? sender, TappedEventArgs e) =>
+        await this.host.RunSafeAsync(() => e.Parameter is long litterId
+            ? this.ViewModel.OpenLitterProfile(litterId)
+            : Task.CompletedTask);
 }

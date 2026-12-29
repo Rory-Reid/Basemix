@@ -36,11 +36,7 @@ public partial class ToolsPage : ContentPage
         });
 
     private async void OnImportClicked(object? sender, EventArgs e) =>
-        await this.host.RunSafeAsync(() =>
-        {
-            this.ViewModel.OpenImport();
-            return Task.CompletedTask;
-        });
+        await this.host.RunSafeAsync(this.ViewModel.OpenImport);
 
     private async void OnRecreateClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(async () =>

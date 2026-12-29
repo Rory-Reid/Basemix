@@ -6,11 +6,18 @@ using Basemix.Shared;
 
 namespace Basemix.Litters;
 
-public class LittersViewModel : ObservableViewModel, IInitializableViewModel, IDraftPreservingViewModel
+public class LittersViewModel : PageViewModel, IInitializableViewModel, IDraftPreservingViewModel
 {
-    public ILittersRepository Repository { get; set; } = null!;
-    public INavigator Nav { get; set; } = null!;
-    public FilterContext Filter { get; set; } = null!;
+    private ILittersRepository Repository { get; }
+    private INavigator Nav { get; }
+    public FilterContext Filter { get; }
+
+    public LittersViewModel(ILittersRepository repository, FilterContext filter, INavigator nav)
+    {
+        this.Repository = repository;
+        this.Filter = filter;
+        this.Nav = nav;
+    }
 
     private List<LitterOverview> litterList = new();
     private ObservableCollection<LitterListItem> litterItems = new();
@@ -53,15 +60,12 @@ public class LittersViewModel : ObservableViewModel, IInitializableViewModel, ID
         await this.Search();
     }
 
-    public void OpenLitterProfile(long litterId)
-    {
-        this.Nav.NavigateTo($"/litters/{litterId}");
-    }
+    public Task OpenLitterProfile(long litterId) => this.Nav.NavigateToAsync($"/litters/{litterId}");
 
     public async Task CreateLitter()
     {
         var litter = await Litter.Create(this.Repository);
-        this.Nav.NavigateTo($"/litters/{litter.Id.Value}/edit");
+        await this.Nav.NavigateToAsync($"/litters/{litter.Id.Value}/edit");
     }
 
     /// <summary>

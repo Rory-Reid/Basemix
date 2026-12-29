@@ -24,14 +24,14 @@ public partial class LitterProfile
 
     protected override async Task OnParametersSetAsync()
     {
-        this.Vm = new LitterProfileViewModel
+        this.Vm = new LitterProfileViewModel(
+            this.Repository,
+            this.RatsRepository,
+            new BlazorNavigator(this.Nav, this.JsRuntime),
+            this.Now,
+            this.Estimator)
         {
-            Id = this.Id,
-            Repository = this.Repository,
-            RatsRepository = this.RatsRepository,
-            Now = this.Now,
-            Estimator = this.Estimator,
-            Nav = new BlazorNavigator(this.Nav, this.JsRuntime)
+            Id = this.Id
         };
         await this.Vm.InitializeAsync();
     }

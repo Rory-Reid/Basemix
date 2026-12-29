@@ -29,18 +29,18 @@ public partial class EditRat
 
     protected override async Task OnParametersSetAsync()
     {
-        this.Vm = new EditRatViewModel
+        this.Vm = new EditRatViewModel(
+            this.Repository,
+            this.LittersRepository,
+            this.OwnersRepository,
+            this.OptionsRepository,
+            this.ProfileRepository,
+            this.MediaRepository,
+            this.PhotoPicker,
+            this.ErrorContext,
+            new BlazorNavigator(this.Nav, this.JsRuntime))
         {
-            Id = this.Id,
-            Repository = this.Repository,
-            LittersRepository = this.LittersRepository,
-            OwnersRepository = this.OwnersRepository,
-            OptionsRepository = this.OptionsRepository,
-            ProfileRepository = this.ProfileRepository,
-            MediaRepository = this.MediaRepository,
-            PhotoPicker = this.PhotoPicker,
-            ErrorContext = this.ErrorContext,
-            Nav = new BlazorNavigator(this.Nav, this.JsRuntime)
+            Id = this.Id
         };
         await this.Vm.InitializeAsync();
     }

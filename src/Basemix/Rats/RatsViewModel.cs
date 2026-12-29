@@ -5,11 +5,18 @@ using Basemix.Shared;
 
 namespace Basemix.Rats;
 
-public class RatsViewModel : ObservableViewModel, IInitializableViewModel, IDraftPreservingViewModel
+public class RatsViewModel : PageViewModel, IInitializableViewModel, IDraftPreservingViewModel
 {
-    public IRatsRepository Repository { get; set; } = null!;
-    public INavigator Nav { get; set; } = null!;
-    public FilterContext Filter { get; set; } = null!;
+    private IRatsRepository Repository { get; }
+    private INavigator Nav { get; }
+    public FilterContext Filter { get; }
+
+    public RatsViewModel(IRatsRepository repository, FilterContext filter, INavigator nav)
+    {
+        this.Repository = repository;
+        this.Filter = filter;
+        this.Nav = nav;
+    }
 
     private List<RatSearchResult> ratsList = new();
     private ObservableCollection<RatListItem> ratListItems = new();
@@ -73,15 +80,12 @@ public class RatsViewModel : ObservableViewModel, IInitializableViewModel, IDraf
         await this.Search();
     }
 
-    public void OpenRatProfile(long ratId)
-    {
-        this.Nav.NavigateTo($"/rats/{ratId}");
-    }
+    public Task OpenRatProfile(long ratId) => this.Nav.NavigateToAsync($"/rats/{ratId}");
 
     public async Task CreateRat()
     {
         var rat = await Rat.Create(this.Repository);
-        this.Nav.NavigateTo($"/rats/{rat.Id.Value}/edit");
+        await this.Nav.NavigateToAsync($"/rats/{rat.Id.Value}/edit");
     }
 
     /// <summary>

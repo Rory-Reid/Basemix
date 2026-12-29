@@ -13,12 +13,7 @@ public class RatsTests : ViewModelTests<RatsViewModel>
     private readonly TestNavigationManager nav = new();
     
     protected override RatsViewModel CreatePage() =>
-        new()
-        {
-            Repository = this.repository,
-            Nav = this.nav,
-            Filter = new FilterContext()
-        };
+        new(this.repository, new FilterContext(), this.nav);
     
     [Fact]
     public async Task Loads_rats_from_repo_into_rat_list_on_parameters_set()

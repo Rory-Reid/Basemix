@@ -5,9 +5,12 @@ using Basemix.Shared;
 
 namespace Basemix.Search;
 
-public class RatPickerViewModel : ObservableViewModel, IInitializableViewModel
+public class RatPickerViewModel : PageViewModel, IInitializableViewModel
 {
-    public IRatsRepository Repository { get; set; } = null!;
+    private IRatsRepository Repository { get; }
+
+    public RatPickerViewModel(IRatsRepository repository) => this.Repository = repository;
+
     public RatPickerRequest Request { get; set; } = new("Find a rat");
 
     private string? searchTerm;

@@ -8,13 +8,27 @@ using Basemix.Shared;
 
 namespace Basemix.Litters;
 
-public class LitterProfileViewModel : ObservableViewModel, IInitializableViewModel
+public class LitterProfileViewModel : PageViewModel, IInitializableViewModel
 {
-    public ILittersRepository Repository { get; set; } = null!;
-    public IRatsRepository RatsRepository { get; set; } = null!;
-    public INavigator Nav { get; set; } = null!;
-    public NowDateOnly Now { get; set; } = null!;
-    public LitterEstimator Estimator { get; set; } = null!;
+    private ILittersRepository Repository { get; }
+    private IRatsRepository RatsRepository { get; }
+    private INavigator Nav { get; }
+    public NowDateOnly Now { get; }
+    private LitterEstimator Estimator { get; }
+
+    public LitterProfileViewModel(
+        ILittersRepository repository,
+        IRatsRepository ratsRepository,
+        INavigator nav,
+        NowDateOnly now,
+        LitterEstimator estimator)
+    {
+        this.Repository = repository;
+        this.RatsRepository = ratsRepository;
+        this.Nav = nav;
+        this.Now = now;
+        this.Estimator = estimator;
+    }
 
     public long Id { get; set; }
 
@@ -124,8 +138,14 @@ public class LitterProfileViewModel : ObservableViewModel, IInitializableViewMod
         private set => this.SetProperty(ref this.statusMessage, value);
     }
 
-    public bool ShowLitterContent => this.Display.ShowContent;
-    public bool ShowLitterNotFound => this.Display.ShowNotFound;
+    public bool ShowLitterContent => this.HasCompletedLoad && !this.IsLoading && this.Display.ShowContent;
+    public bool ShowLitterNotFound => this.HasCompletedLoad && !this.IsLoading && this.Display.ShowNotFound;
+
+    protected override void OnPageLoadStateChanged()
+    {
+        this.OnPropertyChanged(nameof(this.ShowLitterContent));
+        this.OnPropertyChanged(nameof(this.ShowLitterNotFound));
+    }
     public bool ShowNoOffspring => this.OffspringItems.Count == 0;
 
     public bool HasDam => this.LitterLoaded && this.Litter?.DamId != null;
@@ -147,8 +167,8 @@ public class LitterProfileViewModel : ObservableViewModel, IInitializableViewMod
         }
 
         this.Litter = storedLitter;
-        this.LitterLoaded = true;
         this.Estimates = await this.Estimator.EstimateFor(this.Litter);
+        this.LitterLoaded = true;
         this.RefreshPresentation();
     }
 
@@ -177,15 +197,9 @@ public class LitterProfileViewModel : ObservableViewModel, IInitializableViewMod
         this.OnPropertyChanged(nameof(this.HasSireName));
     }
 
-    public void OpenRatProfile(long ratId)
-    {
-        this.Nav.NavigateTo($"/rats/{ratId}");
-    }
+    public Task OpenRatProfile(long ratId) => this.Nav.NavigateToAsync($"/rats/{ratId}");
 
-    public void Edit()
-    {
-        this.Nav.NavigateTo($"/litters/{this.Id}/edit");
-    }
+    public Task Edit() => this.Nav.NavigateToAsync($"/litters/{this.Id}/edit");
 
     public string LitterName() => this.Litter is null ? "Anonymous litter" : LitterNames.DisplayName(this.Litter);
 
@@ -203,7 +217,7 @@ public class LitterProfileViewModel : ObservableViewModel, IInitializableViewMod
         });
 
         this.RefreshPresentation();
-        this.Nav.NavigateTo($"/rats/{rat.Id.Value}/edit");
+        await this.Nav.NavigateToAsync($"/rats/{rat.Id.Value}/edit");
     }
 
     public async Task AddOffspring()
@@ -217,7 +231,7 @@ public class LitterProfileViewModel : ObservableViewModel, IInitializableViewMod
 
         await this.Litter.AddOffspring(this.Repository, rat);
         this.RefreshPresentation();
-        this.Nav.NavigateTo($"/rats/{rat.Id.Value}/edit");
+        await this.Nav.NavigateToAsync($"/rats/{rat.Id.Value}/edit");
     }
 
     public void OpenDamSearch()

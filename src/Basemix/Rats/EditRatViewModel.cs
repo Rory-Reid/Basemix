@@ -15,15 +15,15 @@ namespace Basemix.Rats;
 
 public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel, IDraftPreservingViewModel
 {
-    public IRatsRepository Repository { get; set; } = null!;
-    public ILittersRepository LittersRepository { get; set; } = null!;
-    public IOwnersRepository OwnersRepository { get; set; } = null!;
-    public IOptionsRepository OptionsRepository { get; set; } = null!;
-    public IProfileRepository ProfileRepository { get; set; } = null!;
-    public IMediaRepository MediaRepository { get; set; } = null!;
-    public IPhotoPicker PhotoPicker { get; set; } = null!;
-    public ErrorContext ErrorContext { get; set; } = null!;
-    public INavigator Nav { get; set; } = null!;
+    private IRatsRepository Repository { get; }
+    private ILittersRepository LittersRepository { get; }
+    private IOwnersRepository OwnersRepository { get; }
+    private IOptionsRepository OptionsRepository { get; }
+    private IProfileRepository ProfileRepository { get; }
+    private IMediaRepository MediaRepository { get; }
+    private IPhotoPicker PhotoPicker { get; }
+    private ErrorContext ErrorContext { get; }
+    private INavigator Nav { get; }
 
     private bool ratLoaded;
     private Rat rat = null!;
@@ -38,8 +38,26 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel, ID
     private ObservableCollection<string> deathReasonPickerOptions = new() { "-" };
     private ObservableCollection<RatLitterSummary> litterSummaries = new();
 
-    public EditRatViewModel()
+    public EditRatViewModel(
+        IRatsRepository repository,
+        ILittersRepository littersRepository,
+        IOwnersRepository ownersRepository,
+        IOptionsRepository optionsRepository,
+        IProfileRepository profileRepository,
+        IMediaRepository mediaRepository,
+        IPhotoPicker photoPicker,
+        ErrorContext errorContext,
+        INavigator nav)
     {
+        this.Repository = repository;
+        this.LittersRepository = littersRepository;
+        this.OwnersRepository = ownersRepository;
+        this.OptionsRepository = optionsRepository;
+        this.ProfileRepository = profileRepository;
+        this.MediaRepository = mediaRepository;
+        this.PhotoPicker = photoPicker;
+        this.ErrorContext = errorContext;
+        this.Nav = nav;
         this.ratForm.PropertyChanged += this.OnRatFormPropertyChanged;
     }
 
@@ -166,8 +184,14 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel, ID
 
     public bool ShowNoLitters => this.LitterSummaries.Count == 0;
 
-    public bool ShowRatContent => this.RatLoaded;
-    public bool ShowRatNotFound => !this.RatLoaded;
+    public bool ShowRatContent => this.HasCompletedLoad && !this.IsLoading && this.RatLoaded;
+    public bool ShowRatNotFound => this.HasCompletedLoad && !this.IsLoading && !this.RatLoaded;
+
+    protected override void OnPageLoadStateChanged()
+    {
+        this.OnPropertyChanged(nameof(this.ShowRatContent));
+        this.OnPropertyChanged(nameof(this.ShowRatNotFound));
+    }
 
     public bool ShowDeathSection => this.RatForm.Dead;
 
@@ -273,7 +297,6 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel, ID
             includeReasonId: rat.DeathReason?.Id);
 
         this.Rat = rat;
-        this.RatLoaded = true;
         this.Photo = photo;
         this.PhotoMissing = photoMissing;
         this.DeathReasonOptions = deathReasons;
@@ -293,6 +316,7 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel, ID
             rat.Litters.Select(litter => new RatLitterSummary(litter)));
         this.UpdateOwnerPresentation();
         this.NotifyFormDerivedProperties();
+        this.RatLoaded = true;
     }
 
     /// <summary>
@@ -400,18 +424,15 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel, ID
                 break;
         }
 
-        this.Nav.NavigateTo($"/litters/{litter.Id.Value}/edit");
+        await this.Nav.NavigateToAsync($"/litters/{litter.Id.Value}/edit");
     }
 
-    public void EditLitter(long litterId)
-    {
-        this.Nav.NavigateTo($"/litters/{litterId}/edit");
-    }
+    public Task EditLitter(long litterId) => this.Nav.NavigateToAsync($"/litters/{litterId}/edit");
 
     public async Task SaveAndGoBack()
     {
         await this.SaveRat();
-        this.Nav.Back();
+        await this.Nav.BackAsync();
     }
 
     public ConfirmationPrompt DeleteRatPrompt
@@ -440,7 +461,7 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel, ID
             await this.MediaRepository.DeletePhoto(photoId);
         }
 
-        this.Nav.NavigateTo("/rats");
+        await this.Nav.NavigateToAsync("/rats");
     }
 
     public async Task AddOwner()
@@ -450,7 +471,7 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel, ID
         if (await this.Rat.SetOwner(this.Repository, owner) == OwnerAddResult.Success)
         {
             this.UpdateOwnerPresentation();
-            this.Nav.NavigateTo($"/owners/{owner.Id.Value}/edit");
+            await this.Nav.NavigateToAsync($"/owners/{owner.Id.Value}/edit");
         }
     }
 
@@ -473,13 +494,9 @@ public class EditRatViewModel : ConfirmingViewModel, IInitializableViewModel, ID
         this.ShowOwnerSearch = false;
     }
 
-    public void OpenOwnerEdit()
-    {
-        if (this.Rat?.OwnerId is { } ownerId)
-        {
-            this.Nav.NavigateTo($"/owners/{ownerId.Value}/edit");
-        }
-    }
+    public Task OpenOwnerEdit() => this.Rat?.OwnerId is { } ownerId
+        ? this.Nav.NavigateToAsync($"/owners/{ownerId.Value}/edit")
+        : Task.CompletedTask;
 
     public async Task SetOwnerResult(OwnerSearchResult result)
     {

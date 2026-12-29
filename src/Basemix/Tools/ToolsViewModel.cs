@@ -8,13 +8,31 @@ namespace Basemix.Tools;
 
 public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDisposable
 {
-    public GetDataDirectory GetDataDirectory { get; set; } = null!;
-    public GetDatabasePath GetDatabasePath { get; set; } = null!;
-    public Migrator Migrator { get; set; } = null!;
-    public MediaMigrator MediaMigrator { get; set; } = null!;
-    public ErrorContext ErrorContext { get; set; } = null!;
-    public IFileService FileService { get; set; } = null!;
-    public INavigator Nav { get; set; } = null!;
+    private GetDataDirectory GetDataDirectory { get; }
+    private GetDatabasePath GetDatabasePath { get; }
+    private Migrator Migrator { get; }
+    private MediaMigrator MediaMigrator { get; }
+    public ErrorContext ErrorContext { get; }
+    private IFileService FileService { get; }
+    private INavigator Nav { get; }
+
+    public ToolsViewModel(
+        GetDataDirectory getDataDirectory,
+        GetDatabasePath getDatabasePath,
+        Migrator migrator,
+        MediaMigrator mediaMigrator,
+        ErrorContext errorContext,
+        IFileService fileService,
+        INavigator nav)
+    {
+        this.GetDataDirectory = getDataDirectory;
+        this.GetDatabasePath = getDatabasePath;
+        this.Migrator = migrator;
+        this.MediaMigrator = mediaMigrator;
+        this.ErrorContext = errorContext;
+        this.FileService = fileService;
+        this.Nav = nav;
+    }
 
     private readonly CancellationTokenSource cts = new();
     private bool initialized;
@@ -91,10 +109,7 @@ public class ToolsViewModel : ConfirmingViewModel, IInitializableViewModel, IDis
         return Task.CompletedTask;
     }
 
-    public void OpenImport()
-    {
-        this.Nav.NavigateTo("/import/ratrecords");
-    }
+    public Task OpenImport() => this.Nav.NavigateToAsync("/import/ratrecords");
 
     public ConfirmationPrompt RecreateDatabasePrompt => new(
         "Delete and re-create database?",

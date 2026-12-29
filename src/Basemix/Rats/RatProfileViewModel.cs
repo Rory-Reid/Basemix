@@ -14,20 +14,48 @@ using Basemix.Shared;
 
 namespace Basemix.Rats;
 
-public class RatProfileViewModel : ObservableViewModel, IInitializableViewModel
+public class RatProfileViewModel : PageViewModel, IInitializableViewModel
 {
-    public IRatsRepository Repository { get; set; } = null!;
-    public ILittersRepository LittersRepository { get; set; } = null!;
-    public IPedigreeRepository PedigreeRepository { get; set; } = null!;
-    public IProfileRepository ProfileRepository { get; set; } = null!;
-    public INavigator Nav { get; set; } = null!;
-    public PedigreeSvgGenerator SvgGenerator { get; set; } = null!;
-    public DateSpanToString DateSpanToString { get; set; } = null!;
-    public RatAgeToString RatAgeToString { get; set; } = null!;
-    public NowDateOnly NowDateOnly { get; set; } = null!;
-    public ErrorContext ErrorContext { get; set; } = null!;
-    public IHtmlPrinter HtmlPrinter { get; set; } = null!;
-    public IMediaRepository MediaRepository { get; set; } = null!;
+    private IRatsRepository Repository { get; }
+    private ILittersRepository LittersRepository { get; }
+    private IPedigreeRepository PedigreeRepository { get; }
+    private IProfileRepository ProfileRepository { get; }
+    private INavigator Nav { get; }
+    private PedigreeSvgGenerator SvgGenerator { get; }
+    private DateSpanToString DateSpanToString { get; }
+    private RatAgeToString RatAgeToString { get; }
+    private NowDateOnly NowDateOnly { get; }
+    private ErrorContext ErrorContext { get; }
+    private IHtmlPrinter HtmlPrinter { get; }
+    private IMediaRepository MediaRepository { get; }
+
+    public RatProfileViewModel(
+        IRatsRepository repository,
+        ILittersRepository littersRepository,
+        IPedigreeRepository pedigreeRepository,
+        IProfileRepository profileRepository,
+        INavigator nav,
+        PedigreeSvgGenerator svgGenerator,
+        DateSpanToString dateSpanToString,
+        RatAgeToString ratAgeToString,
+        NowDateOnly nowDateOnly,
+        ErrorContext errorContext,
+        IHtmlPrinter htmlPrinter,
+        IMediaRepository mediaRepository)
+    {
+        this.Repository = repository;
+        this.LittersRepository = littersRepository;
+        this.PedigreeRepository = pedigreeRepository;
+        this.ProfileRepository = profileRepository;
+        this.Nav = nav;
+        this.SvgGenerator = svgGenerator;
+        this.DateSpanToString = dateSpanToString;
+        this.RatAgeToString = ratAgeToString;
+        this.NowDateOnly = nowDateOnly;
+        this.ErrorContext = errorContext;
+        this.HtmlPrinter = htmlPrinter;
+        this.MediaRepository = mediaRepository;
+    }
 
     public long Id { get; set; }
 
@@ -127,8 +155,14 @@ public class RatProfileViewModel : ObservableViewModel, IInitializableViewModel
         private set => this.SetProperty(ref this.display, value);
     }
 
-    public bool ShowRatContent => this.RatLoaded;
-    public bool ShowRatNotFound => !this.RatLoaded;
+    public bool ShowRatContent => this.HasCompletedLoad && !this.IsLoading && this.RatLoaded;
+    public bool ShowRatNotFound => this.HasCompletedLoad && !this.IsLoading && !this.RatLoaded;
+
+    protected override void OnPageLoadStateChanged()
+    {
+        this.OnPropertyChanged(nameof(this.ShowRatContent));
+        this.OnPropertyChanged(nameof(this.ShowRatNotFound));
+    }
 
     public string? RatAge
     {
@@ -211,7 +245,6 @@ public class RatProfileViewModel : ObservableViewModel, IInitializableViewModel
         }
 
         this.Rat = rat;
-        this.RatLoaded = true;
 
         var profile = await this.ProfileRepository.GetDefaultProfile();
         this.WeeksBeforeMonths = profile.AgeDisplay.WeeksBeforeMonths;
@@ -270,11 +303,12 @@ public class RatProfileViewModel : ObservableViewModel, IInitializableViewModel
         };
 
         this.UpdateDisplay();
+        this.RatLoaded = true;
     }
 
     private void UpdateDisplay()
     {
-        if (!this.RatLoaded || this.Rat == null)
+        if (this.Rat == null)
         {
             this.Display = RatProfileDisplay.Empty;
             return;
@@ -291,10 +325,7 @@ public class RatProfileViewModel : ObservableViewModel, IInitializableViewModel
             this.LitterSummaries.Count);
     }
 
-    public void Edit()
-    {
-        this.Nav.NavigateTo($"/rats/{this.Id}/edit");
-    }
+    public Task Edit() => this.Nav.NavigateToAsync($"/rats/{this.Id}/edit");
 
     public async Task NewLitter()
     {
@@ -308,31 +339,18 @@ public class RatProfileViewModel : ObservableViewModel, IInitializableViewModel
             await litter.SetDam(this.LittersRepository, this.Rat);
         }
 
-        this.Nav.NavigateTo($"/litters/{litter.Id.Value}/edit");
+        await this.Nav.NavigateToAsync($"/litters/{litter.Id.Value}/edit");
     }
 
-    public void OpenLitterProfile(long litterId)
-    {
-        this.Nav.NavigateTo($"/litters/{litterId}");
-    }
+    public Task OpenLitterProfile(long litterId) => this.Nav.NavigateToAsync($"/litters/{litterId}");
 
-    public void OpenOwnerProfile()
-    {
-        if (this.Rat?.OwnerId is { } ownerId)
-        {
-            this.Nav.NavigateTo($"/owners/{ownerId.Value}");
-        }
-    }
+    public Task OpenOwnerProfile() => this.Rat?.OwnerId is { } ownerId
+        ? this.Nav.NavigateToAsync($"/owners/{ownerId.Value}")
+        : Task.CompletedTask;
 
-    public void OpenOwnerUpdates()
-    {
-        this.Nav.NavigateTo($"/rats/{this.Id}/updates");
-    }
+    public Task OpenOwnerUpdates() => this.Nav.NavigateToAsync($"/rats/{this.Id}/updates");
 
-    public void OpenRatProfile(long ratId)
-    {
-        this.Nav.NavigateTo($"/rats/{ratId}");
-    }
+    public Task OpenRatProfile(long ratId) => this.Nav.NavigateToAsync($"/rats/{ratId}");
 
     public void TogglePedigreeRow(string path) => this.PedigreeTree.Toggle(path);
 

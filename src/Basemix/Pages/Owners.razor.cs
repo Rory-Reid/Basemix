@@ -16,11 +16,9 @@ public partial class Owners
 
     protected override async Task OnParametersSetAsync()
     {
-        this.Vm = new OwnersViewModel
-        {
-            Repository = this.Repository,
-            Nav = new BlazorNavigator(this.Nav, this.JsRuntime)
-        };
+        this.Vm = new OwnersViewModel(
+            this.Repository,
+            new BlazorNavigator(this.Nav, this.JsRuntime));
         await this.Vm.InitializeAsync();
     }
 }

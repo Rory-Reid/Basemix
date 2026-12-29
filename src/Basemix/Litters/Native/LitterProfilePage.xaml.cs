@@ -31,31 +31,23 @@ public partial class LitterProfilePage : ContentPage
         await this.host.OnAppearingAsync();
     }
 
-    private void OnEditClicked(object? sender, EventArgs e) => this.ViewModel.Edit();
+    private async void OnEditClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(this.ViewModel.Edit);
 
-    private void OnDamLabelTapped(object? sender, TappedEventArgs e)
-    {
-        if (this.ViewModel is { LitterLoaded: true } vm && vm.Litter.DamId is { } damId)
-        {
-            vm.OpenRatProfile(damId.Value);
-        }
-    }
+    private async void OnDamLabelTapped(object? sender, TappedEventArgs e) =>
+        await this.host.RunSafeAsync(() => this.ViewModel is { LitterLoaded: true } vm && vm.Litter.DamId is { } damId
+            ? vm.OpenRatProfile(damId.Value)
+            : Task.CompletedTask);
 
-    private void OnSireLabelTapped(object? sender, TappedEventArgs e)
-    {
-        if (this.ViewModel is { LitterLoaded: true } vm && vm.Litter.SireId is { } sireId)
-        {
-            vm.OpenRatProfile(sireId.Value);
-        }
-    }
+    private async void OnSireLabelTapped(object? sender, TappedEventArgs e) =>
+        await this.host.RunSafeAsync(() => this.ViewModel is { LitterLoaded: true } vm && vm.Litter.SireId is { } sireId
+            ? vm.OpenRatProfile(sireId.Value)
+            : Task.CompletedTask);
 
-    private void OnOffspringTapped(object? sender, TappedEventArgs e)
-    {
-        if (e.Parameter is long ratId)
-        {
-            this.ViewModel.OpenRatProfile(ratId);
-        }
-    }
+    private async void OnOffspringTapped(object? sender, TappedEventArgs e) =>
+        await this.host.RunSafeAsync(() => e.Parameter is long ratId
+            ? this.ViewModel.OpenRatProfile(ratId)
+            : Task.CompletedTask);
 
     private async void OnAddDamClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(async () =>

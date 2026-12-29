@@ -18,11 +18,11 @@ public partial class OwnerProfile
 
     protected override async Task OnParametersSetAsync()
     {
-        this.Vm = new OwnerProfileViewModel
+        this.Vm = new OwnerProfileViewModel(
+            this.Repository,
+            new BlazorNavigator(this.Nav, this.JsRuntime))
         {
-            Id = this.Id,
-            Repository = this.Repository,
-            Nav = new BlazorNavigator(this.Nav, this.JsRuntime)
+            Id = this.Id
         };
         await this.Vm.InitializeAsync();
     }

@@ -65,9 +65,6 @@ public partial class EditRatPage : ContentPage
     private async void OnFindOwnerClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(async () =>
         {
-            // Full-screen modal pickers trigger OnAppearing on Android/MacCatalyst when dismissed;
-            // suppress the automatic refresh until the picker result has been applied below.
-            using var appearanceSuppressed = this.host.SuspendAppearanceRefresh();
             var picker = this.host.GetService<IPickerService>();
             var result = await picker.PickOwnerAsync(new OwnerPickerRequest());
             if (result != null)
@@ -88,18 +85,16 @@ public partial class EditRatPage : ContentPage
             }
         });
 
-    private void OnOwnerTapped(object? sender, TappedEventArgs e) => this.ViewModel.OpenOwnerEdit();
+    private async void OnOwnerTapped(object? sender, TappedEventArgs e) =>
+        await this.host.RunSafeAsync(this.ViewModel.OpenOwnerEdit);
 
     private async void OnNewLitterClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(this.ViewModel.NewLitter);
 
-    private void OnLitterTapped(object? sender, TappedEventArgs e)
-    {
-        if (e.Parameter is long id)
-        {
-            this.ViewModel.EditLitter(id);
-        }
-    }
+    private async void OnLitterTapped(object? sender, TappedEventArgs e) =>
+        await this.host.RunSafeAsync(() => e.Parameter is long id
+            ? this.ViewModel.EditLitter(id)
+            : Task.CompletedTask);
 
     private async void OnDeleteClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(async () =>

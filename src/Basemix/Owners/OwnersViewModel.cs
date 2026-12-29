@@ -5,10 +5,16 @@ using Basemix.Shared;
 
 namespace Basemix.Owners;
 
-public class OwnersViewModel : ObservableViewModel, IInitializableViewModel, IDraftPreservingViewModel
+public class OwnersViewModel : PageViewModel, IInitializableViewModel, IDraftPreservingViewModel
 {
-    public IOwnersRepository Repository { get; set; } = null!;
-    public INavigator Nav { get; set; } = null!;
+    private IOwnersRepository Repository { get; }
+    private INavigator Nav { get; }
+
+    public OwnersViewModel(IOwnersRepository repository, INavigator nav)
+    {
+        this.Repository = repository;
+        this.Nav = nav;
+    }
 
     private string? searchTerm;
     private List<OwnerSearchResult> ownersList = new();
@@ -38,7 +44,7 @@ public class OwnersViewModel : ObservableViewModel, IInitializableViewModel, IDr
     public async Task CreateOwner()
     {
         var owner = await Owner.Create(this.Repository);
-        this.Nav.NavigateTo($"/owners/{owner.Id.Value}/edit");
+        await this.Nav.NavigateToAsync($"/owners/{owner.Id.Value}/edit");
     }
 
     /// <summary>
@@ -63,10 +69,7 @@ public class OwnersViewModel : ObservableViewModel, IInitializableViewModel, IDr
                 string.IsNullOrWhiteSpace(owner.Name) ? "Unnamed owner" : owner.Name!.Trim())));
     }
 
-    public void OpenOwnerProfile(long ownerId)
-    {
-        this.Nav.NavigateTo($"/owners/{ownerId}");
-    }
+    public Task OpenOwnerProfile(long ownerId) => this.Nav.NavigateToAsync($"/owners/{ownerId}");
 }
 
 public record OwnerListItem(long Id, string DisplayName);

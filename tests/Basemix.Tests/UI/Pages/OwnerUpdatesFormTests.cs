@@ -22,10 +22,9 @@ public class OwnerUpdatesFormTests : ViewModelTests<OwnerUpdatesViewModel>
         this.rat = this.faker.Rat(id: this.faker.Id());
         this.backplane.Seed(this.rat);
 
-        return new()
+        return new(this.updatesRepository)
         {
-            RatId = this.rat.Id,
-            UpdatesRepository = this.updatesRepository
+            RatId = this.rat.Id
         };
     }
 
@@ -187,21 +186,17 @@ public class OwnerUpdatesFormTests : ViewModelTests<OwnerUpdatesViewModel>
     public async Task Recreated_view_model_restores_draft_from_draft_store()
     {
         var store = new OwnerUpdatesDraftStore();
-        var first = new OwnerUpdatesViewModel
+        var first = new OwnerUpdatesViewModel(this.updatesRepository, store)
         {
-            RatId = this.rat.Id,
-            UpdatesRepository = this.updatesRepository,
-            DraftStore = store
+            RatId = this.rat.Id
         };
         await first.InitializeAsync();
         first.FormText = "Unsent draft";
         first.FormDate = new DateOnly(2026, 7, 8);
 
-        var recreated = new OwnerUpdatesViewModel
+        var recreated = new OwnerUpdatesViewModel(this.updatesRepository, store)
         {
-            RatId = this.rat.Id,
-            UpdatesRepository = this.updatesRepository,
-            DraftStore = store
+            RatId = this.rat.Id
         };
         await recreated.InitializeAsync();
 

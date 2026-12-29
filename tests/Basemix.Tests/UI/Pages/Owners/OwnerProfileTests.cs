@@ -17,11 +17,9 @@ public class OwnerProfileTests : ViewModelTests<OwnerProfileViewModel>
     {
         var backplane = new MemoryPersistenceBackplane();
         this.repository = new MemoryOwnersRepository(backplane);
-        return new()
+        return new(this.repository, this.nav)
         {
-            Id = this.faker.Id(),
-            Repository = this.repository,
-            Nav = this.nav
+            Id = this.faker.Id()
         };
     }
 

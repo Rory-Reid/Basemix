@@ -12,6 +12,7 @@ namespace Basemix
         private readonly MediaMigrator mediaMigrator;
         private readonly IUiModeStore uiModeStore;
         private readonly ErrorContext errorContext;
+        private UiMode activeMode = UiMode.Classic;
 
         public App(Migrator migrator, MediaMigrator mediaMigrator, IUiModeStore uiModeStore, ErrorContext errorContext)
         {
@@ -21,6 +22,7 @@ namespace Basemix
             this.mediaMigrator = mediaMigrator;
             this.uiModeStore = uiModeStore;
             this.errorContext = errorContext;
+            AppDomain.CurrentDomain.UnhandledException += this.OnUnhandledException;
         }
 
         protected override Window CreateWindow(IActivationState? activationState)
@@ -45,7 +47,7 @@ namespace Basemix
                 try
                 {
                     Preferences.Default.Set(NativeLaunchPendingKey, true);
-                    root = new AppShell();
+                    root = new AppShell(this.errorContext);
                 }
                 catch (Exception e)
                 {
@@ -65,8 +67,20 @@ namespace Basemix
             {
                 StatusBarTheme = StatusBarTheme.Dark
             };
+            this.activeMode = mode;
 
             return window;
+        }
+
+        private void OnUnhandledException(object? sender, UnhandledExceptionEventArgs e)
+        {
+            if (this.activeMode != UiMode.Native)
+            {
+                return;
+            }
+
+            this.FallbackToClassic(
+                $"The new interface failed unexpectedly. Basemix will use the classic interface on the next launch:\n{e.ExceptionObject}");
         }
 
         private void FallbackToClassic(string message)

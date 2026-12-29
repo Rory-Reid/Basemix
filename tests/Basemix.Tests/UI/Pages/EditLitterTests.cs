@@ -22,12 +22,9 @@ public class EditLitterTests : ViewModelTests<EditLitterViewModel>
         this.littersRepository = new MemoryLittersRepository(this.backplane);
         this.ratsRepository = new MemoryRatsRepository(this.backplane);
         
-        return new EditLitterViewModel
+        return new EditLitterViewModel(this.littersRepository, this.ratsRepository, this.nav)
         {
-            Id = this.faker.Id(),
-            Repository = this.littersRepository,
-            RatsRepository = this.ratsRepository,
-            Nav = this.nav,
+            Id = this.faker.Id()
         };
     }
 

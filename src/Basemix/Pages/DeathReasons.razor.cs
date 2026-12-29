@@ -12,10 +12,7 @@ public partial class DeathReasons
 
     protected override async Task OnParametersSetAsync()
     {
-        this.Vm = new DeathReasonsViewModel
-        {
-            Repository = this.Repository
-        };
+        this.Vm = new DeathReasonsViewModel(this.Repository);
         await this.Vm.InitializeAsync();
     }
 }

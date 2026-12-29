@@ -8,12 +8,24 @@ using Basemix.Shared;
 
 namespace Basemix.Import;
 
-public class ImportRatRecordsViewModel : ObservableViewModel, IInitializableViewModel
+public class ImportRatRecordsViewModel : PageViewModel, IInitializableViewModel
 {
-    public ILittersRepository LittersRepository { get; set; } = null!;
-    public IRatsRepository RatsRepository { get; set; } = null!;
-    public IOwnersRepository OwnersRepository { get; set; } = null!;
-    public IFileService FileService { get; set; } = null!;
+    private ILittersRepository LittersRepository { get; }
+    private IRatsRepository RatsRepository { get; }
+    private IOwnersRepository OwnersRepository { get; }
+    private IFileService FileService { get; }
+
+    public ImportRatRecordsViewModel(
+        ILittersRepository littersRepository,
+        IRatsRepository ratsRepository,
+        IOwnersRepository ownersRepository,
+        IFileService fileService)
+    {
+        this.LittersRepository = littersRepository;
+        this.RatsRepository = ratsRepository;
+        this.OwnersRepository = ownersRepository;
+        this.FileService = fileService;
+    }
 
     private RatRecords? loadedData;
     private ValidationResult? validationResult;

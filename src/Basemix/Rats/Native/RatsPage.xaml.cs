@@ -44,11 +44,8 @@ public partial class RatsPage : ContentPage
         });
     }
 
-    private void OnRatTapped(object? sender, TappedEventArgs e)
-    {
-        if (e.Parameter is long ratId)
-        {
-            this.ViewModel.OpenRatProfile(ratId);
-        }
-    }
+    private async void OnRatTapped(object? sender, TappedEventArgs e) =>
+        await this.host.RunSafeAsync(() => e.Parameter is long ratId
+            ? this.ViewModel.OpenRatProfile(ratId)
+            : Task.CompletedTask);
 }

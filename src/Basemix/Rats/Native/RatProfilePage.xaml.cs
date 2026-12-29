@@ -30,22 +30,22 @@ public partial class RatProfilePage : ContentPage
         await this.host.OnAppearingAsync();
     }
 
-    private void OnEditClicked(object? sender, EventArgs e) => this.ViewModel.Edit();
+    private async void OnEditClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(this.ViewModel.Edit);
 
-    private void OnOwnerUpdatesClicked(object? sender, EventArgs e) => this.ViewModel.OpenOwnerUpdates();
+    private async void OnOwnerUpdatesClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(this.ViewModel.OpenOwnerUpdates);
 
-    private void OnOwnerTapped(object? sender, TappedEventArgs e) => this.ViewModel.OpenOwnerProfile();
+    private async void OnOwnerTapped(object? sender, TappedEventArgs e) =>
+        await this.host.RunSafeAsync(this.ViewModel.OpenOwnerProfile);
 
     private async void OnNewLitterClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(this.ViewModel.NewLitter);
 
-    private void OnLitterTapped(object? sender, TappedEventArgs e)
-    {
-        if (e.Parameter is long id)
-        {
-            this.ViewModel.OpenLitterProfile(id);
-        }
-    }
+    private async void OnLitterTapped(object? sender, TappedEventArgs e) =>
+        await this.host.RunSafeAsync(() => e.Parameter is long id
+            ? this.ViewModel.OpenLitterProfile(id)
+            : Task.CompletedTask);
 
     private async void OnExportClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(async () =>
@@ -66,13 +66,10 @@ public partial class RatProfilePage : ContentPage
         }
     }
 
-    private void OnPedigreeRatClicked(object? sender, EventArgs e)
-    {
-        if (sender is Button { CommandParameter: long ratId })
-        {
-            this.ViewModel.OpenRatProfile(ratId);
-        }
-    }
+    private async void OnPedigreeRatClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(() => sender is Button { CommandParameter: long ratId }
+            ? this.ViewModel.OpenRatProfile(ratId)
+            : Task.CompletedTask);
 
     private async void OnMissingBackClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(this.host.GoBackAsync);

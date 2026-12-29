@@ -13,12 +13,7 @@ public class LittersTests : ViewModelTests<LittersViewModel>
     private readonly TestNavigationManager nav = new();
 
     protected override LittersViewModel CreatePage() =>
-        new()
-        {
-            Repository = this.repository,
-            Nav = this.nav,
-            Filter = new FilterContext()
-        };
+        new(this.repository, new FilterContext(), this.nav);
 
     [Fact]
     public async Task Loads_litters_from_repo_on_parameters_set()

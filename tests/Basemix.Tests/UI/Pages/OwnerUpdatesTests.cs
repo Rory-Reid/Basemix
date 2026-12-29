@@ -22,10 +22,9 @@ public class OwnerUpdatesTests : ViewModelTests<OwnerUpdatesViewModel>
         this.rat = this.faker.Rat(id: this.faker.Id());
         this.backplane.Seed(this.rat);
 
-        return new()
+        return new(this.updatesRepository)
         {
-            RatId = this.rat.Id,
-            UpdatesRepository = this.updatesRepository
+            RatId = this.rat.Id
         };
     }
 

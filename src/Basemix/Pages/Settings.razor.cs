@@ -17,12 +17,10 @@ public partial class Settings
 
     protected override async Task OnParametersSetAsync()
     {
-        this.Vm = new SettingsViewModel
-        {
-            Repository = this.Repository,
-            UiModeStore = this.UiModeStore,
-            Nav = new BlazorNavigator(this.Nav, this.JsRuntime)
-        };
+        this.Vm = new SettingsViewModel(
+            this.Repository,
+            this.UiModeStore,
+            new BlazorNavigator(this.Nav, this.JsRuntime));
         await this.Vm.InitializeAsync();
     }
 }

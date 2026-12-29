@@ -14,10 +14,9 @@ public partial class OwnerUpdates
 
     protected override async Task OnParametersSetAsync()
     {
-        this.Vm = new OwnerUpdatesViewModel
+        this.Vm = new OwnerUpdatesViewModel(this.UpdatesRepository)
         {
-            RatId = this.RatId,
-            UpdatesRepository = this.UpdatesRepository
+            RatId = this.RatId
         };
         await this.Vm.InitializeAsync();
     }

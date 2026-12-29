@@ -31,21 +31,15 @@ public partial class EditLitterPage : ContentPage
         await this.host.OnAppearingAsync();
     }
 
-    private void OnDamLabelTapped(object? sender, TappedEventArgs e)
-    {
-        if (this.ViewModel is { LitterLoaded: true } vm && vm.Litter.DamId is { } damId)
-        {
-            vm.EditRat(damId.Value);
-        }
-    }
+    private async void OnDamLabelTapped(object? sender, TappedEventArgs e) =>
+        await this.host.RunSafeAsync(() => this.ViewModel is { LitterLoaded: true } vm && vm.Litter.DamId is { } damId
+            ? vm.EditRat(damId.Value)
+            : Task.CompletedTask);
 
-    private void OnSireLabelTapped(object? sender, TappedEventArgs e)
-    {
-        if (this.ViewModel is { LitterLoaded: true } vm && vm.Litter.SireId is { } sireId)
-        {
-            vm.EditRat(sireId.Value);
-        }
-    }
+    private async void OnSireLabelTapped(object? sender, TappedEventArgs e) =>
+        await this.host.RunSafeAsync(() => this.ViewModel is { LitterLoaded: true } vm && vm.Litter.SireId is { } sireId
+            ? vm.EditRat(sireId.Value)
+            : Task.CompletedTask);
 
     private async void OnRemoveDamClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(async () =>
@@ -95,9 +89,6 @@ public partial class EditLitterPage : ContentPage
                 return;
             }
 
-            // Full-screen modal pickers trigger OnAppearing on Android/MacCatalyst when dismissed;
-            // suppress the automatic refresh until the picker result has been applied below.
-            using var appearanceSuppressed = this.host.SuspendAppearanceRefresh();
             var result = await this.host.GetService<IPickerService>()
                 .PickRatAsync(new RatPickerRequest("Find a dam", Sex.Doe));
             if (result != null)
@@ -115,9 +106,6 @@ public partial class EditLitterPage : ContentPage
                 return;
             }
 
-            // Full-screen modal pickers trigger OnAppearing on Android/MacCatalyst when dismissed;
-            // suppress the automatic refresh until the picker result has been applied below.
-            using var appearanceSuppressed = this.host.SuspendAppearanceRefresh();
             var result = await this.host.GetService<IPickerService>()
                 .PickRatAsync(new RatPickerRequest("Find a sire", Sex.Buck));
             if (result != null)
@@ -127,13 +115,10 @@ public partial class EditLitterPage : ContentPage
             }
         });
 
-    private void OnOffspringTapped(object? sender, TappedEventArgs e)
-    {
-        if (e.Parameter is long ratId)
-        {
-            this.ViewModel.EditOffspring(ratId);
-        }
-    }
+    private async void OnOffspringTapped(object? sender, TappedEventArgs e) =>
+        await this.host.RunSafeAsync(() => e.Parameter is long ratId
+            ? this.ViewModel.EditOffspring(ratId)
+            : Task.CompletedTask);
 
     private async void OnRemoveOffspringClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(async () =>
@@ -165,9 +150,6 @@ public partial class EditLitterPage : ContentPage
                 return;
             }
 
-            // Full-screen modal pickers trigger OnAppearing on Android/MacCatalyst when dismissed;
-            // suppress the automatic refresh until the picker result has been applied below.
-            using var appearanceSuppressed = this.host.SuspendAppearanceRefresh();
             var result = await this.host.GetService<IPickerService>()
                 .PickRatAsync(new RatPickerRequest("Find a rat", IsAssignedToLitter: false));
             if (result != null)

@@ -32,12 +32,9 @@ public class EditLitterDraftTests
         };
         littersRepository.Seed(litter);
 
-        var viewModel = new EditLitterViewModel
+        var viewModel = new EditLitterViewModel(littersRepository, ratsRepository, nav)
         {
-            Id = litter.Id.Value,
-            Repository = littersRepository,
-            RatsRepository = ratsRepository,
-            Nav = nav
+            Id = litter.Id.Value
         };
         await viewModel.InitializeAsync();
 
@@ -75,12 +72,9 @@ public class EditLitterDraftTests
         var nav = new TestNavigationManager();
         var litter = new Litter(new LitterIdentity(this.faker.Id()));
         littersRepository.Seed(litter);
-        var viewModel = new EditLitterViewModel
+        var viewModel = new EditLitterViewModel(littersRepository, ratsRepository, nav)
         {
-            Id = litter.Id.Value,
-            Repository = littersRepository,
-            RatsRepository = ratsRepository,
-            Nav = nav
+            Id = litter.Id.Value
         };
         await viewModel.InitializeAsync();
 
@@ -108,12 +102,9 @@ public class EditLitterDraftTests
         var nav = new TestNavigationManager();
         var litter = new Litter(new LitterIdentity(this.faker.Id())) { Stillborn = 2 };
         littersRepository.Seed(litter);
-        var viewModel = new EditLitterViewModel
+        var viewModel = new EditLitterViewModel(littersRepository, ratsRepository, nav)
         {
-            Id = litter.Id.Value,
-            Repository = littersRepository,
-            RatsRepository = ratsRepository,
-            Nav = nav
+            Id = litter.Id.Value
         };
         await viewModel.InitializeAsync();
 
@@ -137,12 +128,9 @@ public class EditLitterDraftTests
         var nav = new TestNavigationManager();
         var litter = new Litter(new LitterIdentity(this.faker.Id()));
         littersRepository.Seed(litter);
-        var viewModel = new EditLitterViewModel
+        var viewModel = new EditLitterViewModel(littersRepository, ratsRepository, nav)
         {
-            Id = litter.Id.Value,
-            Repository = littersRepository,
-            RatsRepository = ratsRepository,
-            Nav = nav
+            Id = litter.Id.Value
         };
         await viewModel.InitializeAsync();
 

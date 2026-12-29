@@ -16,13 +16,17 @@
     </ContentPage.ToolbarItems>
 
     <Grid Padding="16">
+        <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+        <Label Text="Loading rat..." IsVisible="{Binding IsLoading}" Style="{StaticResource MutedText}"
+               HorizontalOptions="Center" VerticalOptions="Center" Margin="0,40,0,0" />
         <native:EmptyStateView Title="Rat not found"
                                Message="This rat may have been deleted or no longer exists."
                                ActionText="Go back"
                                ActionClicked="OnMissingBackClicked"
                                IsVisible="{Binding ShowRatNotFound}" />
 
-        <ScrollView IsVisible="{Binding ShowRatContent}">
+        <ScrollView IsEnabled="{Binding IsInteractionEnabled}" IsVisible="{Binding ShowRatContent}">
         <VerticalStackLayout Padding="0" Spacing="16">
             <VerticalStackLayout Spacing="10">
                 <Border Style="{StaticResource Card}"

@@ -27,11 +27,8 @@ public partial class OwnersPage : ContentPage
     private async void OnSearchPressed(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(this.ViewModel.Search);
 
-    private void OnOwnerTapped(object? sender, TappedEventArgs e)
-    {
-        if (e.Parameter is long ownerId)
-        {
-            this.ViewModel.OpenOwnerProfile(ownerId);
-        }
-    }
+    private async void OnOwnerTapped(object? sender, TappedEventArgs e) =>
+        await this.host.RunSafeAsync(() => e.Parameter is long ownerId
+            ? this.ViewModel.OpenOwnerProfile(ownerId)
+            : Task.CompletedTask);
 }

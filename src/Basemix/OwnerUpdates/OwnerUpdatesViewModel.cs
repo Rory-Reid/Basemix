@@ -7,8 +7,14 @@ namespace Basemix.OwnerUpdates;
 
 public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewModel, IDraftPreservingViewModel
 {
-    public IOwnerUpdatesRepository UpdatesRepository { get; set; } = null!;
-    public OwnerUpdatesDraftStore? DraftStore { get; set; }
+    private IOwnerUpdatesRepository UpdatesRepository { get; }
+    private OwnerUpdatesDraftStore? DraftStore { get; }
+
+    public OwnerUpdatesViewModel(IOwnerUpdatesRepository updatesRepository, OwnerUpdatesDraftStore? draftStore = null)
+    {
+        this.UpdatesRepository = updatesRepository;
+        this.DraftStore = draftStore;
+    }
 
     public long RatId { get; set; }
 
@@ -38,8 +44,14 @@ public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewMode
         }
     }
 
-    public bool ShowUpdatesContent => this.RatLoaded;
-    public bool ShowRatNotFound => !this.RatLoaded;
+    public bool ShowUpdatesContent => this.HasCompletedLoad && !this.IsLoading && this.RatLoaded;
+    public bool ShowRatNotFound => this.HasCompletedLoad && !this.IsLoading && !this.RatLoaded;
+
+    protected override void OnPageLoadStateChanged()
+    {
+        this.OnPropertyChanged(nameof(this.ShowUpdatesContent));
+        this.OnPropertyChanged(nameof(this.ShowRatNotFound));
+    }
 
     public string? RatName
     {
@@ -302,11 +314,11 @@ public class OwnerUpdatesViewModel : ConfirmingViewModel, IInitializableViewMode
             return;
         }
 
-        this.RatLoaded = true;
         this.RatName = result.OwnerUpdates.RatName;
         this.Updates = result.OwnerUpdates.Updates;
         this.UpdateItems = new ObservableCollection<OwnerUpdateListItem>(
             result.OwnerUpdates.Updates.Select(update => new OwnerUpdateListItem(update)));
+        this.RatLoaded = true;
     }
 
     public async Task AddUpdate()
