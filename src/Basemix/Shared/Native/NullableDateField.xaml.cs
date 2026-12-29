@@ -21,10 +21,19 @@ public partial class NullableDateField : ContentView
 
     private bool syncing;
     private bool pickerOpened;
+#if MACCATALYST
+    private MacCatalystDatePopover? datePopover;
+#endif
 
     public NullableDateField()
     {
         this.InitializeComponent();
+#if MACCATALYST
+        // The stock compact picker is hidden and made non-interactive; taps on the whole field
+        // open MacCatalystDatePopover instead.
+        this.Picker.InputTransparent = true;
+        this.Unloaded += (_, _) => this.datePopover?.Dismiss();
+#endif
         this.Picker.Format = DateDisplay.Format;
         this.Picker.Date = DateTime.Today;
         this.UpdateDescription();
@@ -85,42 +94,36 @@ public partial class NullableDateField : ContentView
     private void OnPickerAreaTapped(object? sender, TappedEventArgs e)
     {
 #if MACCATALYST
-        // The compact Mac Catalyst UIDatePicker only hit-tests its internal date segment text
-        // fields, which sit in a small part of the field. Focus() does not open this picker on
-        // Mac Catalyst, so route taps anywhere on the field to the first internal text field;
-        // making it first responder triggers the native picker popover.
-        if (this.Picker.Handler?.PlatformView is UIKit.UIView platformView)
+        if (this.Picker.Handler?.PlatformView is not UIKit.UIView platformView)
         {
-            foreach (var textField in FindTextFields(platformView))
+            return;
+        }
+
+        this.datePopover ??= new MacCatalystDatePopover();
+        var initialDate = this.Date ?? DateOnly.FromDateTime(DateTime.Today);
+        this.datePopover.Show(
+            platformView,
+            initialDate,
+            date => this.SetDateFromInteraction(date),
+            () =>
             {
-                if (textField.BecomeFirstResponder())
+                // Closing the calendar without changing an unset field means "today".
+                if (this.Date == null)
                 {
-                    return;
+                    this.SetDateFromInteraction(initialDate);
                 }
-            }
-        }
-
-        this.Picker.Focus();
+            });
 #endif
     }
 
-#if MACCATALYST
-    private static IEnumerable<UIKit.UITextField> FindTextFields(UIKit.UIView view)
+    private void SetDateFromInteraction(DateOnly date)
     {
-        foreach (var subview in view.Subviews)
-        {
-            if (subview is UIKit.UITextField textField)
-            {
-                yield return textField;
-            }
-
-            foreach (var nested in FindTextFields(subview))
-            {
-                yield return nested;
-            }
-        }
+        this.syncing = true;
+        this.Date = date;
+        this.Picker.Date = date.ToDateTime(TimeOnly.MinValue);
+        this.UpdatePresentation(date);
+        this.syncing = false;
     }
-#endif
 
     private void OnPickerFocused(object? sender, FocusEventArgs e)
     {

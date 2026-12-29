@@ -26,8 +26,16 @@ public class DeathReasonsViewModel : ConfirmingViewModel, IInitializableViewMode
     public ObservableCollection<DeathReasonRow> Rows
     {
         get => this.rows;
-        private set => this.SetProperty(ref this.rows, value);
+        private set
+        {
+            if (this.SetProperty(ref this.rows, value))
+            {
+                this.OnPropertyChanged(nameof(this.ShowEmpty));
+            }
+        }
     }
+
+    public bool ShowEmpty => this.Rows.Count == 0;
 
     public string? NewReason
     {
@@ -257,6 +265,7 @@ public class DeathReasonsViewModel : ConfirmingViewModel, IInitializableViewMode
             if (removeFromVisibleList)
             {
                 this.Rows.RemoveAt(rowIndex);
+                this.OnPropertyChanged(nameof(this.ShowEmpty));
             }
             else
             {

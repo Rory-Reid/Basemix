@@ -7,8 +7,8 @@
              Title="Death reasons"
              BackgroundColor="{StaticResource PageBg}">
 
-    <Grid RowDefinitions="Auto,*">
-        <VerticalStackLayout Grid.Row="0" Padding="16,16,16,8" Spacing="12">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
             <Border Style="{StaticResource StatusBanner}"
                     IsVisible="{Binding ShowError}">
                 <Label Text="{Binding ErrorMessage}"
@@ -48,75 +48,69 @@
                             Toggled="OnShowHiddenToggled" />
                 </Grid>
             </Border>
-        </VerticalStackLayout>
 
-        <CollectionView Grid.Row="1"
-                        Margin="16,0,16,16"
-                        ItemsSource="{Binding Rows}"
-                        SelectionMode="None">
-            <CollectionView.ItemsLayout>
-                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
-            </CollectionView.ItemsLayout>
-            <CollectionView.EmptyView>
-                <native:EmptyStateView Title="No death reasons"
-                                       Message="Add a custom cause of death above, or show hidden reasons to restore one." />
-            </CollectionView.EmptyView>
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Border Style="{StaticResource ListCard}" Padding="12,8">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <VerticalStackLayout Spacing="4" VerticalOptions="Center">
-                                <Label Text="{Binding Reason}"
-                                       Style="{StaticResource ListTitle}"
-                                       LineBreakMode="TailTruncation" />
-                                <HorizontalStackLayout Spacing="6">
-                                    <Border BackgroundColor="{StaticResource AccentTint}"
-                                            StrokeThickness="0"
-                                            StrokeShape="RoundRectangle 6"
-                                            Padding="6,2">
-                                        <Label Text="{Binding TypeLabel}"
-                                               FontSize="12"
-                                               TextColor="{StaticResource TextSecondary}" />
-                                    </Border>
-                                    <Border BackgroundColor="{StaticResource PageBg}"
-                                            StrokeThickness="0"
-                                            StrokeShape="RoundRectangle 6"
-                                            Padding="6,2"
-                                            IsVisible="{Binding IsHidden}">
-                                        <Label Text="Hidden"
-                                               FontSize="12"
-                                               TextColor="{StaticResource TextSecondary}" />
-                                    </Border>
+            <native:EmptyStateView Title="No death reasons"
+                                   Message="Add a custom cause of death above, or show hidden reasons to restore one."
+                                   IsVisible="{Binding ShowEmpty}" />
+
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rows}" Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource ListCard}" Padding="12,8">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                                    <Label Text="{Binding Reason}"
+                                           Style="{StaticResource ListTitle}"
+                                           LineBreakMode="TailTruncation" />
+                                    <HorizontalStackLayout Spacing="6">
+                                        <Border BackgroundColor="{StaticResource AccentTint}"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 6"
+                                                Padding="6,2">
+                                            <Label Text="{Binding TypeLabel}"
+                                                   FontSize="12"
+                                                   TextColor="{StaticResource TextSecondary}" />
+                                        </Border>
+                                        <Border BackgroundColor="{StaticResource PageBg}"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 6"
+                                                Padding="6,2"
+                                                IsVisible="{Binding IsHidden}">
+                                            <Label Text="Hidden"
+                                                   FontSize="12"
+                                                   TextColor="{StaticResource TextSecondary}" />
+                                        </Border>
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                                <HorizontalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                                    <native:IconButton Glyph="{x:Static shared:Icons.Edit}"
+                                                       Description="Rename reason"
+                                                       IsVisible="{Binding CanRename}"
+                                                       Clicked="OnRenameClicked"
+                                                       CommandParameter="{Binding .}" />
+                                    <native:IconButton Glyph="{x:Static shared:Icons.Delete}"
+                                                       Description="Delete reason"
+                                                       IsDanger="True"
+                                                       IsVisible="{Binding CanDelete}"
+                                                       Clicked="OnDeleteClicked"
+                                                       CommandParameter="{Binding .}" />
+                                    <native:IconButton Glyph="{x:Static shared:Icons.Hide}"
+                                                       Description="Hide reason"
+                                                       Clicked="OnToggleVisibilityClicked"
+                                                       CommandParameter="{Binding .}">
+                                        <native:IconButton.Triggers>
+                                            <DataTrigger TargetType="native:IconButton" Binding="{Binding IsHidden}" Value="True">
+                                                <Setter Property="Glyph" Value="{x:Static shared:Icons.Restore}" />
+                                                <Setter Property="Description" Value="Restore reason" />
+                                            </DataTrigger>
+                                        </native:IconButton.Triggers>
+                                    </native:IconButton>
                                 </HorizontalStackLayout>
-                            </VerticalStackLayout>
-                            <HorizontalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
-                                <native:IconButton Glyph="{x:Static shared:Icons.Edit}"
-                                                   Description="Rename reason"
-                                                   IsVisible="{Binding CanRename}"
-                                                   Clicked="OnRenameClicked"
-                                                   CommandParameter="{Binding .}" />
-                                <native:IconButton Glyph="{x:Static shared:Icons.Delete}"
-                                                   Description="Delete reason"
-                                                   IsDanger="True"
-                                                   IsVisible="{Binding CanDelete}"
-                                                   Clicked="OnDeleteClicked"
-                                                   CommandParameter="{Binding .}" />
-                                <native:IconButton Glyph="{x:Static shared:Icons.Hide}"
-                                                   Description="Hide reason"
-                                                   Clicked="OnToggleVisibilityClicked"
-                                                   CommandParameter="{Binding .}">
-                                    <native:IconButton.Triggers>
-                                        <DataTrigger TargetType="native:IconButton" Binding="{Binding IsHidden}" Value="True">
-                                            <Setter Property="Glyph" Value="{x:Static shared:Icons.Restore}" />
-                                            <Setter Property="Description" Value="Restore reason" />
-                                        </DataTrigger>
-                                    </native:IconButton.Triggers>
-                                </native:IconButton>
-                            </HorizontalStackLayout>
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-    </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

@@ -170,10 +170,12 @@ public class DeathReasonsTests : ViewModelTests<DeathReasonsViewModel>
         await this.Page.HideReason(reason);
 
         this.Page.Reasons.ShouldBeEmpty();
+        this.Page.ShowEmpty.ShouldBeTrue();
         this.backplane.DeathReasons[reason.Id].Hidden.ShouldBeTrue();
 
         this.Page.ShowHidden = true;
         await this.Page.LoadReasons();
+        this.Page.ShowEmpty.ShouldBeFalse();
         await this.Page.RestoreReason(this.Page.Reasons.ShouldHaveSingleItem());
 
         this.backplane.DeathReasons[reason.Id].Hidden.ShouldBeFalse();

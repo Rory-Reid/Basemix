@@ -11,7 +11,7 @@ public partial class DeathReasonsPage : ContentPage
     public DeathReasonsPage()
     {
         this.InitializeComponent();
-        this.host = new NativePageHost<DeathReasonsViewModel>(this, PageLoadMode.Always);
+        this.host = new NativePageHost<DeathReasonsViewModel>(this, PageLoadMode.Once);
     }
 
     private DeathReasonsViewModel ViewModel => this.host.ViewModel;
