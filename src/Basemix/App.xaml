@@ -50,15 +50,25 @@
             <Style TargetType="Entry">
                 <Setter Property="MinimumHeightRequest" Value="44" />
                 <Setter Property="VerticalOptions" Value="Center" />
+                <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+                <Setter Property="PlaceholderColor" Value="{StaticResource Unknown}" />
             </Style>
 
             <Style TargetType="Picker">
                 <Setter Property="MinimumHeightRequest" Value="44" />
                 <Setter Property="VerticalOptions" Value="Center" />
+                <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+                <Setter Property="TitleColor" Value="{StaticResource Unknown}" />
             </Style>
 
             <Style TargetType="Editor">
                 <Setter Property="MinimumHeightRequest" Value="88" />
+                <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+                <Setter Property="PlaceholderColor" Value="{StaticResource Unknown}" />
+            </Style>
+
+            <Style TargetType="DatePicker">
+                <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
             </Style>
 
             <!-- Text styles (no implicit overrides of native controls) -->
