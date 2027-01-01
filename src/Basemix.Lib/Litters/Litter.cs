@@ -172,6 +172,30 @@ public class Litter
         return CreateMultipleResult.Success;
     }
 
+    public async Task<BulkAddOffspringResult> BulkAddOffspring(ILittersRepository repository, BulkAddOffspringRequest request)
+    {
+        var errors = BulkAddOffspringValidator.Validate(request);
+        if (errors.Count > 0)
+        {
+            return new BulkAddOffspringResult
+            {
+                Outcome = BulkAddOffspringOutcome.ValidationFailed,
+                Errors = errors,
+                AddedStillborn = request.Stillborn,
+                TotalStillborn = this.Stillborn
+            };
+        }
+
+        var result = await repository.BulkAddOffspring(this.Id, request);
+        if (result.IsSuccess)
+        {
+            this.offspring.AddRange(result.Offspring);
+            this.Stillborn = result.TotalStillborn;
+        }
+
+        return result;
+    }
+
     public Task Save(ILittersRepository repository) => repository.UpdateLitter(this);
 
     public static async Task<Litter> Create(ILittersRepository repository)

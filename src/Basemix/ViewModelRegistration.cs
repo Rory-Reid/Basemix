@@ -25,6 +25,7 @@ public static class ViewModelRegistration
         services.AddTransient<LittersViewModel>();
         services.AddTransient<LitterProfileViewModel>();
         services.AddTransient<EditLitterViewModel>();
+        services.AddTransient<BulkAddOffspringViewModel>();
         services.AddTransient<DeathReasonsViewModel>();
         services.AddTransient<StatisticsViewModel>();
         services.AddTransient<ToolsViewModel>();

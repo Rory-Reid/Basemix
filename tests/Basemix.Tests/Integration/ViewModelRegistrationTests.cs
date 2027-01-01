@@ -44,6 +44,7 @@ public class ViewModelRegistrationTests
             typeof(LittersViewModel),
             typeof(LitterProfileViewModel),
             typeof(EditLitterViewModel),
+            typeof(BulkAddOffspringViewModel),
             typeof(DeathReasonsViewModel),
             typeof(StatisticsViewModel),
             typeof(ToolsViewModel),

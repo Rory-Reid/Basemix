@@ -210,22 +210,32 @@
 
                         <BoxView Style="{StaticResource Divider}" Margin="0,2" />
 
-                        <HorizontalStackLayout Spacing="8">
+                        <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Start">
                             <Button Text="Add offspring"
+                                    Margin="0,0,8,7"
                                     Style="{StaticResource CompactSecondaryButton}"
                                     Clicked="OnAddOffspringClicked">
                                 <Button.ImageSource>
                                     <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="16" Color="{StaticResource PrimaryDark}" />
                                 </Button.ImageSource>
                             </Button>
+                            <Button Text="Bulk add"
+                                    Margin="0,0,8,7"
+                                    Style="{StaticResource CompactSecondaryButton}"
+                                    Clicked="OnBulkAddOffspringClicked">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="16" Color="{StaticResource PrimaryDark}" />
+                                </Button.ImageSource>
+                            </Button>
                             <Button Text="Find offspring"
+                                    Margin="0,0,8,7"
                                     Style="{StaticResource CompactSecondaryButton}"
                                     Clicked="OnFindOffspringClicked">
                                 <Button.ImageSource>
                                     <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Search}" Size="16" Color="{StaticResource PrimaryDark}" />
                                 </Button.ImageSource>
                             </Button>
-                        </HorizontalStackLayout>
+                        </FlexLayout>
                     </VerticalStackLayout>
                 </Border>
             </VerticalStackLayout>

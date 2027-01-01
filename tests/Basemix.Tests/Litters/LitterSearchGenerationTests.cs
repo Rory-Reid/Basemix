@@ -54,6 +54,7 @@ public class LitterSearchGenerationTests
         public Task<long> CreateLitter(RatIdentity? damId = null, RatIdentity? sireId = null) => throw new NotImplementedException();
         public Task UpdateLitter(Litter litter) => throw new NotImplementedException();
         public Task<AddOffspringResult> AddOffspring(LitterIdentity id, RatIdentity ratId) => throw new NotImplementedException();
+        public Task<BulkAddOffspringResult> BulkAddOffspring(LitterIdentity id, BulkAddOffspringRequest request) => throw new NotImplementedException();
         public Task<RemoveOffspringResult> RemoveOffspring(LitterIdentity id, RatIdentity ratId) => throw new NotImplementedException();
         public Task DeleteLitter(LitterIdentity id) => throw new NotImplementedException();
     }

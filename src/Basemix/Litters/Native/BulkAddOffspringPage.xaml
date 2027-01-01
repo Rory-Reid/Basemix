@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:native="clr-namespace:Basemix.Shared.Native"
+             xmlns:shared="clr-namespace:Basemix.Shared"
+             x:Class="Basemix.Litters.Native.BulkAddOffspringPage"
+             Title="Bulk add"
+             BackgroundColor="{StaticResource PageBg}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Cancel" Clicked="OnCancelClicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Close}" Size="22" Color="{StaticResource OnPrimary}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <Grid Padding="16">
+        <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+        <Label Text="Loading litter..." IsVisible="{Binding IsLoading}" Style="{StaticResource MutedText}"
+               HorizontalOptions="Center" VerticalOptions="Center" Margin="0,40,0,0" />
+        <native:EmptyStateView Title="Litter not found"
+                               Message="This litter may have been deleted or no longer exists."
+                               ActionText="Go back"
+                               ActionClicked="OnMissingBackClicked"
+                               IsVisible="{Binding ShowNotFound}" />
+
+        <ScrollView IsEnabled="{Binding IsInteractionEnabled}" IsVisible="{Binding ShowContent}">
+            <VerticalStackLayout Spacing="14">
+                <Label Text="{Binding LitterSummary}" Style="{StaticResource MutedText}" />
+
+                <Border Style="{StaticResource StatusBanner}" IsVisible="{Binding HasError}">
+                    <Label Text="{Binding ErrorMessage}" Style="{StaticResource StatusBannerText}" />
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Live offspring" Style="{StaticResource SectionHeader}" />
+
+                        <native:FormField Label="Count by">
+                            <Picker ItemsSource="{Binding Form.ModeOptions}"
+                                    SelectedIndex="{Binding Form.SelectedModeIndex, Mode=TwoWay}" />
+                        </native:FormField>
+
+                        <native:FormField Label="Unsexed live count" IsVisible="{Binding Form.IsUnsexedMode}">
+                            <Entry Text="{Binding Form.UnsexedCountText, Mode=TwoWay}"
+                                   Keyboard="Numeric"
+                                   Placeholder="0" />
+                        </native:FormField>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding Form.IsSexedMode}">
+                            <native:FormField Grid.Column="0" Label="Bucks">
+                                <Entry Text="{Binding Form.BucksText, Mode=TwoWay}"
+                                       Keyboard="Numeric"
+                                       Placeholder="0" />
+                            </native:FormField>
+                            <native:FormField Grid.Column="1" Label="Does">
+                                <Entry Text="{Binding Form.DoesText, Mode=TwoWay}"
+                                       Keyboard="Numeric"
+                                       Placeholder="0" />
+                            </native:FormField>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Stillborn" Style="{StaticResource SectionHeader}" />
+                        <native:FormField Label="Add stillborn">
+                            <Entry Text="{Binding Form.StillbornText, Mode=TwoWay}"
+                                   Keyboard="Numeric"
+                                   Placeholder="0" />
+                        </native:FormField>
+                        <Label Text="Added to the litter's stillborn total. No rat records are created."
+                               Style="{StaticResource MutedText}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Naming" Style="{StaticResource SectionHeader}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Use breeder name prefix"
+                                       Style="{StaticResource BodyText}" />
+                                <Label Text="{Binding Form.PrefixDescription}"
+                                       Style="{StaticResource MutedText}" />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1"
+                                    IsToggled="{Binding Form.UseBreederNamePrefix, Mode=TwoWay}"
+                                    IsEnabled="{Binding Form.HasBreederName}"
+                                    SemanticProperties.Description="Use breeder name prefix"
+                                    VerticalOptions="Center" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}" BackgroundColor="{StaticResource AccentTint}">
+                    <Label Text="{Binding Form.SummaryText}" Style="{StaticResource BodyText}" />
+                </Border>
+
+                <Button Text="Add offspring"
+                        Style="{StaticResource PrimaryButton}"
+                        Clicked="OnSaveClicked"
+                        Margin="0,4,0,0">
+                    <Button.ImageSource>
+                        <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static shared:Icons.Add}" Size="18" Color="{StaticResource OnPrimary}" />
+                    </Button.ImageSource>
+                </Button>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

@@ -104,6 +104,73 @@ public class MemoryLittersRepository : ILittersRepository
         return Task.FromResult(AddOffspringResult.NonExistantRatOrLitter);
     }
 
+    public Task<BulkAddOffspringResult> BulkAddOffspring(LitterIdentity id, BulkAddOffspringRequest request)
+    {
+        var errors = BulkAddOffspringValidator.Validate(request);
+        if (errors.Count > 0)
+        {
+            return Task.FromResult(new BulkAddOffspringResult
+            {
+                Outcome = BulkAddOffspringOutcome.ValidationFailed,
+                Errors = errors,
+                AddedStillborn = request.Stillborn
+            });
+        }
+
+        if (!this.Litters.TryGetValue(id, out var litter))
+        {
+            return Task.FromResult(new BulkAddOffspringResult
+            {
+                Outcome = BulkAddOffspringOutcome.LitterNotFound,
+                AddedStillborn = request.Stillborn
+            });
+        }
+
+        var stillbornError = BulkAddOffspringValidator.ValidateStillbornTotal(litter.Stillborn, request.Stillborn);
+        if (stillbornError != null)
+        {
+            return Task.FromResult(new BulkAddOffspringResult
+            {
+                Outcome = BulkAddOffspringOutcome.ValidationFailed,
+                Errors = new[] { stillbornError },
+                AddedStillborn = request.Stillborn,
+                TotalStillborn = litter.Stillborn
+            });
+        }
+
+        var items = BulkAddOffspringNaming.Build(request, litter.Offspring.Count);
+        var newRats = new List<(RatIdentity Id, Rat Rat)>();
+        foreach (var item in items)
+        {
+            var ratId = new RatIdentity(this.backplane.NextRatId.Get());
+            newRats.Add((ratId, new Rat(ratId, item.Name, item.Sex, dateOfBirth: litter.DateOfBirth)
+            {
+                Owned = true
+            }));
+        }
+
+        var created = newRats.Select(x => new Offspring(x.Id, x.Rat.Name)).ToList();
+        foreach (var (ratId, rat) in newRats)
+        {
+            this.backplane.Rats.Add(ratId, rat);
+        }
+
+        var updatedLitter = CopyOf(litter, litter.Offspring.Concat(created).ToList());
+        updatedLitter.Stillborn = litter.Stillborn + request.Stillborn;
+        this.Litters[id] = updatedLitter;
+
+        return Task.FromResult(new BulkAddOffspringResult
+        {
+            Outcome = BulkAddOffspringOutcome.Success,
+            Offspring = created,
+            UnsexedCount = request.Mode == BulkAddOffspringMode.Unsexed ? request.UnsexedCount : 0,
+            BuckCount = request.Mode == BulkAddOffspringMode.Sexed ? request.Bucks : 0,
+            DoeCount = request.Mode == BulkAddOffspringMode.Sexed ? request.Does : 0,
+            AddedStillborn = request.Stillborn,
+            TotalStillborn = updatedLitter.Stillborn
+        });
+    }
+
     public Task<RemoveOffspringResult> RemoveOffspring(LitterIdentity id, RatIdentity ratId)
     {
         var litter = this.Litters[id];
@@ -145,6 +212,7 @@ public class MemoryLittersRepository : ILittersRepository
         {
             Name = litter.Name,
             BredByMe = litter.BredByMe,
+            DateOfPairing = litter.DateOfPairing,
             Notes = litter.Notes,
             Stillborn = litter.Stillborn
         };

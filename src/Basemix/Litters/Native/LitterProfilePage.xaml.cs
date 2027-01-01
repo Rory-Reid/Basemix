@@ -110,6 +110,18 @@ public partial class LitterProfilePage : ContentPage
             }
         });
 
+    private async void OnBulkAddOffspringClicked(object? sender, EventArgs e) =>
+        await this.host.RunSafeAsync(async () =>
+        {
+            if (!this.ViewModel.LitterLoaded)
+            {
+                return;
+            }
+
+            var page = new BulkAddOffspringPage(this.ViewModel.Id);
+            await Shell.Current.Navigation.PushModalAsync(ModalNavigation.Create(page));
+        });
+
     private async void OnFindOffspringClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(async () =>
         {
