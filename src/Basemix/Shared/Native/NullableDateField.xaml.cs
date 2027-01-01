@@ -1,4 +1,8 @@
 using Basemix.Shared;
+#if IOS
+using IosDatePicker = Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.DatePicker;
+using IosUpdateMode = Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.UpdateMode;
+#endif
 
 namespace Basemix.Shared.Native;
 
@@ -10,36 +14,36 @@ public partial class NullableDateField : ContentView
         typeof(NullableDateField),
         default(DateOnly?),
         BindingMode.TwoWay,
-        propertyChanged: OnDatePropertyChanged);
+        propertyChanged: (bindable, _, _) => ((NullableDateField)bindable).UpdateDate());
 
     public static readonly BindableProperty DescriptionProperty = BindableProperty.Create(
         nameof(Description),
         typeof(string),
         typeof(NullableDateField),
         "Date",
-        propertyChanged: OnDescriptionPropertyChanged);
+        propertyChanged: (bindable, _, _) => ((NullableDateField)bindable).UpdateDescription());
 
-    private bool syncing;
-    private bool pickerOpened;
 #if MACCATALYST
-    private MacCatalystDatePopover? datePopover;
+    private readonly MacCatalystDatePopover datePopover = new();
+#else
+    private bool updatingPicker;
 #endif
 
     public NullableDateField()
     {
         this.InitializeComponent();
-#if MACCATALYST
-        // The stock compact picker is hidden and made non-interactive; taps on the whole field
-        // open MacCatalystDatePopover instead.
-        this.Picker.InputTransparent = true;
-        this.Unloaded += (_, _) => this.datePopover?.Dismiss();
-#endif
         this.Picker.Format = DateDisplay.Format;
-        this.Picker.Opened += this.OnPickerOpened;
-        this.Picker.Closed += this.OnPickerClosed;
-        this.Picker.Date = DateTime.Today;
-        this.UpdateDescription();
-        this.UpdatePresentation(null);
+#if !MACCATALYST
+        this.Picker.DateSelected += this.OnDateSelected;
+#endif
+#if IOS
+        IosDatePicker.SetUpdateMode(this.Picker, IosUpdateMode.WhenFinished);
+        // Reapply the bound date when reopening after a wheel change that was dismissed without Done.
+        this.Picker.Opened += (_, _) => this.Picker.Handler?.UpdateValue(nameof(DatePicker.Date));
+#endif
+        this.Unloaded += (_, _) => this.ClosePicker();
+        this.BindingContextChanged += (_, _) => this.ClosePicker();
+        this.UpdateDate();
     }
 
     public DateOnly? Date
@@ -54,131 +58,78 @@ public partial class NullableDateField : ContentView
         set => this.SetValue(DescriptionProperty, value);
     }
 
-    private static void OnDatePropertyChanged(BindableObject bindable, object oldValue, object newValue)
+    private void UpdateDate()
     {
-        var field = (NullableDateField)bindable;
-        if (field.syncing)
+#if MACCATALYST
+        this.ClosePicker();
+        this.ValueLabel.Text = DateDisplay.FormatOrFallback(this.Date, "Select date");
+        this.ValueLabel.SetDynamicResource(Label.TextColorProperty, this.Date.HasValue ? "TextPrimary" : "TextSecondary");
+#else
+        // DateSelected also fires when application code changes Date.
+        this.updatingPicker = true;
+        try
         {
-            return;
+            this.Picker.Date = this.Date?.ToDateTime(TimeOnly.MinValue);
+        }
+        finally
+        {
+            this.updatingPicker = false;
         }
 
-        field.syncing = true;
-        var date = newValue as DateOnly?;
-        field.Picker.Date = date?.ToDateTime(TimeOnly.MinValue) ?? DateTime.Today;
-        field.UpdatePresentation(date);
-        field.syncing = false;
+#if !WINDOWS
+        this.ValueLabel.IsVisible = this.Date is null;
+#endif
+#endif
+        this.ClearButton.IsVisible = this.Date.HasValue;
+        this.UpdateDescription();
     }
-
-    private static void OnDescriptionPropertyChanged(BindableObject bindable, object oldValue, object newValue) =>
-        ((NullableDateField)bindable).UpdateDescription();
 
     private void UpdateDescription()
     {
         var description = string.IsNullOrWhiteSpace(this.Description) ? "Date" : this.Description;
+#if MACCATALYST
+        SemanticProperties.SetDescription(this.PickerButton, $"{description}, {this.ValueLabel.Text}");
+#else
         SemanticProperties.SetDescription(this.Picker, description);
-        SemanticProperties.SetDescription(this.ClearButton, $"Clear {description.ToLowerInvariant()}");
+#endif
+        this.ClearButton.Description = $"Clear {description.ToLowerInvariant()}";
     }
 
+#if !MACCATALYST
     private void OnDateSelected(object? sender, DateChangedEventArgs e)
     {
-        if (this.syncing)
+        if (!this.updatingPicker)
         {
-            return;
+            this.Date = e.NewDate is { } value ? DateOnly.FromDateTime(value) : null;
         }
-
-        this.syncing = true;
-        var date = e.NewDate is { } value ? DateOnly.FromDateTime(value) : (DateOnly?)null;
-        this.Date = date;
-        this.UpdatePresentation(date);
-        this.syncing = false;
     }
+#endif
 
-    private void OnPickerAreaTapped(object? sender, TappedEventArgs e)
+    private void OnPickerButtonClicked(object? sender, EventArgs e)
     {
 #if MACCATALYST
-        if (this.Picker.Handler?.PlatformView is not UIKit.UIView platformView)
+        if (this.PickerButton.Handler?.PlatformView is UIKit.UIView sourceView)
         {
-            return;
+            this.datePopover.Show(sourceView, this.Date, date => this.Date = date);
         }
-
-        this.datePopover ??= new MacCatalystDatePopover();
-        var initialDate = this.Date ?? DateOnly.FromDateTime(DateTime.Today);
-        this.datePopover.Show(
-            platformView,
-            initialDate,
-            date => this.SetDateFromInteraction(date),
-            () =>
-            {
-                // Closing the calendar without changing an unset field means "today".
-                if (this.Date == null)
-                {
-                    this.SetDateFromInteraction(initialDate);
-                }
-            });
 #endif
     }
 
-    private void SetDateFromInteraction(DateOnly date)
+    private void ClosePicker()
     {
-        this.syncing = true;
-        this.Date = date;
-        this.Picker.Date = date.ToDateTime(TimeOnly.MinValue);
-        this.UpdatePresentation(date);
-        this.syncing = false;
-    }
-
-    private void OnPickerOpened(object? sender, DatePickerOpenedEventArgs e)
-    {
-        this.pickerOpened = true;
-    }
-
-    private void OnPickerClosed(object? sender, DatePickerClosedEventArgs e)
-    {
-        // Android confirms a dialog without changing Date when the user accepts the seeded
-        // today value, so DateSelected doesn't fire. Commit the displayed date when the picker
-        // closes while the field is still unset; Clear remains the explicit way back to unknown.
-        this.CommitSeededDateIfUnset();
-    }
-
-    private void OnPickerFocused(object? sender, FocusEventArgs e)
-    {
-        this.pickerOpened = true;
-    }
-
-    private void OnPickerUnfocused(object? sender, FocusEventArgs e)
-    {
-        // iOS closes its picker by resigning focus; commit even when the wheel wasn't moved.
-        this.CommitSeededDateIfUnset();
-    }
-
-    private void CommitSeededDateIfUnset()
-    {
-        if (this.pickerOpened && this.Date == null && this.Picker.Date is { } chosen)
+#if MACCATALYST
+        this.datePopover.Dismiss();
+#else
+        if (this.Picker.IsOpen)
         {
-            this.syncing = true;
-            var date = DateOnly.FromDateTime(chosen);
-            this.Date = date;
-            this.UpdatePresentation(date);
-            this.syncing = false;
+            this.Picker.IsOpen = false;
         }
-
-        this.pickerOpened = false;
+#endif
     }
 
     private void OnClearClicked(object? sender, EventArgs e)
     {
-        this.syncing = true;
+        this.ClosePicker();
         this.Date = null;
-        this.Picker.Date = DateTime.Today;
-        this.pickerOpened = false;
-        this.UpdatePresentation(null);
-        this.syncing = false;
-    }
-
-    private void UpdatePresentation(DateOnly? date)
-    {
-        this.ValueLabel.Text = DateDisplay.FormatOrFallback(date, "Select date");
-        this.ValueLabel.SetDynamicResource(Label.TextColorProperty, date != null ? "TextPrimary" : "TextSecondary");
-        this.ClearButton.IsVisible = date != null;
     }
 }

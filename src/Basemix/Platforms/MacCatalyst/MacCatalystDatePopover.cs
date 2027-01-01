@@ -1,117 +1,148 @@
 using CoreGraphics;
 using Foundation;
-using Microsoft.Maui.Platform;
 using UIKit;
 
 namespace Basemix.Shared.Native;
 
-/// <summary>
-/// Presents an inline UIDatePicker inside a popover on Mac Catalyst. The stock compact
-/// UIDatePicker only accepts clicks on its internal text-field segments, and MAUI's Focus()/
-/// IsOpen does not open it (https://github.com/dotnet/maui/issues/42462). Using our own popover
-/// from a field-wide tap target makes the whole field work and gives a normal calendar UI.
-/// </summary>
 internal sealed class MacCatalystDatePopover
 {
     private CalendarViewController? presentedController;
 
-    public void Show(
-        UIView sourceView,
-        DateOnly initialDate,
-        Action<DateOnly> onDateChanged,
-        Action onDismissed)
+    public void Show(UIView sourceView, DateOnly? date, Action<DateOnly> onDateSelected)
     {
-        this.Dismiss();
-        if (sourceView.Window?.RootViewController is not UIViewController root)
+        if (this.presentedController is not null ||
+            sourceView.Window?.RootViewController is not { } presenter)
         {
             return;
         }
 
-        CalendarViewController? controller = null;
-        controller = new CalendarViewController(
-            initialDate,
-            onDateChanged,
-            () =>
-            {
-                if (ReferenceEquals(this.presentedController, controller))
-                {
-                    this.presentedController = null;
-                    onDismissed();
-                }
-            });
-
-        controller.ModalPresentationStyle = UIModalPresentationStyle.Popover;
-        if (controller.PopoverPresentationController is { } popover)
+        while (presenter.PresentedViewController is { } presented)
         {
-            popover.SourceView = sourceView;
-            popover.SourceRect = new CGRect(
-                sourceView.Bounds.GetMidX(),
-                sourceView.Bounds.GetMidY(),
-                1,
-                1);
-            popover.PermittedArrowDirections = UIPopoverArrowDirection.Any;
+            presenter = presented;
         }
 
+        if (presenter.IsBeingPresented || presenter.IsBeingDismissed || presenter.ViewIfLoaded?.Window is null)
+        {
+            return;
+        }
+
+        var controller = new CalendarViewController(date)
+        {
+            ModalPresentationStyle = UIModalPresentationStyle.Popover
+        };
+        if (controller.PopoverPresentationController is not { } popover)
+        {
+            return;
+        }
+
+        popover.SourceView = sourceView;
+        popover.SourceRect = sourceView.Bounds;
+        popover.PermittedArrowDirections = UIPopoverArrowDirection.Any;
+
+        controller.DateSelected += selectedDate =>
+        {
+            if (ReferenceEquals(this.presentedController, controller))
+            {
+                this.Dismiss();
+                onDateSelected(selectedDate);
+            }
+        };
+        controller.Disappeared += () =>
+        {
+            if (ReferenceEquals(this.presentedController, controller))
+            {
+                this.presentedController = null;
+            }
+        };
+
         this.presentedController = controller;
-        GetTopViewController(root).PresentViewController(controller, true, null);
+        presenter.PresentViewController(controller, true, () =>
+        {
+            // A rebind or unload can request dismissal during the presentation animation.
+            if (!ReferenceEquals(this.presentedController, controller) &&
+                controller.PresentingViewController is not null &&
+                !controller.IsBeingDismissed)
+            {
+                controller.DismissViewController(false, null);
+            }
+        });
     }
 
     public void Dismiss()
     {
         var controller = this.presentedController;
         this.presentedController = null;
-        controller?.DismissViewController(true, null);
+        if (controller is { IsBeingPresented: false, IsBeingDismissed: false })
+        {
+            controller.DismissViewController(true, null);
+        }
     }
-
-    private static UIViewController GetTopViewController(UIViewController controller) =>
-        controller.PresentedViewController is { } presented
-            ? GetTopViewController(presented)
-            : controller;
 
     private sealed class CalendarViewController : UIViewController
     {
-        private readonly UIDatePicker calendar;
-        private readonly Action<DateOnly> onDateChanged;
-        private readonly Action onDismissed;
+        private readonly UICalendarView calendar;
+        private readonly SelectionDelegate selectionDelegate;
 
-        public CalendarViewController(
-            DateOnly initialDate,
-            Action<DateOnly> onDateChanged,
-            Action onDismissed)
+        public CalendarViewController(DateOnly? date)
         {
-            this.onDateChanged = onDateChanged;
-            this.onDismissed = onDismissed;
-            this.calendar = new UIDatePicker
+            var timeZone = NSTimeZone.LocalTimeZone;
+            var gregorian = new NSCalendar(NSCalendarType.Gregorian) { TimeZone = timeZone };
+
+            // Keep the visible month independent from the selection so today can be chosen from null.
+            this.selectionDelegate = new SelectionDelegate(value => this.DateSelected?.Invoke(value));
+            var selection = new UICalendarSelectionSingleDate(this.selectionDelegate);
+            this.calendar = new UICalendarView
             {
-                Mode = UIDatePickerMode.Date,
-                PreferredDatePickerStyle = UIDatePickerStyle.Inline,
-                TimeZone = NSTimeZone.LocalTimeZone,
-                Date = initialDate.ToDateTime(TimeOnly.MinValue).ToNSDate(),
+                Calendar = gregorian,
+                TimeZone = timeZone,
+                SelectionBehavior = selection,
+                VisibleDateComponents = ToComponents(date ?? DateOnly.FromDateTime(DateTime.Today)),
                 TranslatesAutoresizingMaskIntoConstraints = false
             };
-            this.calendar.ValueChanged += this.OnCalendarValueChanged;
+            selection.SetSelectedDate(date is { } value ? ToComponents(value) : null, false);
         }
+
+        public event Action<DateOnly>? DateSelected;
+        public event Action? Disappeared;
 
         public override void ViewDidLoad()
         {
             base.ViewDidLoad();
             var view = this.View!;
             view.AddSubview(this.calendar);
+            var safeArea = view.SafeAreaLayoutGuide;
             NSLayoutConstraint.ActivateConstraints(new[]
             {
-                this.calendar.CenterXAnchor.ConstraintEqualTo(view.SafeAreaLayoutGuide.CenterXAnchor),
-                this.calendar.CenterYAnchor.ConstraintEqualTo(view.SafeAreaLayoutGuide.CenterYAnchor)
+                this.calendar.LeadingAnchor.ConstraintEqualTo(safeArea.LeadingAnchor, 8),
+                this.calendar.TrailingAnchor.ConstraintEqualTo(safeArea.TrailingAnchor, -8),
+                this.calendar.TopAnchor.ConstraintEqualTo(safeArea.TopAnchor, 8),
+                this.calendar.BottomAnchor.ConstraintEqualTo(safeArea.BottomAnchor, -8)
             });
-            this.PreferredContentSize = this.calendar.SystemLayoutSizeFittingSize(UIView.UILayoutFittingCompressedSize);
+            this.PreferredContentSize = new CGSize(340, 380);
         }
 
         public override void ViewDidDisappear(bool animated)
         {
             base.ViewDidDisappear(animated);
-            this.onDismissed();
+            this.Disappeared?.Invoke();
         }
 
-        private void OnCalendarValueChanged(object? sender, EventArgs e) =>
-            this.onDateChanged(DateOnly.FromDateTime(this.calendar.Date.ToDateTime()));
+        private static NSDateComponents ToComponents(DateOnly date) => new()
+        {
+            Year = date.Year,
+            Month = date.Month,
+            Day = date.Day
+        };
+
+        private sealed class SelectionDelegate(Action<DateOnly> onSelect) : UICalendarSelectionSingleDateDelegate
+        {
+            public override void DidSelectDate(UICalendarSelectionSingleDate selection, NSDateComponents? dateComponents)
+            {
+                if (dateComponents is { Year: >= 1 and <= 9999 } day)
+                {
+                    onSelect(new DateOnly((int)day.Year, (int)day.Month, (int)day.Day));
+                }
+            }
+        }
     }
 }

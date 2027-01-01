@@ -4,12 +4,9 @@
              xmlns:native="clr-namespace:Basemix.Shared.Native"
              xmlns:shared="clr-namespace:Basemix.Shared"
              x:Class="Basemix.Shared.Native.NullableDateField">
-    <Border Style="{StaticResource Card}" Padding="10,0" StrokeShape="RoundRectangle 10">
+    <Border Style="{StaticResource Card}" Padding="0" StrokeShape="RoundRectangle 10">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
             <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="6" MinimumHeightRequest="44">
-                <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnPickerAreaTapped" />
-                </Grid.GestureRecognizers>
                 <Label Grid.Column="0"
                        Text="{x:Static shared:Icons.Calendar}"
                        FontFamily="MaterialIcons"
@@ -17,23 +14,32 @@
                        TextColor="{StaticResource TextSecondary}"
                        AutomationProperties.ExcludedWithChildren="True"
                        InputTransparent="True"
+                       Margin="10,0,0,0"
                        VerticalOptions="Center" />
-                <Grid Grid.Column="1" MinimumHeightRequest="44">
-                    <Label x:Name="ValueLabel"
-                           Text="Select date"
-                           TextColor="{StaticResource TextSecondary}"
-                           InputTransparent="True"
-                           VerticalOptions="Center"
-                           Margin="4,0,0,0" />
-                    <DatePicker x:Name="Picker"
-                                Opacity="0.02"
-                                TextColor="Transparent"
-                                HorizontalOptions="Fill"
-                                VerticalOptions="Fill"
-                                DateSelected="OnDateSelected"
-                                Focused="OnPickerFocused"
-                                Unfocused="OnPickerUnfocused" />
-                </Grid>
+                <DatePicker x:Name="Picker"
+                            Grid.Column="1"
+                            Date="{x:Null}"
+                            TextColor="{StaticResource TextPrimary}"
+                            BackgroundColor="Transparent"
+                            IsVisible="{OnPlatform Default=True, MacCatalyst=False}"
+                            Margin="4,0,0,0" />
+                <Label x:Name="ValueLabel"
+                       Grid.Column="1"
+                       Text="Select date"
+                       TextColor="{StaticResource TextSecondary}"
+                       AutomationProperties.ExcludedWithChildren="True"
+                       InputTransparent="True"
+                       IsVisible="{OnPlatform Default=True, WinUI=False}"
+                       VerticalTextAlignment="Center"
+                       Margin="4,0,0,0" />
+                <Button x:Name="PickerButton"
+                        Grid.ColumnSpan="2"
+                        BackgroundColor="Transparent"
+                        BorderWidth="0"
+                        CornerRadius="0"
+                        Padding="0"
+                        IsVisible="{OnPlatform Default=False, MacCatalyst=True}"
+                        Clicked="OnPickerButtonClicked" />
             </Grid>
             <native:IconButton x:Name="ClearButton"
                               Grid.Column="1"
@@ -41,6 +47,7 @@
                               Description="Clear date"
                               IconSize="18"
                               Padding="2"
+                              Margin="0,0,10,0"
                               MinimumWidthRequest="32"
                               MinimumHeightRequest="32"
                               IsVisible="False"
