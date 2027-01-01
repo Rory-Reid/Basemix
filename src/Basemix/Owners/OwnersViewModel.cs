@@ -56,7 +56,8 @@ public class OwnersViewModel : PageViewModel, IInitializableViewModel, IDraftPre
     public async Task Search()
     {
         var generation = Interlocked.Increment(ref this.searchGeneration);
-        var owners = await Task.Run(() => this.Repository.SearchOwner(this.SearchTerm));
+        var searchTerm = this.SearchTerm;
+        var owners = await Task.Run(() => this.Repository.SearchOwner(searchTerm));
         if (generation != Volatile.Read(ref this.searchGeneration))
         {
             return;

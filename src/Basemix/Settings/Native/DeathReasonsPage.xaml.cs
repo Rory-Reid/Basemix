@@ -1,4 +1,3 @@
-using Basemix.Settings;
 using Basemix.Shared;
 using Basemix.Shared.Native;
 
@@ -11,7 +10,8 @@ public partial class DeathReasonsPage : ContentPage
     public DeathReasonsPage()
     {
         this.InitializeComponent();
-        this.host = new NativePageHost<DeathReasonsViewModel>(this, PageLoadMode.Once);
+        this.host = new NativePageHost<DeathReasonsViewModel>(this, PageLoadMode.Once,
+            viewModel => viewModel.RunListQueriesInBackground = true);
     }
 
     private DeathReasonsViewModel ViewModel => this.host.ViewModel;
@@ -19,7 +19,7 @@ public partial class DeathReasonsPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await this.host.OnAppearingAsync();
+        await this.host.OnAppearingAsync(initializeOnUiThread: true);
     }
 
     private static DeathReasonRow? RowFromSender(object? sender) =>
@@ -100,6 +100,14 @@ public partial class DeathReasonsPage : ContentPage
             await this.ShowOutcomeAsync();
         });
 
-    private async void OnShowHiddenToggled(object? sender, ToggledEventArgs e) =>
-        await this.host.RunSafeAsync(() => this.ViewModel.SetShowHiddenAsync(e.Value));
+    private async void OnShowHiddenToggled(object? sender, ToggledEventArgs e)
+    {
+        if (this.BindingContext is not DeathReasonsViewModel viewModel || viewModel.ShowHidden == e.Value)
+        {
+            return;
+        }
+
+        viewModel.ShowHidden = e.Value;
+        await this.host.RequestRefreshAsync(viewModel.LoadReasons);
+    }
 }

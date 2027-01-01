@@ -3,8 +3,7 @@ using Basemix.Services;
 namespace Basemix.Shared.Native;
 
 /// <summary>
-/// Owns the Shell-routed native page lifecycle: one view model per page, appearance-driven loading,
-/// a non-queueing interaction gate, and a common error boundary for async event handlers.
+/// Owns the native page's view model, appearance-driven loading and error reporting.
 /// </summary>
 public sealed class NativePageHost<TViewModel>
     where TViewModel : PageViewModel, IInitializableViewModel
@@ -12,18 +11,22 @@ public sealed class NativePageHost<TViewModel>
     private readonly Page page;
     private readonly PageLoadMode loadMode;
     private readonly Action<TViewModel>? configure;
+    private readonly NativePageOperations operations;
     private TViewModel? viewModel;
     private ErrorContext? errorContext;
     private IUserMessageService? messages;
     private bool configured;
     private bool hasLoaded;
-    private bool operationInProgress;
+    private bool disappeared;
 
     public NativePageHost(Page page, PageLoadMode loadMode, Action<TViewModel>? configure = null)
     {
         this.page = page;
         this.loadMode = loadMode;
         this.configure = configure;
+        this.operations = new NativePageOperations(this.ReportErrorAsync);
+        page.Appearing += (_, _) => this.disappeared = false;
+        page.Disappearing += (_, _) => this.disappeared = true;
     }
 
     /// <summary>
@@ -48,9 +51,16 @@ public sealed class NativePageHost<TViewModel>
     public TService GetService<TService>() where TService : notnull =>
         ServiceHelper.GetRequiredService<TService>();
 
-    public async Task OnAppearingAsync() => await this.RunSafeAsync(this.HandleAppearingAsync);
+    public Task OnAppearingAsync(bool initializeOnUiThread = false) =>
+        this.RunSafeAsync(() => this.HandleAppearingAsync(initializeOnUiThread));
 
-    private async Task HandleAppearingAsync()
+    // List input and page appearances request the same reload of the current search and filters.
+    public Task ReloadListAsync() =>
+        this.RequestRefreshAsync(() => this.HandleAppearingAsync(initializeOnUiThread: true));
+
+    public Task RequestRefreshAsync(Func<Task> refresh) => this.operations.RequestRefreshAsync(refresh);
+
+    private async Task HandleAppearingAsync(bool initializeOnUiThread)
     {
         var vm = this.ViewModel;
         if (!this.configured)
@@ -74,7 +84,14 @@ public sealed class NativePageHost<TViewModel>
         {
             if (action == PageLoadAction.Load)
             {
-                await Task.Run(() => vm.InitializeAsync());
+                if (initializeOnUiThread)
+                {
+                    await vm.InitializeAsync();
+                }
+                else
+                {
+                    await Task.Run(() => vm.InitializeAsync());
+                }
             }
             else if (action == PageLoadAction.RefreshPreservingDraft && vm is IDraftPreservingViewModel draftVm)
             {
@@ -84,41 +101,26 @@ public sealed class NativePageHost<TViewModel>
         this.hasLoaded = true;
     }
 
-    /// <summary>
-    /// Runs one page operation at a time. Repeated input and appearance events arriving during an
-    /// operation are ignored, keeping mutations, navigation, and picker result application serialized.
-    /// </summary>
-    public async Task RunSafeAsync(Func<Task> action)
+    public Task RunSafeAsync(Func<Task> action) => this.operations.RunExclusiveAsync(action);
+
+    private async Task ReportErrorAsync(Exception error)
     {
-        if (this.operationInProgress)
+        this.ErrorContext.LastError = error.ToString();
+        if (this.disappeared)
         {
             return;
         }
 
-        this.operationInProgress = true;
         try
         {
-            await action();
+            await PageDialogs.ShowErrorAsync(
+                this.page,
+                "An unexpected error occurred. Details have been saved under Tools.",
+                "Something went wrong");
         }
-        catch (Exception e)
+        catch
         {
-            this.ErrorContext.LastError = e.ToString();
-            try
-            {
-                await MainThread.InvokeOnMainThreadAsync(() =>
-                    PageDialogs.ShowErrorAsync(
-                        this.page,
-                        "An unexpected error occurred. Details have been saved under Tools.",
-                        "Something went wrong"));
-            }
-            catch
-            {
-                // The page may already be disappearing; never let alert presentation escape.
-            }
-        }
-        finally
-        {
-            this.operationInProgress = false;
+            // The page can disappear while the alert is being presented.
         }
     }
 

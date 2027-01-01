@@ -18,30 +18,36 @@ public partial class RatsPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await this.host.OnAppearingAsync();
+        await this.host.ReloadListAsync();
     }
 
     private async void OnAddClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(this.ViewModel.CreateRat);
 
     private async void OnSearchPressed(object? sender, EventArgs e) =>
-        await this.host.RunSafeAsync(this.ViewModel.Search);
+        await this.host.ReloadListAsync();
 
     private async void OnFilterChanged(object? sender, ToggledEventArgs e)
     {
-        var hideDeceased = this.HideDeceasedSwitch.IsToggled;
-        var hideUnowned = this.HideUnownedSwitch.IsToggled;
-        if (this.ViewModel.HideDeceased == hideDeceased && this.ViewModel.HideUnowned == hideUnowned)
+        if (this.BindingContext is not RatsViewModel viewModel)
         {
             return;
         }
 
-        await this.host.RunSafeAsync(() =>
+        if (sender == this.HideDeceasedSwitch && viewModel.HideDeceased != e.Value)
         {
-            this.ViewModel.HideDeceased = hideDeceased;
-            this.ViewModel.HideUnowned = hideUnowned;
-            return this.ViewModel.Search();
-        });
+            viewModel.HideDeceased = e.Value;
+        }
+        else if (sender == this.HideUnownedSwitch && viewModel.HideUnowned != e.Value)
+        {
+            viewModel.HideUnowned = e.Value;
+        }
+        else
+        {
+            return;
+        }
+
+        await this.host.ReloadListAsync();
     }
 
     private async void OnRatTapped(object? sender, TappedEventArgs e) =>

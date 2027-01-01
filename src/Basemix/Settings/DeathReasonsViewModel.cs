@@ -10,6 +10,8 @@ public class DeathReasonsViewModel : ConfirmingViewModel, IInitializableViewMode
 
     public DeathReasonsViewModel(IOptionsRepository repository) => this.Repository = repository;
 
+    internal bool RunListQueriesInBackground { get; set; }
+
     private ObservableCollection<DeathReason> reasons = new();
     private ObservableCollection<DeathReasonRow> rows = new();
     private string? newReason;
@@ -87,7 +89,10 @@ public class DeathReasonsViewModel : ConfirmingViewModel, IInitializableViewMode
 
     public async Task LoadReasons()
     {
-        var reasons = await this.Repository.GetDeathReasons(this.ShowHidden);
+        var showHidden = this.ShowHidden;
+        var reasons = this.RunListQueriesInBackground
+            ? await Task.Run(() => this.Repository.GetDeathReasons(showHidden))
+            : await this.Repository.GetDeathReasons(showHidden);
         this.Reasons = new ObservableCollection<DeathReason>(reasons);
         this.Rows = new ObservableCollection<DeathReasonRow>(reasons.Select(reason => new DeathReasonRow(reason)));
     }

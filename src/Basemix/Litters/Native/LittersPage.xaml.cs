@@ -18,7 +18,7 @@ public partial class LittersPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await this.host.OnAppearingAsync();
+        await this.host.ReloadListAsync();
     }
 
     private async void OnAddClicked(object? sender, EventArgs e) =>
@@ -26,16 +26,13 @@ public partial class LittersPage : ContentPage
 
     private async void OnFilterChanged(object? sender, ToggledEventArgs e)
     {
-        if (this.ViewModel.BredByMe == e.Value)
+        if (this.BindingContext is not LittersViewModel viewModel || viewModel.BredByMe == e.Value)
         {
             return;
         }
 
-        await this.host.RunSafeAsync(() =>
-        {
-            this.ViewModel.BredByMe = e.Value;
-            return this.ViewModel.Search();
-        });
+        viewModel.BredByMe = e.Value;
+        await this.host.ReloadListAsync();
     }
 
     private async void OnLitterTapped(object? sender, TappedEventArgs e) =>

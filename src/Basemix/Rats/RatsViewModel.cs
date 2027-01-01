@@ -97,10 +97,11 @@ public class RatsViewModel : PageViewModel, IInitializableViewModel, IDraftPrese
     public async Task Search()
     {
         var generation = Interlocked.Increment(ref this.searchGeneration);
+        var searchTerm = this.SearchTerm;
+        var hideDeceased = this.HideDeceased;
+        var hideUnowned = this.HideUnowned;
         var results = await Task.Run(() => this.Repository.SearchRat(
-            this.SearchTerm,
-            this.Filter.RatsHideDeceased ? false : null,
-            this.Filter.RatsHideUnowned ? true : null));
+            searchTerm, hideDeceased ? false : null, hideUnowned ? true : null));
         if (generation != Volatile.Read(ref this.searchGeneration))
         {
             return;

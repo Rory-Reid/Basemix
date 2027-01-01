@@ -77,8 +77,8 @@ public class LittersViewModel : PageViewModel, IInitializableViewModel, IDraftPr
     public async Task Search()
     {
         var generation = Interlocked.Increment(ref this.searchGeneration);
-        var litters = await Task.Run(() => this.Repository.SearchLitters(
-            this.Filter.LittersShowOnlyBredByMe ? true : null));
+        var bredByMe = this.BredByMe;
+        var litters = await Task.Run(() => this.Repository.SearchLitters(bredByMe ? true : null));
         if (generation != Volatile.Read(ref this.searchGeneration))
         {
             return;

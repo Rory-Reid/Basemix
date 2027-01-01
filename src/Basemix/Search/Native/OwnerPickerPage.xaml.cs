@@ -25,7 +25,7 @@ public partial class OwnerPickerPage : ContentPage
     }
 
     private async void OnSearchPressed(object? sender, EventArgs e) =>
-        await this.host.RunSafeAsync(this.ViewModel.Search);
+        await this.host.RequestRefreshAsync(this.ViewModel.Search);
 
     private async void OnOwnerTapped(object? sender, TappedEventArgs e) =>
         await this.host.RunSafeAsync(() =>
@@ -38,10 +38,5 @@ public partial class OwnerPickerPage : ContentPage
             return Task.CompletedTask;
         });
 
-    private async void OnCancelClicked(object? sender, EventArgs e) =>
-        await this.host.RunSafeAsync(() =>
-        {
-            this.OnPicked(null);
-            return Task.CompletedTask;
-        });
+    private void OnCancelClicked(object? sender, EventArgs e) => this.OnPicked(null);
 }

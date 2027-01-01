@@ -18,14 +18,14 @@ public partial class OwnersPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await this.host.OnAppearingAsync();
+        await this.host.ReloadListAsync();
     }
 
     private async void OnAddClicked(object? sender, EventArgs e) =>
         await this.host.RunSafeAsync(this.ViewModel.CreateOwner);
 
     private async void OnSearchPressed(object? sender, EventArgs e) =>
-        await this.host.RunSafeAsync(this.ViewModel.Search);
+        await this.host.ReloadListAsync();
 
     private async void OnOwnerTapped(object? sender, TappedEventArgs e) =>
         await this.host.RunSafeAsync(() => e.Parameter is long ownerId
